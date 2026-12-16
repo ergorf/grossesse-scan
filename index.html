@@ -8,8 +8,8 @@
 <style>
 :root{
   /* disposition : une colonne mobile, onglets Analyser / Ingrédients, verdict en tête */
-  --bg:#ffffff; --card:#ffffff; --ink:#18221f; --muted:#667570; --line:#f2dfd6; --accent:#d9480f; --accent-ink:#ffffff;
-  --red:#b3261e; --red-bg:#fdeceb; --amber:#8a5a00; --amber-bg:#fff3d9; --green:#1f6b3a; --green-bg:#e6f4ea; --grey-bg:#fdece3;
+  --bg:#ffffff; --card:#ffffff; --ink:#18221f; --muted:#667570; --line:#e8e0fb; --accent:#7c3aed; --accent2:#ec4899; --accent-ink:#ffffff;
+  --red:#b3261e; --red-bg:#fdeceb; --amber:#8a5a00; --amber-bg:#fff3d9; --green:#1f6b3a; --green-bg:#e6f4ea; --grey-bg:#f4f0ff;
   --f-display:"Fraunces",Georgia,serif; --f-body:"DM Sans",system-ui,sans-serif;
   color-scheme:light;
 }
@@ -19,7 +19,7 @@ h1,h2{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#d9480f">
+<meta name="theme-color" content="#7c3aed">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
 </head>
@@ -87,6 +87,33 @@ button.primary{background:var(--accent);color:var(--accent-ink)}
 .hint{color:var(--muted)}
 textarea,input[type=search],input[type=text]{background:var(--card);border:2px solid var(--line)}
 textarea:focus,input:focus{border-color:var(--accent)}
+body{background:#fff}
+.wrap{gap:18px}
+header{background:linear-gradient(135deg,var(--accent),var(--accent2));margin:-16px -16px 4px;padding:28px 20px 24px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px rgba(124,58,237,.25)}
+header h1{color:#fff;font-size:28px}
+#photoRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#photoRow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:100px;padding:16px 8px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;box-shadow:0 2px 10px rgba(124,58,237,.08)}
+#photoRow button svg{width:34px;height:34px;color:var(--accent)}
+#photoRow button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+#photoRow button.primary svg{color:#fff}
+button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;border-radius:16px;color:#fff}
+#btnCode{border-radius:14px}
+textarea{border-radius:16px;min-height:120px}
+.verdict{padding:20px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.verdict .ico{width:58px;height:58px;font-size:30px;color:#fff}
+.v-red .ico{background:var(--red)} .v-amber .ico{background:#d97706} .v-green .ico{background:var(--green)} .v-grey .ico{background:var(--muted)}
+.verdict h2{font-size:26px}
+.verdict p{font-size:15px}
+.ing{border-radius:16px;border-left-width:6px;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.badge{border-radius:99px;padding:3px 10px}
+.tabs{box-shadow:0 -6px 20px rgba(124,58,237,.10)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;min-height:58px;border-radius:16px}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 12px;color:var(--muted)}
+.empty b{color:var(--ink);font-size:17px}
+.empty .orb{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#ede9fe,#fce7f3);display:grid;place-items:center;color:var(--accent)}
+.empty svg{width:42px;height:42px}
 [hidden]{display:none!important}
 </style>
 <main class="wrap">
@@ -95,8 +122,8 @@ textarea:focus,input:focus{border-color:var(--accent)}
   </header>
 
   <div class="tabs" role="tablist">
-    <button role="tab" id="tabA" aria-selected="true" aria-controls="viewA" type="button">Analyser</button>
-    <button role="tab" id="tabC" aria-selected="false" aria-controls="viewC" type="button">Ingrédients</button>
+    <button role="tab" id="tabA" aria-selected="true" aria-controls="viewA" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span>Analyser</span></button>
+    <button role="tab" id="tabC" aria-selected="false" aria-controls="viewC" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Ingrédients</span></button>
   </div>
 
   <div id="viewA" role="tabpanel" class="list" style="gap:16px">
@@ -114,17 +141,17 @@ textarea:focus,input:focus{border-color:var(--accent)}
         </div>
               </div>
       <div class="row" id="photoRow" hidden>
-        <button class="primary" id="btnCam" type="button">Photographier l'étiquette</button>
-        <button id="btnPick" type="button">Choisir une image</button>
+        <button class="primary" id="btnCam" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photographier</span></button>
+        <button id="btnPick" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Galerie</span></button>
       </div>
       <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
       <input id="filePick" type="file" accept="image/*" hidden>
       <p class="hint" id="photoHint"></p>
       <textarea id="txt" spellcheck="false" aria-label="Nom du produit et ingrédients" placeholder="Ou collez ici le nom du produit et ses ingrédients"></textarea>
-            <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser</button><button id="clr" type="button">Effacer</button></div>
+            <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser le produit</button><button id="clr" type="button">Effacer</button></div>
       <div class="read" id="readBox" hidden></div>
     </section>
-    <section id="result" class="list" aria-live="polite"><p class="hint">Scannez un code-barres, photographiez l'étiquette ou collez les ingrédients.</p></section>
+    <section id="result" class="list" aria-live="polite"><div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg></div><b>Scannez ou photographiez un produit</b><span>Ou collez ses ingrédients ci-dessus.</span></div></section>
   </div>
 
   <div id="viewC" role="tabpanel" class="list" hidden style="gap:12px">
@@ -291,7 +318,7 @@ textarea:focus,input:focus{border-color:var(--accent)}
     return items;
   }
 
-  var resultEl=$("result"),extra=null;
+  var resultEl=$("result"),extra=null,EMPTY=resultEl.innerHTML;
 
   function badge(cls,txt){return el("span","badge "+cls,txt)}
   function pregBadge(p){return p===2?badge("b-red","Grossesse : à éviter"):p===1?badge("b-amber","Grossesse : prudence"):badge("b-green","Grossesse : ok")}
@@ -343,7 +370,7 @@ textarea:focus,input:focus{border-color:var(--accent)}
   }
 
   $("go").addEventListener("click",function(){extra=null;render($("txt").value,false)});
-  $("clr").addEventListener("click",function(){$("txt").value="";extra=null;resultEl.textContent="";$("readBox").hidden=true;$("txt").focus()});
+  $("clr").addEventListener("click",function(){$("txt").value="";extra=null;resultEl.innerHTML=EMPTY;$("readBox").hidden=true;$("txt").focus()});
 
 
   /* onglets */
