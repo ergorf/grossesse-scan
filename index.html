@@ -358,8 +358,21 @@ footer{font-size:12px;color:var(--muted)}
         render($("txt").value,false);
       }).catch(function(){$("photoHint").textContent="Recherche impossible (réseau). Saisissez les ingrédients."});
   }
-  function stopScan(){scanning=false;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("scanbox").hidden=true}
+  var zx=null;
+  function loadScript(src){return new Promise(function(res,rej){var e=document.createElement("script");e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
+  function stopScan(){scanning=false;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("scanbox").hidden=true}
+  function startZX(){
+    $("photoHint").textContent="Chargement du scanner…";
+    loadScript("https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js").then(function(){
+      $("vid").setAttribute("playsinline","");$("vid").muted=true;
+      zx=new window.ZXing.BrowserMultiFormatReader();scanning=true;$("scanbox").hidden=false;$("photoHint").textContent="Visez le code-barres, bien éclairé.";
+      return zx.decodeFromConstraints({video:{facingMode:"environment"}},"vid",function(r){
+        if(r&&scanning){var code=r.getText();stopScan();$("code").value=code;lookup(code)}
+      });
+    }).catch(function(){stopScan();$("photoHint").textContent="Scanner indisponible. Saisissez le code à la main."});
+  }
   function startScan(){
+    if(!window.BarcodeDetector){startZX();return}
     var det=new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
     navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
       stream=s;scanning=true;$("scanbox").hidden=false;var v=$("vid");v.srcObject=s;return v.play();
@@ -377,7 +390,7 @@ footer{font-size:12px;color:var(--muted)}
   $("btnScan").addEventListener("click",startScan);
   fetch("https://world.openfoodfacts.org/api/v2/product/3017620422003.json?fields=code").then(function(r){
     if(!r.ok)return;$("barRow").hidden=false;
-    if(window.BarcodeDetector&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$("btnScan").hidden=false;
+    if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$("btnScan").hidden=false;
   }).catch(function(){});
 
   /* photo d'étiquette lue par Claude, puis analyse locale */
@@ -414,12 +427,36 @@ footer{font-size:12px;color:var(--muted)}
   $("btnCam").addEventListener("click",function(){$("fileCam").click()});
   $("btnPick").addEventListener("click",function(){$("filePick").click()});
   ["fileCam","filePick"].forEach(function(id){$(id).addEventListener("change",function(ev){onFile(ev.target.files[0]);ev.target.value=""})});
+  /* prétraitement : agrandir, niveaux de gris, contraste */
+  function prep(blob){
+    return createImageBitmap(blob).then(function(bm){
+      var sc=Math.min(2.5,2400/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
+      c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+      var x=c.getContext("2d");x.drawImage(bm,0,0,c.width,c.height);
+      var d=x.getImageData(0,0,c.width,c.height),p=d.data,lo=255,hi=0,i,g;
+      for(i=0;i<p.length;i+=4){g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=g;if(g<lo)lo=g;if(g>hi)hi=g}
+      var k=hi>lo?255/(hi-lo):1;
+      for(i=0;i<p.length;i+=4){g=Math.max(0,Math.min(255,(p[i]-lo)*k));p[i]=p[i+1]=p[i+2]=g}
+      x.putImageData(d,0,0);
+      return new Promise(function(res){c.toBlob(res,"image/png")});
+    });
+  }
+  /* nettoyage : recoller les lignes, ne garder que la zone des ingrédients */
+  function cleanOcr(t){
+    t=t.replace(/-\n/g,"").replace(/\s*\n\s*/g," ").replace(/\s{2,}/g," ").trim();
+    var m=t.match(/ingr[eé]dients?\s*:?/i);
+    if(m){t=t.slice(m.index+m[0].length)}
+    var e=t.search(/valeurs? nutritionnelles?|informations? nutritionnelles?|a conserver|à conserver|a consommer|à consommer|fabriqu[eé]|conditionn[eé]|DLC|DDM|N° de lot/i);
+    if(e>15)t=t.slice(0,e);
+    return t.trim();
+  }
   /* version autonome : lecture de photo par OCR (Tesseract.js), moins précise */
   if(!(window.claude&&window.claude.use)){
     sample={json:function(prompt,opts){
-      return new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})
-        .then(function(){return window.Tesseract.recognize(opts.images[0],"fra")})
-        .then(function(r){var t=(r.data.text||"").trim();return {lisible:t.length>10,produit:"",texte:t}});
+      return prep(opts.images[0]).then(function(img){
+        return loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").then(function(){return window.Tesseract.createWorker("fra")})
+          .then(function(w){return w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"}).then(function(){return w.recognize(img)}).then(function(r){w.terminate();return r})});
+      }).then(function(r){var t=cleanOcr(r.data.text||"");return {lisible:t.length>10,produit:"",texte:t}});
     }};
     $("photoRow").hidden=false;
     $("photoHint").textContent="Photographiez la liste d'ingrédients. Lecture automatique (OCR) moins précise : relisez le texte.";
