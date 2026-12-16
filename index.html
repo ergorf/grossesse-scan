@@ -140,7 +140,7 @@ textarea{border-radius:16px;min-height:120px}
 select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:400}
 .chk input{width:22px;height:22px;flex:none;margin-top:2px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.item{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .item button{min-height:40px;padding:8px 12px}
 .mimg{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none}
 .item>div{flex:1;min-width:0}
@@ -207,11 +207,11 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
 
   /* --- à éviter --- */
   E(/laitcru|lait non pasteuris\w*/,"Lait cru",2,1,"Risque de listériose. Choisissez du lait pasteurisé.");
-  E(/\b(alcool|ethanol|vin|biere|cidre|rhum|whisky|vodka|liqueur|champagne|spiritueux|calvados|cognac|sangria|cocktails?|aperitifs?|pastis|gin|tequila|porto|martini|kir|mojito|digestifs?|amaretto|marsala|kirsch|limoncello|cointreau|eau de vie|grand marnier)\b/,"Alcool",2,0,"Aucune quantité n'est considérée sans risque pendant la grossesse.");
+  E(/\b(alcool|ethanol|vin|biere|cidre|rhum|whisky|vodka|liqueur|champagne|spiritueux|calvados|cognac|sangria|cocktails?|aperitifs?|pastis|gin|tequila|porto|martini|kir|mojito|digestifs?|amaretto|marsala|kirsch|limoncello|cointreau|eau de vie|grand marnier)\b/,"Alcool",2,0,"Aucune quantité n'est considérée sans risque pendant la grossesse.",{lowAlc:true});
   E(/\b(jambon cru|saucisson|chorizo|coppa|bresaola|salami|prosciutto|saucisse seche|lard cru|pancetta)\b/,"Charcuterie crue ou séchée",2,0,"Toxoplasmose et listériose. Seulement bien cuite.");
   E(/\b(crue?s?|tartare|carpaccio|sushis?|sashimi|ceviche)\b/,"Produit cru",2,1,"Viande, poisson, coquillage ou œuf cru : listériose, toxoplasmose, salmonelle. Préférez bien cuit.");
   E(/\b(foie|foie gras)\b/,"Foie",2,1,"Très riche en vitamine A (excès déconseillé) et risque de listériose.");
-  E(/\b(pate(?! (a |feuillet|brisee|sablee|levee|d amande))|pate en croute|rillettes?|gelee de viande|langue de porc)\b/,"Pâté, rillettes",2,0,"Risque de listériose, sauf conserve stérilisée (à vérifier sur l'emballage).");
+  E(/\b(pate(?! (a |feuillet|brisee|sablee|levee|d amande))|pate en croute|rillettes?|gelee de viande|langue de porc)\b/,"Pâté, rillettes",2,0,"Risque de listériose, sauf conserve stérilisée (à vérifier sur l'emballage).",{steril:true});
   E(/\b(germes?|pousses? de (soja|luzerne)|alfalfa|luzerne)\b/,"Graines germées",2,2,"Crues, elles peuvent porter des bactéries. Faites-les cuire ou évitez-les.");
   E(/\b(quinine|tonic)\b/,"Quinine",2,1,"Déconseillée pendant la grossesse.");
   E(/\b(saignante?s?|bleue? \(viande\)|viande rosee)\b/,"Viande saignante",2,1,"Viande peu cuite : risque de toxoplasmose. Cuisson à cœur uniquement.");
@@ -343,11 +343,13 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     var past=/pasteuris/.test(all),seen={},items=[];
     tokens(text).forEach(function(tok){
       var n=norm(tok),hit=null;
-      for(var i=0;i<DB.length;i++){var d=DB[i];if(d.re.test(n)){hit=d;break}}
+      var hp=-1;for(var i=0;i<DB.length;i++){var d=DB[i];if(d.re.test(n)){var pp=(d.needPast&&past)?0:d.preg;if(pp>hp){hit=d;hp=pp}}}
       var key=hit?hit.name+"|"+n:n;if(seen[key])return;seen[key]=1;
       if(!hit){items.push({tok:tok,known:false});return}
       var preg=hit.preg,note=hit.note;
       if(hit.needPast&&past){preg=0;note="Pasteurisé d'après le texte : compatible. Retirez la croûte des pâtes molles."}
+      if(hit.steril&&/sterilis|appertis|en conserve/.test(all)){preg=1;note="Conserve stérilisée : acceptable, à consommer vite une fois ouverte."}
+      if(hit.lowAlc&&(/\b0[,.][0-9]\s?%/.test(all)||/<\s?0[,.]5/.test(all))){preg=1;note="Teneur très faible indiquée (moins de 0,5 %). Par précaution, mieux vaut l'éviter."}
       items.push({tok:tok,known:true,name:hit.name,preg:preg,health:hit.health,note:note});
     });
     return items;
@@ -431,6 +433,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     else if(worst===1){v.className="verdict v-amber";ico.textContent="!";h.textContent="Prudence";p.textContent=care+" point(s) à vérifier ou à limiter."}
     else{v.className="verdict v-green";ico.textContent="✓";h.textContent="Aucun point d'alerte trouvé";p.textContent=unknown?unknown+" ingrédient(s) non référencé(s), à vérifier vous-même.":"Tous les ingrédients ont été reconnus."}
     box.appendChild(h);box.appendChild(p);v.appendChild(ico);v.appendChild(box);resultEl.appendChild(v);
+    if(/\[illisible\]/i.test(text))resultEl.appendChild(el("div","hint","Des mots n'ont pas pu être lus : l'analyse est incomplète."));
     if(!isSample)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"})},50);
     if(isSample)resultEl.appendChild(el("div","sample","Exemple d'affichage. Modifiez le texte puis touchez Analyser."));
 
@@ -438,7 +441,8 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     var cov=Math.round(100*known.length/items.length);
     var avg=known.length?known.reduce(function(t,i){return t+i.health},0)/known.length:null;
     var hl=(cov<50||avg===null)?"incomplète":avg>=1.5?"plutôt bonne":avg>=0.9?"moyenne":"à limiter";
-    var line="Santé : "+hl+" · "+known.length+"/"+items.length+" ingrédients reconnus";
+    var rel=cov>=80?"bonne":cov>=50?"moyenne":"faible";
+    var line="Santé : "+hl+" · fiabilité "+rel+" ("+known.length+"/"+items.length+" reconnus)";
     if(extra&&extra.nutri)line+=" · Nutri-Score "+extra.nutri.toUpperCase()+(extra.nova?" · NOVA "+extra.nova:"");
     resultEl.appendChild(el("div","hint",line));
 
@@ -551,9 +555,9 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
       return sample.json(
         "Tu lis l'étiquette d'un produit alimentaire à partir d'une photo. Transcris fidèlement ce qui est écrit : "+
         "nom du produit, liste des ingrédients, mentions comme pasteurisé, lait cru, teneur en alcool ou en caféine. "+
-        "N'ajoute rien, ne déduis rien. Réponds uniquement par un JSON : "+
+        "N'ajoute rien, ne déduis rien. Si un mot est flou ou coupé, écris [illisible] au lieu de deviner. Réponds uniquement par un JSON : "+
         "{\"lisible\": booléen, \"produit\": texte, \"texte\": texte transcrit tel quel}.",
-        {images:[blob],modelTier:"quick",cache:false});
+        {images:[blob],modelTier:"default",cache:false});
     }).then(function(r){
       if(!r||!r.lisible||!r.texte){hint.textContent="Étiquette illisible. Reprenez la photo plus près, bien éclairée, ou saisissez le texte.";return}
       var full=(r.produit?r.produit+". ":"")+r.texte;
@@ -672,12 +676,15 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
   }
 
   /* ---------- repas photographié, enregistré automatiquement ---------- */
-  var lastMeal=null,mealBusy=false;
-  var MEAL_PROMPT="Tu estimes le contenu d'un repas à partir d'une photo. Liste chaque aliment ou plat visible, avec une portion estimée en grammes. "+
-    "Pour chacun, donne les valeurs pour cette portion : kcal, sucres_g, sel_g, fibres_g, proteines_g, graisses_g. "+
-    "Si un aliment est à risque pendant la grossesse (cru, fumé, fromage à croûte fleurie, œuf coulant, alcool), ajoute un court texte dans alerte, sinon une chaîne vide. "+
+  var lastMeal=null,mealBusy=false,mealHint="";
+  var MEAL_PROMPT="Tu estimes le contenu d'un repas à partir d'une photo, le plus précisément possible. "+
+    "Étape 1 : repère la taille de l'assiette ou du contenant (assiette standard 26 cm, assiette à dessert 19 cm, fourchette, verre, main) pour juger les portions. "+
+    "Étape 2 : liste chaque aliment visible séparément. Pour chacun, estime la portion en grammes (grammes, avec grammes_min et grammes_max). "+
+    "Étape 3 : donne les valeurs de cette portion, cohérentes avec les tables Ciqual de l'Anses : kcal, glucides_g, sucres_g, sel_g, fibres_g, proteines_g, graisses_g. L'énergie doit correspondre à 4 x protéines + 4 x glucides + 9 x graisses. "+
+    "Précise cuisson (cuit, cru ou inconnu) et incertitude (faible, moyenne ou forte). Dans ingredients_caches, cite ce qui peut être présent sans se voir (huile, beurre, sauce, sucre). "+
+    "Si un aliment est à risque pendant la grossesse (cru, fumé, fromage à croûte fleurie, œuf coulant, alcool), mets un court texte dans alerte, sinon une chaîne vide. "+
     "N'invente pas ce qui n'est pas visible. Si la photo n'est pas un repas ou est illisible, renvoie plats vide. "+
-    "Réponds uniquement par un JSON : {\"confiance\":\"faible|moyenne|bonne\",\"plats\":[{\"nom\":texte,\"grammes\":nombre,\"kcal\":nombre,\"sucres_g\":nombre,\"sel_g\":nombre,\"fibres_g\":nombre,\"proteines_g\":nombre,\"graisses_g\":nombre,\"alerte\":texte}]}.";
+    "Réponds uniquement par un JSON : {\"confiance\":\"faible|moyenne|bonne\",\"plats\":[{\"nom\":texte,\"grammes\":nombre,\"grammes_min\":nombre,\"grammes_max\":nombre,\"kcal\":nombre,\"glucides_g\":nombre,\"sucres_g\":nombre,\"sel_g\":nombre,\"fibres_g\":nombre,\"proteines_g\":nombre,\"graisses_g\":nombre,\"cuisson\":texte,\"incertitude\":texte,\"ingredients_caches\":texte,\"alerte\":texte}]}.";
   function thumb(blob){
     return createImageBitmap(blob).then(function(bm){
       var sc=Math.min(1,120/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
@@ -691,15 +698,21 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     if(!realSample||mealBusy||!file)return;
     mealBusy=true;lastMeal={msg:"Analyse du repas en cours…"};renderS();
     Promise.all([shrink(file),thumb(file)]).then(function(r){
-      return realSample.json(MEAL_PROMPT,{images:[r[0]],cache:false}).then(function(j){return [j,r[1]]});
+      return realSample.json(MEAL_PROMPT+(mealHint?" Informations données par la personne, à prendre en compte : "+mealHint:""),{images:[r[0]],cache:false,modelTier:"complex"}).then(function(j){return [j,r[1]]});
     }).then(function(x){
       var j=x[0]||{},plats=Array.isArray(j.plats)?j.plats:[];
       if(!plats.length){lastMeal={msg:"Aucun aliment reconnu sur la photo. Reprenez-la de plus près, bien éclairée."};return}
       var o=getDay(),flags=[],names=[];
       plats.slice(0,12).forEach(function(pl,i){
         var nom=String(pl.nom||"Aliment").slice(0,60),g=nz(pl.grammes,3000);
-        var it={name:nom+(g?" ("+Math.round(g)+" g)":""),kcal:nz(pl.kcal,2500),sug:nz(pl.sucres_g,300),salt:nz(pl.sel_g,30),fib:nz(pl.fibres_g,100),prot:nz(pl.proteines_g,200),fat:nz(pl.graisses_g,300)};
+        var prot=nz(pl.proteines_g,200),fat=nz(pl.graisses_g,300),carb=nz(pl.glucides_g,500),kc=nz(pl.kcal,2500);
+        var km=4*prot+4*carb+9*fat;
+        if(km>0&&carb>0&&(kc===0||Math.abs(kc-km)/Math.max(kc,km)>0.25))kc=Math.round(km);
+        var unc=String(pl.incertitude||"");
+        var it={name:nom+(g?" ("+Math.round(g)+" g)":""),kcal:kc,sug:nz(pl.sucres_g,300),salt:nz(pl.sel_g,30),fib:nz(pl.fibres_g,100),prot:prot,fat:fat};
         if(i===0)it.img=x[1];
+        if(unc==="forte")flags.push({nom:nom,type:"Estimation incertaine",preg:0,note:"Portion ou composition difficile à juger : vérifiez et ajustez avec −25 % ou +25 %."});
+        if(pl.ingredients_caches)flags.push({nom:nom,type:"Peut contenir sans se voir",preg:0,note:String(pl.ingredients_caches).slice(0,120)});
         o.d.items.push(it);names.push(nom);
         (analyse(nom)||[]).forEach(function(k){if(k.known&&k.preg>0)flags.push({nom:nom,type:k.name,preg:k.preg,note:k.note})});
         if(pl.alerte)flags.push({nom:nom,type:"Remarque",preg:1,note:String(pl.alerte).slice(0,200)});
@@ -715,6 +728,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     if(!realSample&&!lastMeal)return;
     var b=el("div","scard");
     if(realSample){
+      var hi=document.createElement("input");hi.type="text";hi.placeholder="Précisions facultatives (ex. assiette 24 cm, 2 c. à soupe d'huile)";hi.value=mealHint;hi.setAttribute("aria-label","Précisions sur le repas");hi.addEventListener("input",function(){mealHint=hi.value.slice(0,300)});b.appendChild(hi);
       var r=el("div","row");
       var a=btn(mealBusy?"Analyse en cours…":"Photographier un repas",function(){$("fileMeal").click()},"primary");a.style.flex="1";a.disabled=mealBusy;r.appendChild(a);
       var g2=btn("Galerie",function(){$("fileMeal2").click()});g2.disabled=mealBusy;r.appendChild(g2);b.appendChild(r);
@@ -784,7 +798,12 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
       d.items.forEach(function(it,ix){
         var r=el("div","item"),t=el("div");t.appendChild(el("b",null,it.name));t.appendChild(el("div","hint",Math.round(it.kcal)+" kcal · sel "+fmt(it.salt||0)+" g"));
         if(it.img&&/^data:image\/jpeg/.test(it.img)){var im=document.createElement("img");im.src=it.img;im.alt="";im.className="mimg";r.appendChild(im)}
-        r.appendChild(t);r.appendChild(btn("Retirer",function(){d.items.splice(ix,1);saveDay(o);renderS()}));v.appendChild(r);
+        r.appendChild(t);
+        var sc=function(f){return function(){["kcal","sug","salt","fib","prot","fat"].forEach(function(k){it[k]=(it[k]||0)*f});saveDay(o);renderS()}};
+        var bx=el("div","row");bx.style.flex="none";
+        bx.appendChild(btn("−25 %",sc(0.75)));bx.appendChild(btn("+25 %",sc(1.25)));
+        bx.appendChild(btn("Retirer",function(){d.items.splice(ix,1);saveDay(o);renderS()}));
+        r.appendChild(bx);v.appendChild(r);
       });
     }
     v.appendChild(el("div","sec","Cette semaine"));
