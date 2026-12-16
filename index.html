@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vérificateur grossesse</title>
+<meta name="claude:search" content="Application mobile en français qui analyse un produit alimentaire pendant la grossesse. On photographie l'étiquette, on colle les ingrédients ou on scanne un code-barres, et chaque ingrédient reçoit une note grossesse et une note santé. Contient un catalogue d'ingrédients consultable.">
+<style>
+:root{
+  /* disposition : une colonne mobile, onglets Analyser / Ingrédients, verdict en tête */
+  --bg:#f5f6fa; --card:#ffffff; --ink:#1c2333; --muted:#5b6478; --line:#dfe3ed; --accent:#2f5d8a; --accent-ink:#ffffff;
+  --red:#b3261e; --red-bg:#fdeceb; --amber:#8a5a00; --amber-bg:#fff3d9; --green:#1f6b3a; --green-bg:#e6f4ea; --grey-bg:#eceff5;
+  --f-display:"Fraunces",Georgia,serif; --f-body:"DM Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151d; --card:#1b202c; --ink:#eef1f8; --muted:#a2abbf; --line:#2f3648; --accent:#7fb0e6; --accent-ink:#0d1520;
+  --red:#ff8f87; --red-bg:#3a1c1b; --amber:#f3c25b; --amber-bg:#3a2e12; --green:#7fd49a; --green-bg:#17301f; --grey-bg:#262c3b; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12151d; --card:#1b202c; --ink:#eef1f8; --muted:#a2abbf; --line:#2f3648; --accent:#7fb0e6; --accent-ink:#0d1520;
+  --red:#ff8f87; --red-bg:#3a1c1b; --amber:#f3c25b; --amber-bg:#3a2e12; --green:#7fd49a; --green-bg:#17301f; --grey-bg:#262c3b; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+h1,h2{text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f5d8a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+header h1{font:600 28px/1.15 var(--f-display);margin:0 0 4px}
+header p{margin:0;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.limits{border-left:5px solid var(--amber);background:var(--amber-bg);border-radius:10px;padding:12px 14px;font-size:14px}
+.limits strong{color:var(--amber)}
+.limits ul{margin:6px 0 0;padding-left:18px}
+.tabs{display:flex;gap:6px;background:var(--grey-bg);padding:4px;border-radius:12px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:500 15px var(--f-body);border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 14px;cursor:pointer;min-height:44px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[disabled]{opacity:.6;cursor:wait}
+label{font-weight:500;font-size:14px}
+textarea,input[type=search],input[type=text]{width:100%;font:15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:110px;resize:vertical}
+.chips button{font-size:13px;padding:6px 10px;min-height:32px;border-radius:99px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.verdict{border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center}
+.verdict .ico{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;background:var(--card)}
+.verdict h2{margin:0;font:600 22px/1.2 var(--f-display)}
+.verdict p{margin:2px 0 0;font-size:14px;color:var(--ink)}
+.v-red{background:var(--red-bg);color:var(--red)} .v-amber{background:var(--amber-bg);color:var(--amber)}
+.v-green{background:var(--green-bg);color:var(--green)} .v-grey{background:var(--grey-bg);color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.sec{font-size:13px;font-weight:700;color:var(--muted);margin:6px 0 0;text-transform:uppercase;letter-spacing:.04em}
+.ing{border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:4px}
+.ing.p2{border-left-color:var(--red)} .ing.p1{border-left-color:var(--amber)} .ing.p0{border-left-color:var(--green)} .ing.pn{border-left-color:var(--muted)}
+.ing .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ing b{font-weight:700}
+.ing .found{font-size:12px;color:var(--muted)}
+.ing .note{font-size:14px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.b-red{background:var(--red-bg);color:var(--red)} .b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-green{background:var(--green-bg);color:var(--green)} .b-grey{background:var(--grey-bg);color:var(--muted)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.summary div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.summary span{display:block;font-size:12px;color:var(--muted)}
+.ns{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:6px;font-weight:700;color:#fff;padding:0 6px}
+.ns-a{background:#1f7a3d}.ns-b{background:#5a9a2c}.ns-c{background:#b38a00;}.ns-d{background:#c4601a}.ns-e{background:#b3261e}
+.read{font-size:13px;color:var(--muted)}
+.scanbox video{width:100%;max-height:260px;border-radius:10px;background:#000}
+footer{font-size:12px;color:var(--muted)}
+.sample{font-size:12px;font-weight:700;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+<main class="wrap">
+  <header>
+    <h1>Puis-je manger ça&nbsp;?</h1>
+    <p>Chaque ingrédient est noté pour la grossesse et pour la santé.</p>
+  </header>
+
+  <section class="limits" aria-label="Limites">
+    <strong>Limites à connaître</strong>
+    <ul>
+      <li>Repères simplifiés par mots-clés : ça ne remplace pas votre sage-femme ou médecin.</li>
+      <li>La base compte environ 100 entrées. Les ingrédients inconnus sont signalés « non référencé ».</li>
+      <li>« Aucun point d'alerte » ne garantit pas l'absence de risque.</li>
+      <li>La note santé est un repère général, pas un conseil diététique.</li>
+      <li>Alimentation uniquement (ni cosmétiques ni médicaments).</li>
+    </ul>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabA" aria-selected="true" aria-controls="viewA" type="button">Analyser</button>
+    <button role="tab" id="tabC" aria-selected="false" aria-controls="viewC" type="button">Ingrédients</button>
+  </div>
+
+  <div id="viewA" role="tabpanel" class="list" style="gap:16px">
+    <section class="card" aria-label="Saisie">
+      <div id="barRow" hidden class="list">
+        <label for="code">Code-barres</label>
+        <div class="row">
+          <input id="code" type="text" inputmode="numeric" placeholder="ex. 3017620422003" style="flex:1;min-width:150px">
+          <button id="btnCode" type="button" class="primary">Chercher</button>
+          <button id="btnScan" type="button" hidden>Scanner</button>
+        </div>
+        <div class="scanbox" id="scanbox" hidden>
+          <video id="vid" playsinline muted></video>
+          <button id="btnStop" type="button">Arrêter le scan</button>
+        </div>
+        <p class="hint">Données produits : Open Food Facts, base collaborative, parfois incomplète ou périmée.</p>
+      </div>
+      <div class="row" id="photoRow" hidden>
+        <button class="primary" id="btnCam" type="button">Photographier l'étiquette</button>
+        <button id="btnPick" type="button">Choisir une image</button>
+      </div>
+      <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="filePick" type="file" accept="image/*" hidden>
+      <p class="hint" id="photoHint"></p>
+      <label for="txt">Nom du produit et ingrédients</label>
+      <textarea id="txt" spellcheck="false">Brie de Meaux au lait cru</textarea>
+      <div class="row chips" id="chips" aria-label="Exemples"></div>
+      <button class="primary" id="go" type="button">Analyser</button>
+      <div class="read" id="readBox" hidden></div>
+    </section>
+    <section id="result" class="list" aria-live="polite"></section>
+  </div>
+
+  <div id="viewC" role="tabpanel" class="list" hidden style="gap:12px">
+    <input id="q" type="search" placeholder="Rechercher un ingrédient (ex. thon, e250, sucre)" aria-label="Rechercher un ingrédient">
+    <div class="row chips" id="filters"></div>
+    <div id="cat" class="list"></div>
+  </div>
+
+  <footer>Repères inspirés des recommandations françaises pour la grossesse (listériose, toxoplasmose, alcool, caféine, mercure). Base simplifiée, non exhaustive. Données produits : Open Food Facts (ODbL), quand disponible.</footer>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+  /* preg : 2 à éviter, 1 prudence, 0 compatible. health : 2 bon, 1 moyen, 0 à limiter. */
+  var DB=[];
+  function E(re,name,preg,health,note,opt){var o={re:re,name:name,preg:preg,health:health,note:note};if(opt)for(var k in opt)o[k]=opt[k];DB.push(o)}
+
+  /* --- à éviter --- */
+  E(/laitcru|lait non pasteuris\w*/,"Lait cru",2,1,"Risque de listériose. Choisissez du lait pasteurisé.");
+  E(/\b(alcool|ethanol|vin|biere|cidre|rhum|whisky|vodka|liqueur|champagne|spiritueux|calvados|cognac)\b/,"Alcool",2,0,"Aucune quantité n'est considérée sans risque pendant la grossesse.");
+  E(/\b(jambon cru|saucisson|chorizo|coppa|bresaola|salami|prosciutto|saucisse seche|lard cru|pancetta)\b/,"Charcuterie crue ou séchée",2,0,"Toxoplasmose et listériose. Seulement bien cuite.");
+  E(/\b(crue?s?|tartare|carpaccio|sushis?|sashimi|ceviche)\b/,"Produit cru",2,1,"Viande, poisson, coquillage ou œuf cru : listériose, toxoplasmose, salmonelle. Préférez bien cuit.");
+  E(/\b(foie|foie gras)\b/,"Foie",2,1,"Très riche en vitamine A (excès déconseillé) et risque de listériose.");
+  E(/\b(pates?|rillettes?|gelee de viande|langue de porc)\b/,"Pâté, rillettes",2,0,"Risque de listériose, sauf conserve stérilisée (à vérifier sur l'emballage).");
+  E(/\b(germes?|pousses? de (soja|luzerne)|alfalfa|luzerne)\b/,"Graines germées",2,2,"Crues, elles peuvent porter des bactéries. Faites-les cuire ou évitez-les.");
+  E(/\b(quinine|tonic)\b/,"Quinine",2,1,"Déconseillée pendant la grossesse.");
+  /* --- prudence --- */
+  E(/\b(roquefort|brie|camembert|munster|reblochon|chevre|bleu|gorgonzola|feta|mozzarella|ricotta|fromage frais|persille|pont l eveque|livarot|maroilles|fromage)\b/,"Fromage",1,1,"Acceptable seulement au lait pasteurisé, croûte retirée pour les pâtes molles.",{needPast:true});
+  E(/\b(saumon|truite|hareng|poisson)s? fumes?\b|\bfume (saumon|truite)\b/,"Poisson fumé",1,1,"Risque de listériose. À éviter ou à consommer rarement, frais et bien emballé.");
+  E(/\b(espadon|requin|marlin|siki|thon|lamproie)\b/,"Poisson riche en mercure",1,1,"Le mercure s'accumule dans ces poissons. Limitez le thon, évitez espadon, requin, marlin.");
+  E(/\b(huitres?|moules?|coquillages?|fruits de mer|crevettes?)\b/,"Fruits de mer",1,2,"Seulement bien cuits.");
+  E(/\b(cafeine|cafe|guarana|taurine|mate|cola|boisson energisante)\b/,"Caféine et stimulants",1,0,"Limitez la caféine (repère courant : moins de 200 mg par jour, tous produits confondus).");
+  E(/\b(reglisse|glycyrrhizine)\b/,"Réglisse",1,1,"Une consommation régulière ou importante est déconseillée.");
+  E(/\b(saccharine|cyclamate|e954|e952)\b/,"Édulcorant à éviter",1,1,"Évitez ces édulcorants pendant la grossesse ou demandez conseil.");
+  E(/\b(nitrites?|nitrite de sodium|e249|e250|e251|e252)\b/,"Nitrites (E249-E252)",1,0,"Additifs de charcuterie. À modérer.");
+  E(/\b(retinol|retinyl|vitamine a)\b/,"Vitamine A / rétinol",1,1,"Un excès est à éviter. Demandez l'avis de votre médecin pour les compléments.");
+  E(/\b(huiles? essentielles?|sauge|armoise|ginseng|millepertuis)\b/,"Plantes, huiles essentielles",1,1,"Plusieurs plantes sont déconseillées pendant la grossesse. Avis médical.");
+  E(/\b(e951|aspartame)\b/,"Aspartame (E951)",1,1,"Toléré en quantité modérée. Évitez d'en abuser.");
+  E(/\b(e102|e110|e122|e124|e129|e104|e131)\b/,"Colorant azoïque ou de synthèse",1,0,"Colorants controversés. Mieux vaut éviter.");
+  E(/\b(e171|dioxyde de titane)\b/,"Dioxyde de titane (E171)",1,0,"Additif interdit dans l'alimentation dans l'UE depuis 2022. Évitez.");
+  E(/\b(e22\d|sulfites?|anhydride sulfureux|metabisulfite)\b/,"Sulfites (E220-E228)",1,1,"Conservateurs. À limiter, surtout en cas d'asthme ou d'allergie.");
+  /* --- compatible, santé à surveiller --- */
+  E(/\bsirop de glucose[- ]fructose\b|\bsirop de (glucose|ble|mais|agave|fructose)\b|\bfructose\b|\bglucose\b|\bdextrose\b/,"Sirop de glucose / fructose",0,0,"Sucre ajouté. À limiter, aussi pour le risque de diabète gestationnel.");
+  E(/\b(sucres?|saccharose|sucre de canne|cassonade|miel)\b/,"Sucre",0,0,"Sucre ajouté. À limiter.");
+  E(/\bmaltodextrine\b/,"Maltodextrine",0,0,"Sucre rapide, apporte peu de nutriments.");
+  E(/\bhuile de palme\b|\bgraisse de palme\b|\bpalmiste\b/,"Huile de palme",0,0,"Riche en graisses saturées.");
+  E(/\b(graisse|huile) (de coco|de coprah)\b/,"Huile de coco",0,0,"Riche en graisses saturées.");
+  E(/\b(sel|sel marin|chlorure de sodium|sodium)\b/,"Sel",0,1,"À limiter en excès (tension, rétention d'eau).");
+  E(/\b(e621|glutamate\w*|e620|e627|e631)\b/,"Exhausteur de goût (glutamate)",0,1,"Pas de risque démontré à dose alimentaire, mais signe d'un produit transformé.");
+  E(/\b(e407|carraghenane\w*)\b/,"Carraghénane (E407)",0,1,"Épaississant. Peut irriter certains intestins.");
+  E(/\b(e211|e212|e213|benzoate\w*)\b/,"Benzoate (E211-E213)",0,1,"Conservateur toléré à dose alimentaire.");
+  E(/\b(e955|sucralose|e960|steviol\w*|stevia|e950|acesulfame\w*)\b/,"Édulcorant (sucralose, stévia, acésulfame)",0,1,"Toléré à dose modérée. Ne remplace pas une alimentation peu sucrée.");
+  E(/\b(amidon modifie|amidons? transformes?|e14\d\d)\b/,"Amidon modifié",0,1,"Épaississant sans intérêt nutritionnel.");
+  E(/\barome\w*/,"Arôme",0,1,"Composition non précisée. Signe d'un produit transformé.");
+  E(/\b(farine de ble|farine de froment|farine)\b/,"Farine raffinée",0,1,"Moins de fibres qu'une farine complète.");
+  E(/\b(e150\w*|caramel)\b/,"Colorant caramel",0,1,"Colorant. Sans intérêt nutritionnel.");
+  E(/\b(e202|sorbate\w*|e200)\b/,"Sorbate (E200-E202)",0,1,"Conservateur courant, bien toléré.");
+  E(/\b(e471|e472\w*|mono ?et ?diglycerides?|emulsifiants?)\b/,"Émulsifiant",0,1,"Additif courant, sans risque connu à dose alimentaire.");
+  E(/\b(levure chimique|e500|e450|e341|poudre a lever|bicarbonate)\b/,"Poudre à lever",0,1,"Sans souci à dose alimentaire.");
+  E(/\bsucre glace\b|\bglucose[- ]fructose\b/,"Sucre glace",0,0,"Sucre ajouté.");
+  E(/\b(chocolat noir|cacao)\b/,"Cacao, chocolat noir",0,2,"Contient un peu de caféine. À modérer dans le total du jour.",{});
+  E(/\b(chocolat|chocolat au lait)\b/,"Chocolat",0,1,"Sucré, contient un peu de caféine.");
+  E(/\bbeurre\b/,"Beurre",0,1,"Graisses saturées : à modérer.");
+  E(/\bcreme\b|\bcreme fraiche\b|\bcrème\b/,"Crème",0,1,"Vérifiez qu'elle est pasteurisée. À modérer.");
+  E(/\b(saucisse|saucisses|jambon|jambon blanc|bacon|lardons?|charcuterie)\b/,"Charcuterie cuite",0,0,"Bien cuite ou conservée : acceptable. Riche en sel et en graisses.");
+  E(/\b(viande|boeuf|porc|poulet|dinde|veau|agneau|canard)\b/,"Viande",0,2,"Bien cuite à cœur uniquement. Bonne source de fer et de protéines.");
+  /* --- bon pour la santé --- */
+  E(/\b(oeufs?|jaune d oeuf|blanc d oeuf|oeuf entier)\b/,"Œuf",0,2,"Bien cuit uniquement (pas de crudité).");
+  E(/\blait\b|\blait (ecreme|demi[- ]ecreme|entier|uht|pasteurise)\b|\bpoudre de lait\b/,"Lait",0,2,"Pasteurisé ou UHT : compatible. Source de calcium.");
+  E(/\b(yaourt|yaourts|fromage blanc|lait fermente|ferments? lactiques?)\b/,"Produit laitier fermenté",0,2,"Pasteurisé : compatible. Source de calcium.");
+  E(/\b(farine complete|ble complet|seigle|epeautre|avoine|flocons? d avoine|son de ble|riz complet|quinoa|orge|mais)\b/,"Céréale complète",0,2,"Source de fibres.");
+  E(/\b(riz|pates alimentaires|semoule|ble)\b/,"Céréale",0,1,"Apporte de l'énergie, peu de fibres si raffinée.");
+  E(/\blecithines?\b/,"Lécithine",0,2,"Émulsifiant naturel (soja ou tournesol) : sans souci.");
+  E(/\b(lentilles?|pois chiches?|haricots?|feves?|pois|soja)\b/,"Légumineuse",0,2,"Fibres, protéines et fer.");
+  E(/\b(tomates?|carottes?|oignons?|ail|epinards?|poireaux?|courgettes?|haricots verts|brocolis?|chou\w*|salade|poivrons?|aubergines?|champignons?|legumes?|concentre de tomate|puree de tomate|celeri|betterave|potiron|courge|petits pois|mais doux)\b/,"Légume",0,2,"Bien lavé. Source de fibres et de vitamines.");
+  E(/\b(pommes?|poires?|bananes?|oranges?|citrons?|fraises?|framboises?|myrtilles?|peches?|abricots?|raisins?|kiwis?|mangues?|ananas|fruits?|jus de fruits?|pur jus)\b/,"Fruit",0,2,"Bien lavé. Jus : préférez pasteurisé et à modérer (sucres).");
+  E(/\b(huile d olive|huile de colza|huile de lin|huile de noix|huile de tournesol|huile)\b/,"Huile végétale",0,2,"Bonnes graisses, notamment olive et colza.");
+  E(/\b(noix|amandes?|noisettes?|pistaches?|cajou|cacahuetes?|graines? de (lin|chia|courge|tournesol)|sesame)\b/,"Noix et graines",0,2,"Bonnes graisses. Attention aux allergies familiales.");
+  E(/\b(sardines?|maquereau|saumon|truite|cabillaud|colin|merlu|poisson)\b/,"Poisson cuit",0,2,"Oméga-3, à manger bien cuit et varié.");
+  E(/\b(eau|eau minerale|eau gazeuse|eau de source)\b/,"Eau",0,2,"Neutre et recommandée.");
+  E(/\b(e300|acide ascorbique|vitamine c|e330|acide citrique|e322|lecithines?|e440|pectines?|e330|e270|acide lactique|e300)\b/,"Additif naturel courant",0,2,"Acide citrique, vitamine C, lécithine, pectine : sans souci.");
+  E(/\b(e160\w*|carotene\w*|e100|curcumine|e162|paprika extrait|e163)\b/,"Colorant naturel",0,2,"Colorants d'origine végétale : sans souci.");
+  E(/\b(epices?|herbes?|persil|basilic|thym|laurier|poivre|curcuma|cannelle|vinaigre|moutarde|levure|ferments?)\b/,"Épice, herbe, condiment",0,2,"En quantité alimentaire : compatible.");
+
+  function norm(s){
+    return s.toLowerCase().replace(/œ/g,"oe").replace(/['’]/g," ")
+      .normalize("NFD").replace(/[̀-ͯ]/g,"")
+      .replace(/lait cru/g,"laitcru")
+      .replace(/(biere|vin|cidre|champagne|cafe|the|cola)s? (sans (alcool|cafeine)|decafeine\w*)|sans (alcool|cafeine|nitrites?)|decafeine\w*|0 ?% ?(d )?alcool/g," ");
+  }
+
+  function tokens(text){
+    var t=text.replace(/ingr[ée]dients?\s*:/ig,",").replace(/\d+([.,]\d+)?\s*%/g," ");
+    return t.split(/[,;.\n()\[\]:•]|\s-\s|\s\/\s/).map(function(s){return s.trim()}).filter(function(s){return s.length>1});
+  }
+
+  function analyse(text){
+    var all=norm(text);
+    if(all.replace(/\s/g,"").length<4) return null;
+    var past=/pasteuris/.test(all),seen={},items=[];
+    tokens(text).forEach(function(tok){
+      var n=norm(tok),hit=null;
+      for(var i=0;i<DB.length;i++){var d=DB[i];if(d.re.test(n)){hit=d;break}}
+      var key=hit?hit.name+"|"+n:n;if(seen[key])return;seen[key]=1;
+      if(!hit){items.push({tok:tok,known:false});return}
+      var preg=hit.preg,note=hit.note;
+      if(hit.needPast&&past){preg=0;note="Pasteurisé d'après le texte : compatible. Retirez la croûte des pâtes molles."}
+      items.push({tok:tok,known:true,name:hit.name,preg:preg,health:hit.health,note:note});
+    });
+    return items;
+  }
+
+  var resultEl=$("result"),extra=null;
+
+  function badge(cls,txt){return el("span","badge "+cls,txt)}
+  function pregBadge(p){return p===2?badge("b-red","Grossesse : à éviter"):p===1?badge("b-amber","Grossesse : prudence"):badge("b-green","Grossesse : ok")}
+  function healthBadge(h){return h===2?badge("b-green","Santé : bon"):h===1?badge("b-amber","Santé : moyen"):badge("b-red","Santé : à limiter")}
+
+  function ingCard(it){
+    var c=el("div","ing "+(it.known?"p"+it.preg:"pn")),top=el("div","top"),b=el("b",null,it.known?it.name:it.tok);
+    top.appendChild(b);
+    var bd=el("div","badges");
+    if(it.known){bd.appendChild(pregBadge(it.preg));bd.appendChild(healthBadge(it.health))}
+    else bd.appendChild(badge("b-grey","Non référencé"));
+    top.appendChild(bd);c.appendChild(top);
+    if(it.known){c.appendChild(el("div","note",it.note));if(it.tok.toLowerCase()!==it.name.toLowerCase())c.appendChild(el("div","found","Lu : « "+it.tok+" »"))}
+    else c.appendChild(el("div","note","Absent de la base. Vérifiez-le vous-même."));
+    return c;
+  }
+
+  function render(text,isSample){
+    resultEl.textContent="";
+    var items=analyse(text);
+    var v=el("div","verdict"),ico=el("div","ico"),box=el("div"),h=el("h2"),p=el("p");
+    if(!items||!items.length){
+      v.className="verdict v-grey";ico.textContent="?";h.textContent="Pas assez d'informations";
+      p.textContent="Ajoutez le nom du produit et sa liste d'ingrédients.";
+      box.appendChild(h);box.appendChild(p);v.appendChild(ico);v.appendChild(box);resultEl.appendChild(v);return;
+    }
+    var known=items.filter(function(i){return i.known}),unknown=items.length-known.length;
+    var worst=known.reduce(function(m,i){return Math.max(m,i.preg)},0);
+    var avoid=known.filter(function(i){return i.preg===2}).length,care=known.filter(function(i){return i.preg===1}).length;
+    if(worst===2){v.className="verdict v-red";ico.textContent="✕";h.textContent="À éviter";p.textContent=avoid+" point(s) d'alerte important(s) pour la grossesse."}
+    else if(worst===1){v.className="verdict v-amber";ico.textContent="!";h.textContent="Prudence";p.textContent=care+" point(s) à vérifier ou à limiter."}
+    else{v.className="verdict v-green";ico.textContent="✓";h.textContent="Aucun point d'alerte trouvé";p.textContent="Ce n'est pas une garantie : "+(unknown?unknown+" ingrédient(s) non référencé(s), et ":"")+"la base est limitée."}
+    box.appendChild(h);box.appendChild(p);v.appendChild(ico);v.appendChild(box);resultEl.appendChild(v);
+    if(isSample)resultEl.appendChild(el("div","sample","Exemple d'affichage. Modifiez le texte puis touchez Analyser."));
+
+    /* résumé santé */
+    var sum=el("div","summary"),a=el("div"),b=el("div");
+    var cov=Math.round(100*known.length/items.length);
+    var avg=known.length?known.reduce(function(s,i){return s+i.health},0)/known.length:null;
+    var hl,hs;
+    if(cov<50||avg===null){hl="Incomplète";hs="Moins de la moitié des ingrédients est référencée."}
+    else if(avg>=1.5){hl="Plutôt bon";hs="Moyenne des ingrédients référencés."}
+    else if(avg>=0.9){hl="Moyen";hs="Moyenne des ingrédients référencés."}
+    else{hl="À limiter";hs="Moyenne des ingrédients référencés."}
+    a.appendChild(el("span",null,"Note santé (repère)"));a.appendChild(el("b",null,hl));a.appendChild(el("span",null,hs));
+    b.appendChild(el("span",null,"Ingrédients reconnus"));b.appendChild(el("b",null,known.length+" sur "+items.length+" ("+cov+" %)"));
+    if(extra&&extra.nutri){var n=el("span","ns ns-"+extra.nutri,extra.nutri.toUpperCase());var w=el("div",null,"");w.style.marginTop="4px";w.appendChild(document.createTextNode("Nutri-Score "));w.appendChild(n);if(extra.nova){w.appendChild(document.createTextNode("  NOVA "+extra.nova))}b.appendChild(w)}
+    sum.appendChild(a);sum.appendChild(b);resultEl.appendChild(sum);
+
+    var flagged=items.filter(function(i){return i.known&&(i.preg>0||i.health===0)}).sort(function(x,y){return y.preg-x.preg||x.health-y.health});
+    var rest=items.filter(function(i){return flagged.indexOf(i)<0});
+    if(flagged.length){resultEl.appendChild(el("div","sec","À surveiller"));flagged.forEach(function(i){resultEl.appendChild(ingCard(i))})}
+    if(rest.length){resultEl.appendChild(el("div","sec","Autres ingrédients"));rest.forEach(function(i){resultEl.appendChild(ingCard(i))})}
+  }
+
+  $("go").addEventListener("click",function(){extra=null;render($("txt").value,false)});
+
+  var EX=[["Brie au lait cru","Brie de Meaux au lait cru"],
+          ["Biscuit","Farine de blé, sucre, huile de palme, sirop de glucose-fructose, sel, arôme, lécithine de soja, poudre à lever"],
+          ["Saucisson sec","Saucisson sec pur porc, sel, nitrite de sodium E250"],
+          ["Soupe de légumes","Eau, carottes, poireaux, pommes de terre, oignon, huile d'olive, sel, persil"],
+          ["Boisson énergisante","Eau gazeuse, sucre, taurine, caféine 32 mg/100 ml, guarana"]];
+  EX.forEach(function(e){
+    var b=el("button",null,e[0]);b.type="button";
+    b.addEventListener("click",function(){extra=null;$("txt").value=e[1];render(e[1],false)});
+    $("chips").appendChild(b);
+  });
+
+  /* onglets */
+  function tab(a){
+    $("tabA").setAttribute("aria-selected",a);$("tabC").setAttribute("aria-selected",!a);
+    $("viewA").hidden=!a;$("viewC").hidden=a;
+  }
+  $("tabA").addEventListener("click",function(){tab(true)});
+  $("tabC").addEventListener("click",function(){tab(false)});
+
+  /* catalogue */
+  var filt="all";
+  var FL=[["all","Tous"],["2","À éviter"],["1","Prudence"],["good","Bons pour la santé"],["bad","À limiter"]];
+  FL.forEach(function(f){var b=el("button",null,f[1]);b.type="button";b.dataset.f=f[0];b.addEventListener("click",function(){filt=f[0];drawCat()});$("filters").appendChild(b)});
+  function drawCat(){
+    var q=norm($("q").value.trim()),box=$("cat");box.textContent="";
+    Array.prototype.forEach.call($("filters").children,function(b){b.style.background=b.dataset.f===filt?"var(--grey-bg)":"";b.style.color=b.dataset.f===filt?"var(--ink)":""});
+    var n=0;
+    DB.forEach(function(d){
+      if(filt==="2"&&d.preg!==2)return; if(filt==="1"&&d.preg!==1)return;
+      if(filt==="good"&&d.health!==2)return; if(filt==="bad"&&d.health!==0)return;
+      if(q&&norm(d.name+" "+d.note).indexOf(q)<0&&!d.re.test(q))return;
+      n++;box.appendChild(ingCard({tok:d.name,known:true,name:d.name,preg:d.preg,health:d.health,note:d.note}));
+    });
+    if(!n)box.appendChild(el("p","hint","Aucun résultat. Cet ingrédient n'est peut-être pas dans la base."));
+  }
+  $("q").addEventListener("input",drawCat);
+
+  /* code-barres (Open Food Facts) : seulement si le réseau et la caméra le permettent */
+  var stream=null,scanning=false;
+  function lookup(code){
+    code=(code||"").replace(/\D/g,"");
+    if(code.length<8){$("photoHint").textContent="Code-barres invalide (8 à 13 chiffres).";return}
+    $("photoHint").textContent="Recherche du produit…";
+    fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,brands,ingredients_text_fr,ingredients_text,nutriscore_grade,nova_group")
+      .then(function(r){return r.json()}).then(function(j){
+        if(!j||j.status!==1||!j.product){$("photoHint").textContent="Produit introuvable dans Open Food Facts. Photographiez l'étiquette ou saisissez les ingrédients.";return}
+        var pr=j.product,ing=pr.ingredients_text_fr||pr.ingredients_text||"";
+        var name=[pr.product_name,pr.brands].filter(Boolean).join(" - ");
+        if(!ing){$("txt").value=name;$("photoHint").textContent="Produit trouvé mais sans liste d'ingrédients. Complétez-la à la main.";extra=null;return}
+        $("txt").value=name+". "+ing;
+        var ns=(pr.nutriscore_grade||"").toLowerCase();extra={nutri:/^[a-e]$/.test(ns)?ns:null,nova:pr.nova_group||null};
+        $("photoHint").textContent="Produit trouvé : "+name+". Vérifiez le texte, la base peut être fausse.";
+        render($("txt").value,false);
+      }).catch(function(){$("photoHint").textContent="Recherche impossible (réseau). Saisissez les ingrédients."});
+  }
+  function stopScan(){scanning=false;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("scanbox").hidden=true}
+  function startScan(){
+    var det=new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
+      stream=s;scanning=true;$("scanbox").hidden=false;var v=$("vid");v.srcObject=s;return v.play();
+    }).then(function(){
+      (function loop(){
+        if(!scanning)return;
+        det.detect($("vid")).then(function(c){
+          if(c.length){var code=c[0].rawValue;stopScan();$("code").value=code;lookup(code)}else setTimeout(loop,250);
+        }).catch(function(){setTimeout(loop,400)});
+      })();
+    }).catch(function(){stopScan();$("photoHint").textContent="Caméra refusée ou indisponible. Saisissez le code à la main."});
+  }
+  $("btnCode").addEventListener("click",function(){lookup($("code").value)});
+  $("btnStop").addEventListener("click",stopScan);
+  $("btnScan").addEventListener("click",startScan);
+  fetch("https://world.openfoodfacts.org/api/v2/product/3017620422003.json?fields=code").then(function(r){
+    if(!r.ok)return;$("barRow").hidden=false;
+    if(window.BarcodeDetector&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$("btnScan").hidden=false;
+  }).catch(function(){});
+
+  /* photo d'étiquette lue par Claude, puis analyse locale */
+  var sample=null;
+  function shrink(file){
+    return createImageBitmap(file).then(function(bm){
+      var s=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
+      c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
+      c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+      return new Promise(function(res){c.toBlob(res,"image/jpeg",0.85)});
+    });
+  }
+  function onFile(file){
+    if(!file||!sample)return;
+    var hint=$("photoHint");hint.textContent="Lecture de l'étiquette en cours…";
+    $("btnCam").disabled=$("btnPick").disabled=true;
+    shrink(file).then(function(blob){
+      return sample.json(
+        "Tu lis l'étiquette d'un produit alimentaire à partir d'une photo. Transcris fidèlement ce qui est écrit : "+
+        "nom du produit, liste des ingrédients, mentions comme pasteurisé, lait cru, teneur en alcool ou en caféine. "+
+        "N'ajoute rien, ne déduis rien. Réponds uniquement par un JSON : "+
+        "{\"lisible\": booléen, \"produit\": texte, \"texte\": texte transcrit tel quel}.",
+        {images:[blob],modelTier:"quick",cache:false});
+    }).then(function(r){
+      if(!r||!r.lisible||!r.texte){hint.textContent="Étiquette illisible. Reprenez la photo plus près, bien éclairée, ou saisissez le texte.";return}
+      var full=(r.produit?r.produit+". ":"")+r.texte;
+      $("txt").value=full;extra=null;
+      var rb=$("readBox");rb.hidden=false;rb.textContent="Texte lu sur la photo : vérifiez-le, la lecture peut contenir des erreurs. Corrigez puis touchez Analyser.";
+      hint.textContent="Photo lue.";render(full,false);
+    }).catch(function(e){
+      hint.textContent=(e&&e.code==="rate_limited")?"Trop de demandes, réessayez dans un instant.":"La lecture de la photo a échoué. Saisissez le texte à la place.";
+    }).then(function(){$("btnCam").disabled=$("btnPick").disabled=false});
+  }
+  $("btnCam").addEventListener("click",function(){$("fileCam").click()});
+  $("btnPick").addEventListener("click",function(){$("filePick").click()});
+  ["fileCam","filePick"].forEach(function(id){$(id).addEventListener("change",function(ev){onFile(ev.target.files[0]);ev.target.value=""})});
+  /* version autonome : lecture de photo par OCR (Tesseract.js), moins précise */
+  if(!(window.claude&&window.claude.use)){
+    sample={json:function(prompt,opts){
+      return new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})
+        .then(function(){return window.Tesseract.recognize(opts.images[0],"fra")})
+        .then(function(r){var t=(r.data.text||"").trim();return {lisible:t.length>10,produit:"",texte:t}});
+    }};
+    $("photoRow").hidden=false;
+    $("photoHint").textContent="Photographiez la liste d'ingrédients. Lecture automatique (OCR) moins précise : relisez le texte.";
+  }
+  if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){})}
+  try{
+    if(window.claude&&window.claude.use){
+      window.claude.use("sample").then(function(s){
+        if(!s)return;
+        return Promise.resolve(s.limits?s.limits():{images:true}).then(function(l){
+          if(l&&l.images===false)return;
+          sample=s;$("photoRow").hidden=false;
+          $("photoHint").textContent="Photographiez la liste d'ingrédients (et la mention « pasteurisé » si présente).";
+        });
+      }).catch(function(){});
+    }
+  }catch(e){}
+  if(!$("photoRow").hidden===false&&$("barRow").hidden)$("photoHint").textContent="Collez le texte de l'étiquette ci-dessous.";
+
+  drawCat();
+  render($("txt").value,true);
+})();
+</script>
+</body>
+</html>
