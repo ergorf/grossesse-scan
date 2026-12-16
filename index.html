@@ -122,6 +122,26 @@ textarea{border-radius:16px;min-height:120px}
 .pwrap details{border:1px solid var(--line);border-radius:14px;padding:0 12px}
 .ntable{display:flex;flex-direction:column;padding-bottom:8px}
 .nrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.stop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stop b{font:600 22px var(--f-display)}
+.scard{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.bar .bh{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:4px}
+.bt{height:12px;border-radius:99px;background:var(--grey-bg);overflow:hidden}
+.bf{height:100%;border-radius:99px}
+.bf.accent{background:linear-gradient(90deg,var(--accent),var(--accent2))} .bf.green{background:var(--green)} .bf.amber{background:#d97706} .bf.red{background:var(--red)}
+.ctiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ctile{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.ctile b{font-size:18px}
+.ctile .row button{flex:1;min-height:44px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.fgrid input[type=text]{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label,.scard label{font-size:13px}
+select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:400}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.item button{min-height:40px;padding:8px 12px}
 [hidden]{display:none!important}
 </style>
 <main class="wrap">
@@ -132,6 +152,7 @@ textarea{border-radius:16px;min-height:120px}
   <div class="tabs" role="tablist">
     <button role="tab" id="tabA" aria-selected="true" aria-controls="viewA" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span>Analyser</span></button>
     <button role="tab" id="tabC" aria-selected="false" aria-controls="viewC" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Ingrédients</span></button>
+    <button role="tab" id="tabS" aria-selected="false" aria-controls="viewS" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>Suivi</span></button>
   </div>
 
   <div id="viewA" role="tabpanel" class="list" style="gap:16px">
@@ -167,6 +188,8 @@ textarea{border-radius:16px;min-height:120px}
     <div class="row chips" id="filters"></div>
     <div id="cat" class="list"></div>
   </div>
+
+  <div id="viewS" role="tabpanel" class="list" hidden style="gap:16px"></div>
 </main>
 
 <script>
@@ -369,6 +392,15 @@ textarea{border-radius:16px;min-height:120px}
     if(x.all&&x.all.length)b.appendChild(el("div","hint","Allergènes : "+x.all.join(", ")));
     if(x.traces&&x.traces.length)b.appendChild(el("div","hint","Traces possibles : "+x.traces.join(", ")));
     c.appendChild(b);w.appendChild(c);
+    var nn=x.n||{};
+    if(typeof nn["energy-kcal_100g"]==="number"){
+      var ar=el("div","row");ar.style.alignItems="center";
+      var gi=document.createElement("input");gi.type="number";gi.value="100";gi.min="1";gi.setAttribute("inputmode","numeric");gi.setAttribute("aria-label","Quantité mangée en grammes");gi.style.width="96px";
+      ar.appendChild(gi);ar.appendChild(document.createTextNode("g"));
+      var ab=el("button","primary","Ajouter au suivi");ab.type="button";
+      ab.addEventListener("click",function(){addItem(x.name||"Produit",nn,parseFloat(gi.value)||100);ab.textContent="Ajouté ✓"});
+      ar.appendChild(ab);w.appendChild(ar);
+    }
     var n=x.n||{},rows=[["Énergie","energy-kcal_100g"," kcal"],["Matières grasses","fat_100g"," g"],["dont saturées","saturated-fat_100g"," g"],["Glucides","carbohydrates_100g"," g"],["dont sucres","sugars_100g"," g"],["Fibres","fiber_100g"," g"],["Protéines","proteins_100g"," g"],["Sel","salt_100g"," g"]]
       .filter(function(r){return typeof n[r[1]]==="number"});
     if(rows.length){
@@ -393,7 +425,7 @@ textarea{border-radius:16px;min-height:120px}
     var avoid=known.filter(function(i){return i.preg===2}).length,care=known.filter(function(i){return i.preg===1}).length;
     if(worst===2){v.className="verdict v-red";ico.textContent="✕";h.textContent="À éviter";p.textContent=avoid+" point(s) d'alerte important(s) pour la grossesse."}
     else if(worst===1){v.className="verdict v-amber";ico.textContent="!";h.textContent="Prudence";p.textContent=care+" point(s) à vérifier ou à limiter."}
-    else{v.className="verdict v-green";ico.textContent="✓";h.textContent="Aucun point d'alerte trouvé";p.textContent="Ce n'est pas une garantie : "+(unknown?unknown+" ingrédient(s) non référencé(s), et ":"")+"la base est limitée."}
+    else{v.className="verdict v-green";ico.textContent="✓";h.textContent="Aucun point d'alerte trouvé";p.textContent=unknown?unknown+" ingrédient(s) non référencé(s), à vérifier vous-même.":"Tous les ingrédients ont été reconnus."}
     box.appendChild(h);box.appendChild(p);v.appendChild(ico);v.appendChild(box);resultEl.appendChild(v);
     if(!isSample)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"})},50);
     if(isSample)resultEl.appendChild(el("div","sample","Exemple d'affichage. Modifiez le texte puis touchez Analyser."));
@@ -417,12 +449,14 @@ textarea{border-radius:16px;min-height:120px}
 
 
   /* onglets */
-  function tab(a){
-    $("tabA").setAttribute("aria-selected",a);$("tabC").setAttribute("aria-selected",!a);
-    $("viewA").hidden=!a;$("viewC").hidden=a;
+  function tab(n){
+    ["A","C","S"].forEach(function(k){$("tab"+k).setAttribute("aria-selected",k===n);$("view"+k).hidden=k!==n});
+    if(n==="S")renderS();
+    window.scrollTo(0,0);
   }
-  $("tabA").addEventListener("click",function(){tab(true)});
-  $("tabC").addEventListener("click",function(){tab(false)});
+  $("tabA").addEventListener("click",function(){tab("A")});
+  $("tabC").addEventListener("click",function(){tab("C")});
+  $("tabS").addEventListener("click",function(){tab("S")});
 
   /* catalogue */
   var filt="all";
@@ -577,6 +611,152 @@ textarea{border-radius:16px;min-height:120px}
     }
   }catch(e){}
   if(!$("photoRow").hidden===false&&$("barRow").hidden)$("photoHint").textContent="Collez le texte de l'étiquette ci-dessous.";
+
+
+  /* ---------- suivi alimentaire ---------- */
+  var MEM={};
+  function sget(k,d){try{var v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return MEM[k]!==undefined?MEM[k]:d}
+  function sset(k,v){MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function pad(n){return n<10?"0"+n:""+n}
+  function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  function wkey(){var d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return dkey(d)}
+  function getDay(){
+    var all=sget("gs.days",{}),k=dkey(new Date());
+    if(!all[k])all[k]={items:[],c:{water:0,fv:0,dairy:0,caf:0},folic:false};
+    return {all:all,k:k,d:all[k]};
+  }
+  function saveDay(o){var ks=Object.keys(o.all).sort();while(ks.length>60)delete o.all[ks.shift()];sset("gs.days",o.all)}
+  function getWeek(){
+    var all=sget("gs.weeks",{}),k=wkey();
+    if(!all[k])all[k]={fish:0,leg:0,meat:0};
+    return {all:all,k:k,w:all[k]};
+  }
+  function saveWeek(o){var ks=Object.keys(o.all).sort();while(ks.length>12)delete o.all[ks.shift()];sset("gs.weeks",o.all)}
+  function tri(sa){return sa<14?1:sa<28?2:3}
+  function targets(p){
+    var bmr=10*p.w+6.25*p.h-5*p.age-161,f={low:1.4,mod:1.55,high:1.75}[p.act]||1.4,t=tri(p.sa),add=[0,100,150,300][t];
+    return {tri:t,add:add,base:Math.round(bmr*f/10)*10,kcal:Math.round((bmr*f+add)/10)*10};
+  }
+  function addItem(name,n,g){
+    var f=g/100,o=getDay(),v=function(k){return (typeof n[k]==="number"?n[k]:0)*f};
+    o.d.items.push({name:name+" ("+Math.round(g)+" g)",kcal:v("energy-kcal_100g"),sug:v("sugars_100g"),salt:v("salt_100g"),fib:v("fiber_100g"),prot:v("proteins_100g"),fat:v("fat_100g")});
+    saveDay(o);
+  }
+  function num(id){return parseFloat(String($(id).value).replace(",","."))}
+  function field(box,id,label,min,max,val,unit){
+    var w=el("div","fld"),l=el("label",null,label+(unit?" ("+unit+")":""));l.setAttribute("for",id);
+    var i=document.createElement("input");i.type="number";i.id=id;i.min=min;i.max=max;i.step="any";i.setAttribute("inputmode","decimal");if(val!=null)i.value=val;
+    w.appendChild(l);w.appendChild(i);box.appendChild(w);
+  }
+  function btn(txt,fn,cls){var b=el("button",cls||null,txt);b.type="button";b.addEventListener("click",fn);return b}
+  function bar(box,label,val,goal,unit,kind){
+    var pct=goal?Math.min(100,Math.round(100*val/goal)):0,over=goal&&val>goal,cls;
+    if(kind==="limit")cls=over?"red":(val>goal*0.8?"amber":"green");else cls=val>=goal?"green":"accent";
+    var r=el("div","bar"),h=el("div","bh");
+    h.appendChild(el("span",null,label));h.appendChild(el("b",null,fmt(val)+" / "+fmt(goal)+" "+unit+(kind==="limit"?" max":"")));
+    var t=el("div","bt"),f=el("div","bf "+cls);f.style.width=pct+"%";t.appendChild(f);
+    r.appendChild(h);r.appendChild(t);box.appendChild(r);
+  }
+  function counterTile(box,label,get,set,goal,unit,note){
+    var t=el("div","ctile");
+    t.appendChild(el("span","hint",label));
+    t.appendChild(el("b",null,fmt(get())+" / "+goal+(unit?" "+unit:"")));
+    var r=el("div","row");
+    r.appendChild(btn("−",function(){set(Math.max(0,get()-1));renderS()}));
+    r.appendChild(btn("+",function(){set(get()+1);renderS()},"primary"));
+    t.appendChild(r);if(note)t.appendChild(el("span","hint",note));box.appendChild(t);
+  }
+  function renderS(){
+    var v=$("viewS");v.textContent="";
+    var p=sget("gs.profile",null);
+    if(!p){profileForm(v,null);return}
+    var T=targets(p),o=getDay(),d=o.d,wk=getWeek();
+    var tot={kcal:0,sug:0,salt:0,fib:0,prot:0,fat:0};
+    d.items.forEach(function(i){for(var k in tot)tot[k]+=i[k]||0});
+    var top=el("div","stop"),tt=el("div");
+    tt.appendChild(el("b",null,"Aujourd'hui"));tt.appendChild(el("div","hint","Trimestre "+T.tri+" · "+p.sa+" SA"));
+    top.appendChild(tt);top.appendChild(btn("Profil",function(){profileForm(v,p)}));v.appendChild(top);
+    var card=el("div","scard");
+    bar(card,"Énergie",Math.round(tot.kcal),T.kcal,"kcal","goal");
+    bar(card,"Fruits et légumes",d.c.fv,5,"portions","goal");
+    bar(card,"Produits laitiers",d.c.dairy,3,"portions","goal");
+    bar(card,"Eau",d.c.water*250/1000,1.5,"L","goal");
+    bar(card,"Caféine (estimée)",d.c.caf,200,"mg","limit");
+    bar(card,"Sel",Math.round(tot.salt*10)/10,5,"g","limit");
+    card.appendChild(el("div","hint","Sucres "+fmt(tot.sug)+" g · fibres "+fmt(tot.fib)+" g · protéines "+fmt(tot.prot)+" g · graisses "+fmt(tot.fat)+" g"));
+    v.appendChild(card);
+    v.appendChild(el("div","sec","Compteurs du jour"));
+    var g=el("div","ctiles");
+    counterTile(g,"Fruits et légumes (80 g)",function(){return d.c.fv},function(n){d.c.fv=n;saveDay(o)},5,"");
+    counterTile(g,"Produits laitiers",function(){return d.c.dairy},function(n){d.c.dairy=n;saveDay(o)},3,"","2 à 3 par jour");
+    counterTile(g,"Verres d'eau (250 ml)",function(){return d.c.water},function(n){d.c.water=n;saveDay(o)},6,"");
+    v.appendChild(g);
+    v.appendChild(el("div","sec","Caféine, valeurs moyennes approximatives"));
+    var cr=el("div","row chips");
+    [["Café +80 mg",80],["Thé +40 mg",40],["Cola +35 mg",35],["Chocolat noir +20 mg",20]].forEach(function(c){
+      cr.appendChild(btn(c[0],function(){d.c.caf+=c[1];saveDay(o);renderS()}));
+    });
+    cr.appendChild(btn("Remettre à 0",function(){d.c.caf=0;saveDay(o);renderS()}));
+    v.appendChild(cr);
+    var fo=el("label","chk"),cb=document.createElement("input");cb.type="checkbox";cb.checked=!!d.folic;
+    cb.addEventListener("change",function(){d.folic=cb.checked;saveDay(o)});
+    fo.appendChild(cb);fo.appendChild(document.createTextNode(" Supplément pris aujourd'hui (acide folique, vitamine D, fer : selon votre prescription)"));
+    v.appendChild(fo);
+    v.appendChild(el("div","sec","Ajouter un aliment"));
+    var det=document.createElement("details");det.appendChild(el("summary",null,"Saisir à la main"));
+    var fb=el("div","fgrid");
+    var ni=document.createElement("input");ni.type="text";ni.id="fn";ni.placeholder="Nom (ex. yaourt nature)";ni.setAttribute("aria-label","Nom de l'aliment");
+    fb.appendChild(ni);
+    field(fb,"fk","Énergie",0,3000,null,"kcal");field(fb,"fs","Sucres",0,500,null,"g");field(fb,"fl","Sel",0,50,null,"g");
+    det.appendChild(fb);
+    det.appendChild(btn("Ajouter",function(){
+      var k=num("fk");if(!(k>=0)){return}
+      d.items.push({name:$("fn").value||"Aliment",kcal:k,sug:num("fs")||0,salt:num("fl")||0,fib:0,prot:0,fat:0});saveDay(o);renderS();
+    },"primary"));
+    v.appendChild(det);
+    v.appendChild(el("p","hint","Astuce : scannez un produit dans l'onglet Analyser, puis touchez « Ajouter au suivi »."));
+    if(d.items.length){
+      v.appendChild(el("div","sec","Repas du jour"));
+      d.items.forEach(function(it,ix){
+        var r=el("div","item"),t=el("div");t.appendChild(el("b",null,it.name));t.appendChild(el("div","hint",Math.round(it.kcal)+" kcal · sel "+fmt(it.salt||0)+" g"));
+        r.appendChild(t);r.appendChild(btn("Retirer",function(){d.items.splice(ix,1);saveDay(o);renderS()}));v.appendChild(r);
+      });
+    }
+    v.appendChild(el("div","sec","Cette semaine"));
+    var wg=el("div","ctiles"),wsave=function(){saveWeek(wk)};
+    counterTile(wg,"Poisson",function(){return wk.w.fish},function(n){wk.w.fish=n;wsave()},2,"","dont 1 poisson gras");
+    counterTile(wg,"Légumineuses",function(){return wk.w.leg},function(n){wk.w.leg=n;wsave()},2,"","au moins 2");
+    v.appendChild(wg);
+    var mt=el("div","ctile");mt.appendChild(el("span","hint","Viande hors volaille"));mt.appendChild(el("b",null,wk.w.meat+" / 500 g max"));
+    var mr=el("div","row");mr.appendChild(btn("−100 g",function(){wk.w.meat=Math.max(0,wk.w.meat-100);wsave();renderS()}));mr.appendChild(btn("+100 g",function(){wk.w.meat+=100;wsave();renderS()},"primary"));
+    mt.appendChild(mr);v.appendChild(mt);
+    var ab=document.createElement("details");ab.appendChild(el("summary",null,"À propos de ces doses"));
+    var abp=el("div","hint");
+    abp.textContent="Énergie : métabolisme de base (formule de Mifflin-St Jeor) × activité, plus un supplément selon le trimestre (+"+[0,100,150,300].slice(1).join(", +")+" kcal, repères français). Votre base : "+T.base+" kcal, supplément : +"+T.add+" kcal. Autres repères : 5 fruits et légumes, 2 à 3 produits laitiers, au moins 1,5 L de liquide, caféine sous 200 mg, poisson 2 fois par semaine, viande hors volaille sous 500 g par semaine, sel réduit (repère OMS : 5 g). Ce sont des estimations : demandez à votre sage-femme ou médecin. Ne descendez pas sous 1 500 kcal par jour.";
+    ab.appendChild(abp);v.appendChild(ab);
+  }
+  function profileForm(v,p){
+    v.textContent="";
+    var c=el("div","scard");
+    c.appendChild(el("b",null,"Votre profil"));
+    c.appendChild(el("div","hint","Sert à calculer vos doses du jour. Il reste sur votre téléphone."));
+    var g=el("div","fgrid");
+    field(g,"pa","Âge",15,55,p&&p.age,"ans");field(g,"ps","Semaines d'aménorrhée",1,42,p&&p.sa,"SA");
+    field(g,"ph","Taille",120,210,p&&p.h,"cm");field(g,"pw","Poids avant la grossesse",35,200,p&&p.w,"kg");
+    c.appendChild(g);
+    var l=el("label",null,"Activité au quotidien");l.setAttribute("for","pact");c.appendChild(l);
+    var sel=document.createElement("select");sel.id="pact";
+    [["low","Peu active (bureau, peu de marche)"],["mod","Modérée (marche régulière)"],["high","Active (debout, sport)"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
+    sel.value=(p&&p.act)||"low";c.appendChild(sel);
+    var msg=el("div","hint");msg.style.color="var(--red)";c.appendChild(msg);
+    c.appendChild(btn("Enregistrer",function(){
+      var q={age:num("pa"),sa:num("ps"),h:num("ph"),w:num("pw"),act:$("pact").value};
+      if(!(q.age>=15&&q.age<=55&&q.sa>=1&&q.sa<=42&&q.h>=120&&q.h<=210&&q.w>=35&&q.w<=200)){msg.textContent="Vérifiez les valeurs : âge 15 à 55, 1 à 42 SA, taille 120 à 210 cm, poids 35 à 200 kg.";return}
+      sset("gs.profile",q);renderS();
+    },"primary"));
+    if(p)c.appendChild(btn("Annuler",function(){renderS()}));
+    v.appendChild(c);
+  }
 
   drawCat();
 })();
