@@ -142,6 +142,8 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
 .chk input{width:22px;height:22px;flex:none;margin-top:2px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .item button{min-height:40px;padding:8px 12px}
+.mimg{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none}
+.item>div{flex:1;min-width:0}
 [hidden]{display:none!important}
 </style>
 <main class="wrap">
@@ -190,6 +192,8 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
   </div>
 
   <div id="viewS" role="tabpanel" class="list" hidden style="gap:16px"></div>
+  <input id="fileMeal" type="file" accept="image/*" capture="environment" hidden>
+  <input id="fileMeal2" type="file" accept="image/*" hidden>
 </main>
 
 <script>
@@ -530,7 +534,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
   }).catch(function(){});
 
   /* photo d'étiquette lue par Claude, puis analyse locale */
-  var sample=null;
+  var sample=null,realSample=null;
   function shrink(file){
     return createImageBitmap(file).then(function(bm){
       var s=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
@@ -604,7 +608,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
         if(!s)return;
         return Promise.resolve(s.limits?s.limits():{images:true}).then(function(l){
           if(l&&l.images===false)return;
-          sample=s;$("photoRow").hidden=false;
+          sample=s;realSample=s;$("photoRow").hidden=false;
           $("photoHint").textContent="Photographiez la liste d'ingrédients (et la mention « pasteurisé » si présente).";
         });
       }).catch(function(){});
@@ -666,6 +670,65 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     r.appendChild(btn("+",function(){set(get()+1);renderS()},"primary"));
     t.appendChild(r);if(note)t.appendChild(el("span","hint",note));box.appendChild(t);
   }
+
+  /* ---------- repas photographié, enregistré automatiquement ---------- */
+  var lastMeal=null,mealBusy=false;
+  var MEAL_PROMPT="Tu estimes le contenu d'un repas à partir d'une photo. Liste chaque aliment ou plat visible, avec une portion estimée en grammes. "+
+    "Pour chacun, donne les valeurs pour cette portion : kcal, sucres_g, sel_g, fibres_g, proteines_g, graisses_g. "+
+    "Si un aliment est à risque pendant la grossesse (cru, fumé, fromage à croûte fleurie, œuf coulant, alcool), ajoute un court texte dans alerte, sinon une chaîne vide. "+
+    "N'invente pas ce qui n'est pas visible. Si la photo n'est pas un repas ou est illisible, renvoie plats vide. "+
+    "Réponds uniquement par un JSON : {\"confiance\":\"faible|moyenne|bonne\",\"plats\":[{\"nom\":texte,\"grammes\":nombre,\"kcal\":nombre,\"sucres_g\":nombre,\"sel_g\":nombre,\"fibres_g\":nombre,\"proteines_g\":nombre,\"graisses_g\":nombre,\"alerte\":texte}]}.";
+  function thumb(blob){
+    return createImageBitmap(blob).then(function(bm){
+      var sc=Math.min(1,120/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
+      c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+      c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+      return c.toDataURL("image/jpeg",0.6);
+    });
+  }
+  function nz(v,max){v=parseFloat(v);return isFinite(v)&&v>0?Math.min(v,max):0}
+  function analyseMeal(file){
+    if(!realSample||mealBusy||!file)return;
+    mealBusy=true;lastMeal={msg:"Analyse du repas en cours…"};renderS();
+    Promise.all([shrink(file),thumb(file)]).then(function(r){
+      return realSample.json(MEAL_PROMPT,{images:[r[0]],cache:false}).then(function(j){return [j,r[1]]});
+    }).then(function(x){
+      var j=x[0]||{},plats=Array.isArray(j.plats)?j.plats:[];
+      if(!plats.length){lastMeal={msg:"Aucun aliment reconnu sur la photo. Reprenez-la de plus près, bien éclairée."};return}
+      var o=getDay(),flags=[],names=[];
+      plats.slice(0,12).forEach(function(pl,i){
+        var nom=String(pl.nom||"Aliment").slice(0,60),g=nz(pl.grammes,3000);
+        var it={name:nom+(g?" ("+Math.round(g)+" g)":""),kcal:nz(pl.kcal,2500),sug:nz(pl.sucres_g,300),salt:nz(pl.sel_g,30),fib:nz(pl.fibres_g,100),prot:nz(pl.proteines_g,200),fat:nz(pl.graisses_g,300)};
+        if(i===0)it.img=x[1];
+        o.d.items.push(it);names.push(nom);
+        (analyse(nom)||[]).forEach(function(k){if(k.known&&k.preg>0)flags.push({nom:nom,type:k.name,preg:k.preg,note:k.note})});
+        if(pl.alerte)flags.push({nom:nom,type:"Remarque",preg:1,note:String(pl.alerte).slice(0,200)});
+      });
+      saveDay(o);
+      lastMeal={msg:"Repas enregistré : "+names.join(", ")+".",flags:flags,conf:String(j.confiance||"")};
+    }).catch(function(e){
+      lastMeal={msg:(e&&e.code==="rate_limited")?"Trop de demandes, réessayez dans un instant.":"L'analyse de la photo a échoué. Réessayez, ou saisissez le repas à la main."};
+    }).then(function(){mealBusy=false;renderS()});
+  }
+  ["fileMeal","fileMeal2"].forEach(function(id){$(id).addEventListener("change",function(ev){analyseMeal(ev.target.files[0]);ev.target.value=""})});
+  function mealBox(v){
+    if(!realSample&&!lastMeal)return;
+    var b=el("div","scard");
+    if(realSample){
+      var r=el("div","row");
+      var a=btn(mealBusy?"Analyse en cours…":"Photographier un repas",function(){$("fileMeal").click()},"primary");a.style.flex="1";a.disabled=mealBusy;r.appendChild(a);
+      var g2=btn("Galerie",function(){$("fileMeal2").click()});g2.disabled=mealBusy;r.appendChild(g2);b.appendChild(r);
+      b.appendChild(el("div","hint","Les aliments sont reconnus puis ajoutés automatiquement à aujourd'hui. Estimation très approximative : portions, huile et sucre cachés ne se voient pas. Corrigez ou retirez une ligne si besoin."));
+    }
+    if(lastMeal){
+      b.appendChild(el("div",null,lastMeal.msg));
+      if(lastMeal.conf)b.appendChild(el("div","hint","Confiance de la lecture : "+lastMeal.conf));
+      (lastMeal.flags||[]).forEach(function(f){
+        var c=el("div","ing p"+f.preg);c.appendChild(el("b",null,f.type+" : "+f.nom));c.appendChild(el("div","note",f.note));b.appendChild(c);
+      });
+    }
+    v.appendChild(b);
+  }
   function renderS(){
     var v=$("viewS");v.textContent="";
     var p=sget("gs.profile",null);
@@ -676,6 +739,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     var top=el("div","stop"),tt=el("div");
     tt.appendChild(el("b",null,"Aujourd'hui"));tt.appendChild(el("div","hint","Trimestre "+T.tri+" · "+p.sa+" SA"));
     top.appendChild(tt);top.appendChild(btn("Profil",function(){profileForm(v,p)}));v.appendChild(top);
+    mealBox(v);
     var card=el("div","scard");
     bar(card,"Énergie",Math.round(tot.kcal),T.kcal,"kcal","goal");
     bar(card,"Fruits et légumes",d.c.fv,5,"portions","goal");
@@ -719,6 +783,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
       v.appendChild(el("div","sec","Repas du jour"));
       d.items.forEach(function(it,ix){
         var r=el("div","item"),t=el("div");t.appendChild(el("b",null,it.name));t.appendChild(el("div","hint",Math.round(it.kcal)+" kcal · sel "+fmt(it.salt||0)+" g"));
+        if(it.img&&/^data:image\/jpeg/.test(it.img)){var im=document.createElement("img");im.src=it.img;im.alt="";im.className="mimg";r.appendChild(im)}
         r.appendChild(t);r.appendChild(btn("Retirer",function(){d.items.splice(ix,1);saveDay(o);renderS()}));v.appendChild(r);
       });
     }
