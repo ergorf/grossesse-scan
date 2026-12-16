@@ -149,11 +149,12 @@ textarea:focus,input:focus{border-color:var(--accent)}
   E(/\b(jambon cru|saucisson|chorizo|coppa|bresaola|salami|prosciutto|saucisse seche|lard cru|pancetta)\b/,"Charcuterie crue ou séchée",2,0,"Toxoplasmose et listériose. Seulement bien cuite.");
   E(/\b(crue?s?|tartare|carpaccio|sushis?|sashimi|ceviche)\b/,"Produit cru",2,1,"Viande, poisson, coquillage ou œuf cru : listériose, toxoplasmose, salmonelle. Préférez bien cuit.");
   E(/\b(foie|foie gras)\b/,"Foie",2,1,"Très riche en vitamine A (excès déconseillé) et risque de listériose.");
-  E(/\b(pates?|rillettes?|gelee de viande|langue de porc)\b/,"Pâté, rillettes",2,0,"Risque de listériose, sauf conserve stérilisée (à vérifier sur l'emballage).");
+  E(/\b(pate(?! (a |feuillet|brisee|sablee|levee|d amande))|pate en croute|rillettes?|gelee de viande|langue de porc)\b/,"Pâté, rillettes",2,0,"Risque de listériose, sauf conserve stérilisée (à vérifier sur l'emballage).");
   E(/\b(germes?|pousses? de (soja|luzerne)|alfalfa|luzerne)\b/,"Graines germées",2,2,"Crues, elles peuvent porter des bactéries. Faites-les cuire ou évitez-les.");
   E(/\b(quinine|tonic)\b/,"Quinine",2,1,"Déconseillée pendant la grossesse.");
+  E(/\b(saignante?s?|bleue? \(viande\)|viande rosee)\b/,"Viande saignante",2,1,"Viande peu cuite : risque de toxoplasmose. Cuisson à cœur uniquement.");
   /* --- prudence --- */
-  E(/\b(roquefort|brie|camembert|munster|reblochon|chevre|bleu|gorgonzola|feta|mozzarella|ricotta|fromage frais|persille|pont l eveque|livarot|maroilles|fromage)\b/,"Fromage",1,1,"Acceptable seulement au lait pasteurisé, croûte retirée pour les pâtes molles.",{needPast:true});
+  E(/\b(roquefort|brie|camembert|munster|reblochon|chevre|bleu|gorgonzola|feta|mozzarella|ricotta|fromage frais|persille|pont l eveque|livarot|maroilles|fromage)\b/,"Fromage",1,1,"Cuit à cœur (pizza, gratin, fondue) : ok. Cru : seulement au lait pasteurisé, croûte retirée pour les pâtes molles.",{needPast:true});
   E(/\b(saumon|truite|hareng|poisson)s? fumes?\b|\bfume (saumon|truite)\b/,"Poisson fumé",1,1,"Risque de listériose. À éviter ou à consommer rarement, frais et bien emballé.");
   E(/\b(espadon|requin|marlin|siki|thon|lamproie)\b/,"Poisson riche en mercure",1,1,"Le mercure s'accumule dans ces poissons. Limitez le thon, évitez espadon, requin, marlin.");
   E(/\b(huitres?|moules?|coquillages?|fruits de mer|crevettes?)\b/,"Fruits de mer",1,2,"Seulement bien cuits.");
@@ -168,6 +169,30 @@ textarea:focus,input:focus{border-color:var(--accent)}
   E(/\b(e171|dioxyde de titane)\b/,"Dioxyde de titane (E171)",1,0,"Additif interdit dans l'alimentation dans l'UE depuis 2022. Évitez.");
   E(/\b(e22\d|sulfites?|anhydride sulfureux|metabisulfite)\b/,"Sulfites (E220-E228)",1,1,"Conservateurs. À limiter, surtout en cas d'asthme ou d'allergie.");
   /* --- compatible, santé à surveiller --- */
+  /* --- plats --- */
+  E(/\b(tiramisu)\b/,"Tiramisu",2,0,"Œufs crus et alcool très fréquents. À éviter sauf recette sans œuf cru ni alcool.");
+  E(/\b(mousse (au chocolat|de fruit)s?|ile flottante|oeufs? en neige|sabayon|creme anglaise maison)\b/,"Dessert aux œufs peu cuits",1,0,"Œufs crus ou peu cuits si fait maison. Industriel pasteurisé : ok.");
+  E(/\b(mayonnaise|aioli|sauce hollandaise|sauce bearnaise|sauce tartare|rouille)\b/,"Sauce à base d'œuf",1,0,"Industrielle (pasteurisée) : ok. Maison ou de restaurant à l'œuf cru : évitez.");
+  E(/\boeufs? (mollets?|a la coque|au plat|poches?|cocotte)\b/,"Œuf à jaune coulant",1,2,"Cuisez jusqu'à ce que le jaune soit ferme.");
+  E(/\b(glaces?|sorbets?|creme glacee|cornet)\b/,"Glace",1,0,"Industrielle : ok. Artisanale ou italienne maison : vérifiez œufs et lait pasteurisés.");
+  E(/\b(coq au vin|boeuf bourguignon|daube|blanquette au vin|moules marinieres)\b/,"Plat mijoté au vin",1,1,"La cuisson longue réduit l'alcool mais pas à zéro. Demandez conseil.");
+  E(/\b(carbonara)\b/,"Pâtes carbonara",1,0,"L'œuf n'est parfois pas assez cuit, et les lardons doivent être cuits. Préférez une version bien cuite.");
+  E(/\b(fondue (savoyarde|au fromage|bourguignonne)|fondue|raclette)\b/,"Fondue, raclette",1,0,"Fromage chaud : ok. Vin blanc dans certaines fondues, charcuterie crue souvent servie avec la raclette : à éviter.");
+  E(/\b(tartiflette|gratin|hachis parmentier|cassoulet|choucroute|pot au feu|blanquette|navarin|potee)\b/,"Plat mijoté ou gratiné",0,1,"Bien chaud et cuit à cœur : ok. Souvent riche en graisses et en sel.");
+  E(/\b(pizza|calzone|tarte flambee|flammekueche)\b/,"Pizza",0,1,"Bien cuite : ok. Évitez jambon cru, saumon fumé, fromage au lait cru ou œuf cru en garniture.");
+  E(/\b(quiche|tarte salee|croque monsieur|croque madame|hot dog|cordon bleu|nuggets?|frites?|pomme de terre frites|beignets?)\b/,"Plat cuisiné fritté ou au four",0,0,"Bien cuit : ok. Riche en graisses et en sel, à limiter.");
+  E(/\b(burger|hamburger|cheeseburger|steak hache)\b/,"Burger, steak haché",0,0,"Viande cuite à cœur uniquement. Évitez les sauces maison à l'œuf cru.");
+  E(/\b(kebab|doner|shawarma|tacos|burrito|fajitas?|wrap)\b/,"Kebab, tacos, wrap",1,1,"Viande cuite à cœur ? Crudités bien lavées ? Sauces industrielles. Vérifiez avant de manger.");
+  E(/\b(sandwich|sandwichs|panini|baguette garnie|bagel)\b/,"Sandwich",1,1,"Vérifiez la garniture : pas de jambon cru, saumon fumé, fromage au lait cru, œuf cru.");
+  E(/\b(salade (cesar|nicoise|de pates|de riz|composee|de thon|de poulet)|salade)\b/,"Salade composée",1,2,"Lavez bien les crudités. Évitez œuf cru, germes, poisson fumé, fromage au lait cru, sauces maison.");
+  E(/\b(maki|california roll|nems?|rouleaux? de printemps|poke bowl|onigiri)\b/,"Plat asiatique, souvent cru",1,1,"Poisson ou crevettes souvent crus : choisissez cuit ou végétarien.");
+  E(/\b(paella|jambalaya|bouillabaisse|fruits de mer gratines?)\b/,"Plat de fruits de mer",1,1,"Fruits de mer bien cuits uniquement.");
+  E(/\b(couscous|tajine|curry|chili con carne|ratatouille|pot au feu de legumes|soupe|veloute|bouillon|potage|dahl|houmous|hummus|guacamole|taboule|tapenade)\b/,"Plat ou soupe de légumes",0,2,"Cuit : ok. Houmous et guacamole : préférez industriels ou très frais, à consommer vite.");
+  E(/\b(lasagnes?|spaghettis? bolognaise|raviolis?|cannellonis?|risotto|gnocchis?|pates (au|a la|aux)|nouilles sautees|ramen|pho|pad thai)\b/,"Plat de pâtes ou de riz",0,1,"Bien chaud et cuit à cœur : ok. Vérifiez la viande et le fromage ajoutés.");
+  E(/\b(omelette|oeufs? brouilles?|oeufs? durs?|oeufs? mimosa|oeufs? cuits?)\b/,"Œufs bien cuits",0,2,"Bien cuits : ok.");
+  E(/\b(crepes?|gaufres?|pancakes?|beignets? sucres?|flan|creme dessert|creme brulee|riz au lait|clafoutis|tarte aux (pommes|fruits)|gateau|cake|brioche|croissant|pain au chocolat|biscuits?|cookies?|muffins?|donuts?)\b/,"Pâtisserie, dessert cuit",0,0,"Cuit : ok. Sucré et gras, à limiter.");
+  E(/\b(jus (frais|presse)|smoothies?|milkshake|limonade|soda|sirop)\b/,"Boisson fraîche ou sucrée",1,0,"Jus pressé ou smoothie non pasteurisé : évitez ou lavez bien les fruits. Sodas et sirops : très sucrés.");
+  E(/\b(poisson pane|fish and chips|brandade|poisson (grille|rotis?|vapeur|cuit)|poulet (roti|grille|frit|curry)|escalope|cote de porc|roti de (porc|boeuf|veau)|saute de (veau|porc|boeuf))\b/,"Viande ou poisson cuit",0,1,"À cœur et bien cuit : ok.");
   E(/\bsirop de glucose[- ]fructose\b|\bsirop de (glucose|ble|mais|agave|fructose)\b|\bfructose\b|\bglucose\b|\bdextrose\b/,"Sirop de glucose / fructose",0,0,"Sucre ajouté. À limiter, aussi pour le risque de diabète gestationnel.");
   E(/\b(sucres?|saccharose|sucre de canne|cassonade|miel)\b/,"Sucre",0,0,"Sucre ajouté. À limiter.");
   E(/\bmaltodextrine\b/,"Maltodextrine",0,0,"Sucre rapide, apporte peu de nutriments.");
@@ -197,7 +222,7 @@ textarea:focus,input:focus{border-color:var(--accent)}
   E(/\blait\b|\blait (ecreme|demi[- ]ecreme|entier|uht|pasteurise)\b|\bpoudre de lait\b/,"Lait",0,2,"Pasteurisé ou UHT : compatible. Source de calcium.");
   E(/\b(yaourt|yaourts|fromage blanc|lait fermente|ferments? lactiques?)\b/,"Produit laitier fermenté",0,2,"Pasteurisé : compatible. Source de calcium.");
   E(/\b(farine complete|ble complet|seigle|epeautre|avoine|flocons? d avoine|son de ble|riz complet|quinoa|orge|mais)\b/,"Céréale complète",0,2,"Source de fibres.");
-  E(/\b(riz|pates alimentaires|semoule|ble)\b/,"Céréale",0,1,"Apporte de l'énergie, peu de fibres si raffinée.");
+  E(/\b(riz|pates?|pates alimentaires|pasta|spaghettis?|tagliatelles?|macaronis?|nouilles|semoule|ble)\b/,"Céréale",0,1,"Apporte de l'énergie, peu de fibres si raffinée.");
   E(/\blecithines?\b/,"Lécithine",0,2,"Émulsifiant naturel (soja ou tournesol) : sans souci.");
   E(/\b(lentilles?|pois chiches?|haricots?|feves?|pois|soja)\b/,"Légumineuse",0,2,"Fibres, protéines et fer.");
   E(/\b(tomates?|carottes?|oignons?|ail|epinards?|poireaux?|courgettes?|haricots verts|brocolis?|chou\w*|salade|poivrons?|aubergines?|champignons?|legumes?|concentre de tomate|puree de tomate|celeri|betterave|potiron|courge|petits pois|mais doux)\b/,"Légume",0,2,"Bien lavé. Source de fibres et de vitamines.");
