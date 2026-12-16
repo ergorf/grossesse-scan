@@ -145,7 +145,7 @@ textarea:focus,input:focus{border-color:var(--accent)}
 
   /* --- à éviter --- */
   E(/laitcru|lait non pasteuris\w*/,"Lait cru",2,1,"Risque de listériose. Choisissez du lait pasteurisé.");
-  E(/\b(alcool|ethanol|vin|biere|cidre|rhum|whisky|vodka|liqueur|champagne|spiritueux|calvados|cognac)\b/,"Alcool",2,0,"Aucune quantité n'est considérée sans risque pendant la grossesse.");
+  E(/\b(alcool|ethanol|vin|biere|cidre|rhum|whisky|vodka|liqueur|champagne|spiritueux|calvados|cognac|sangria|cocktails?|aperitifs?|pastis|gin|tequila|porto|martini|kir|mojito|digestifs?|amaretto|marsala|kirsch|limoncello|cointreau|eau de vie|grand marnier)\b/,"Alcool",2,0,"Aucune quantité n'est considérée sans risque pendant la grossesse.");
   E(/\b(jambon cru|saucisson|chorizo|coppa|bresaola|salami|prosciutto|saucisse seche|lard cru|pancetta)\b/,"Charcuterie crue ou séchée",2,0,"Toxoplasmose et listériose. Seulement bien cuite.");
   E(/\b(crue?s?|tartare|carpaccio|sushis?|sashimi|ceviche)\b/,"Produit cru",2,1,"Viande, poisson, coquillage ou œuf cru : listériose, toxoplasmose, salmonelle. Préférez bien cuit.");
   E(/\b(foie|foie gras)\b/,"Foie",2,1,"Très riche en vitamine A (excès déconseillé) et risque de listériose.");
@@ -154,6 +154,9 @@ textarea:focus,input:focus{border-color:var(--accent)}
   E(/\b(quinine|tonic)\b/,"Quinine",2,1,"Déconseillée pendant la grossesse.");
   E(/\b(saignante?s?|bleue? \(viande\)|viande rosee)\b/,"Viande saignante",2,1,"Viande peu cuite : risque de toxoplasmose. Cuisson à cœur uniquement.");
   /* --- prudence --- */
+  E(/\b(comte|emmental|gruyere|beaufort|parmesan|parmigiano|grana padano|fromage rape|emmental rape)\b/,"Fromage à pâte pressée cuite",0,1,"Pâte pressée cuite ou râpé industriel : généralement compatible. Riche en sel et en graisses.");
+  E(/\b(fromage fondu|vache qui rit|kiri|babybel|boursin|philadelphia|tartare fromage|fromage a tartiner)\b/,"Fromage fondu ou à tartiner",0,1,"Industriel pasteurisé : compatible. Salé et gras, à modérer.");
+  E(/\b(cheddar|gouda|edam|mimolette|cantal|salers|tomme|saint nectaire|morbier|ossau iraty|raclette|fourme|halloumi|burrata)\b/,"Fromage à pâte pressée ou autre",1,1,"Compatible si pasteurisé ou cuit à cœur. Au lait cru, évitez.",{needPast:true});
   E(/\b(roquefort|brie|camembert|munster|reblochon|chevre|bleu|gorgonzola|feta|mozzarella|ricotta|fromage frais|persille|pont l eveque|livarot|maroilles|fromage)\b/,"Fromage",1,1,"Cuit à cœur (pizza, gratin, fondue) : ok. Cru : seulement au lait pasteurisé, croûte retirée pour les pâtes molles.",{needPast:true});
   E(/\b(saumon|truite|hareng|poisson)s? fumes?\b|\bfume (saumon|truite)\b/,"Poisson fumé",1,1,"Risque de listériose. À éviter ou à consommer rarement, frais et bien emballé.");
   E(/\b(espadon|requin|marlin|siki|thon|lamproie)\b/,"Poisson riche en mercure",1,1,"Le mercure s'accumule dans ces poissons. Limitez le thon, évitez espadon, requin, marlin.");
@@ -193,6 +196,31 @@ textarea:focus,input:focus{border-color:var(--accent)}
   E(/\b(crepes?|gaufres?|pancakes?|beignets? sucres?|flan|creme dessert|creme brulee|riz au lait|clafoutis|tarte aux (pommes|fruits)|gateau|cake|brioche|croissant|pain au chocolat|biscuits?|cookies?|muffins?|donuts?)\b/,"Pâtisserie, dessert cuit",0,0,"Cuit : ok. Sucré et gras, à limiter.");
   E(/\b(jus (frais|presse)|smoothies?|milkshake|limonade|soda|sirop)\b/,"Boisson fraîche ou sucrée",1,0,"Jus pressé ou smoothie non pasteurisé : évitez ou lavez bien les fruits. Sodas et sirops : très sucrés.");
   E(/\b(poisson pane|fish and chips|brandade|poisson (grille|rotis?|vapeur|cuit)|poulet (roti|grille|frit|curry)|escalope|cote de porc|roti de (porc|boeuf|veau)|saute de (veau|porc|boeuf))\b/,"Viande ou poisson cuit",0,1,"À cœur et bien cuit : ok.");
+  /* --- ingrédients et produits courants (ajout) --- */
+  E(/\b(kombucha)\b/,"Kombucha",1,1,"Souvent non pasteurisé et avec des traces d'alcool. Mieux vaut éviter.");
+  E(/\b(kefir)\b/,"Kéfir",1,2,"Laitier pasteurisé : ok. Kéfir d'eau ou maison : traces d'alcool, prudence.");
+  E(/\b(the noir|the vert|the blanc|the glace|matcha|rooibos? (the)?|the)\b/,"Thé",1,2,"Contient de la caféine (le rooibos n'en contient pas) : à compter dans vos 200 mg par jour.");
+  E(/\b(tisanes?|infusions?)\b/,"Tisane",1,2,"Vérifiez les plantes : certaines sont déconseillées pendant la grossesse (sauge, réglisse, etc.).");
+  E(/\b(eau de coco|lait de coco|creme de coco)\b/,"Produit à la noix de coco",0,1,"Compatible. Riche en graisses saturées.");
+  E(/\b(lait|boisson) (de |d )?(soja|amande|avoine|riz|noisette|vegetale)\b|\bboissons? vegetales?\b/,"Boisson végétale",0,2,"Choisissez-la enrichie en calcium et sans sucre ajouté.");
+  E(/\b(lactoserum|caseine|proteines? de lait|lactose|petit lait)\b/,"Dérivé du lait",0,1,"Pasteurisé dans les produits industriels : compatible.");
+  E(/\b(tofu|tempeh|seitan|proteines? (de soja|vegetales?|de pois))\b/,"Protéine végétale",0,2,"Cuit : ok. Variez les sources de protéines.");
+  E(/\b(dattes?|figues?|pruneaux|raisins? secs?|abricots? secs?|fruits? secs?|cranberries)\b/,"Fruit sec",0,2,"Riche en fibres et en fer, mais très sucré : à modérer.");
+  E(/\b(avocats?|olives?|cornichons?|capres)\b/,"Avocat, olive, cornichon",0,1,"Compatible. Olives et cornichons sont très salés.");
+  E(/\b(concombres?|radis|navets?|fenouil|asperges?|artichauts?|endives?|mache|roquette|laitue|mais|potimarron|patates? douces?|pommes? de terre|manioc|panais|topinambours?)\b/,"Légume ou féculent",0,2,"Bien lavé, de préférence cuit. Source de fibres.");
+  E(/\b(lapin|gibier|cerf|sanglier|chevreuil|faisan|pigeon|caille)\b/,"Lapin, gibier",1,1,"Cuisson à cœur. Le gibier de chasse peut contenir du plomb : à limiter.");
+  E(/\b(abats?|rognons?|tripes?|andouillette|boudin|cervelle)\b/,"Abats, boudin",1,1,"À consommer bien cuits et à modérer (vitamine A, fer très concentrés).");
+  E(/\b(viande hachee|boulettes?|saucisses? fraiches?|merguez|chipolata|brochettes?|saucisses? de toulouse)\b/,"Viande hachée ou saucisse fraîche",0,1,"Cuisson à cœur, jamais rosée.");
+  E(/\b(surimi|anchois|sardines? (en boite|a l huile)|thon en boite|maquereaux? (en boite|au vin blanc)|poisson en conserve)\b/,"Poisson en conserve",0,1,"Conserve : compatible. Thon à limiter (mercure), anchois très salés.");
+  E(/\b(caviar|oeufs? de (poisson|saumon|lump|truite)|tarama|poutargue)\b/,"Œufs de poisson, tarama",1,1,"Souvent non cuits : choisissez pasteurisé ou en conserve stérilisée.");
+  E(/\b(beurre de (cacahuetes?|amandes?|noisettes?|sesame)|puree d amandes?|pate a tartiner|nutella|speculoos)\b/,"Pâte à tartiner, purée d'oléagineux",0,0,"Compatible mais sucrée et grasse. Attention aux allergies familiales.");
+  E(/\b(confitures?|gelees? de fruits?|marmelade|miel|sirop d erable|sirop d agave)\b/,"Confiture, miel",0,0,"Compatible, mais du sucre ajouté. Le miel est ok pour une femme enceinte.");
+  E(/\b(compotes?|puree de fruits?)\b/,"Compote",0,2,"Choisissez sans sucre ajouté.");
+  E(/\b(cereales?|muesli|granola|corn flakes|petit dejeuner)\b/,"Céréales du petit-déjeuner",0,1,"Vérifiez le sucre ajouté. Préférez les complètes.");
+  E(/\b(pain complet|pain integral|pain de seigle|pain aux cereales|pain complet bio)\b/,"Pain complet",0,2,"Source de fibres.");
+  E(/\b(pain|baguette|pain de mie|biscottes?|toasts?|craquelins?)\b/,"Pain",0,1,"Compatible. Préférez le pain complet.");
+  E(/\b(chips|popcorn|pop corn|cacahuetes? salees?|biscuits? aperitifs?|bonbons?|confiseries?|guimauves?|sucettes?|chocolats?)\b/,"Snack, confiserie",0,0,"Compatible, mais salé ou très sucré. À limiter.");
+  E(/\b(e415|e412|e410|e401|e406|e466|e460|e461|e464|gomme (xanthane|guar|de caroube|arabique)|agar agar|gelatine|cellulose|conservateurs?|acidifiants?|gelifiants?|epaississants?|stabilisants?)\b/,"Épaississant, conservateur courant",0,1,"Additif courant, sans risque connu à dose alimentaire.");
   E(/\bsirop de glucose[- ]fructose\b|\bsirop de (glucose|ble|mais|agave|fructose)\b|\bfructose\b|\bglucose\b|\bdextrose\b/,"Sirop de glucose / fructose",0,0,"Sucre ajouté. À limiter, aussi pour le risque de diabète gestationnel.");
   E(/\b(sucres?|saccharose|sucre de canne|cassonade|miel)\b/,"Sucre",0,0,"Sucre ajouté. À limiter.");
   E(/\bmaltodextrine\b/,"Maltodextrine",0,0,"Sucre rapide, apporte peu de nutriments.");
@@ -239,7 +267,7 @@ textarea:focus,input:focus{border-color:var(--accent)}
     return s.toLowerCase().replace(/œ/g,"oe").replace(/['’]/g," ")
       .normalize("NFD").replace(/[̀-ͯ]/g,"")
       .replace(/lait cru/g,"laitcru")
-      .replace(/(biere|vin|cidre|champagne|cafe|the|cola)s? (sans (alcool|cafeine)|decafeine\w*)|sans (alcool|cafeine|nitrites?)|decafeine\w*|0 ?% ?(d )?alcool/g," ");
+      .replace(/(biere|vin|cidre|champagne|cafe|the|cola|cocktail|mojito|sangria|aperitif|gin|kir|spritz)s? (sans (alcool|cafeine)|decafeine\w*)|sans (alcool|cafeine|nitrites?)|decafeine\w*|0 ?% ?(d )?alcool/g," ");
   }
 
   function tokens(text){
