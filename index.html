@@ -114,6 +114,14 @@ textarea{border-radius:16px;min-height:120px}
 .empty b{color:var(--ink);font-size:17px}
 .empty .orb{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#ede9fe,#fce7f3);display:grid;place-items:center;color:var(--accent)}
 .empty svg{width:42px;height:42px}
+.pwrap{display:flex;flex-direction:column;gap:6px}
+.pcard{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:20px;padding:12px;background:#fff}
+.pcard img{width:96px;height:96px;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#fff;flex:none}
+.pbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pbody b{font-size:17px;overflow-wrap:anywhere}
+.pwrap details{border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.ntable{display:flex;flex-direction:column;padding-bottom:8px}
+.nrow{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 [hidden]{display:none!important}
 </style>
 <main class="wrap">
@@ -336,8 +344,43 @@ textarea{border-radius:16px;min-height:120px}
     return c;
   }
 
+
+  var ALL={milk:"lait",gluten:"gluten",eggs:"œufs",soybeans:"soja",peanuts:"arachides",nuts:"fruits à coque",fish:"poisson",crustaceans:"crustacés",celery:"céleri",mustard:"moutarde","sesame-seeds":"sésame","sulphur-dioxide-and-sulphites":"sulfites",lupin:"lupin",molluscs:"mollusques"};
+  function tagsFr(a){return (a||[]).map(function(t){var k=String(t).replace(/^[a-z]{2}:/,"");return ALL[k]||k.replace(/-/g," ")}).filter(function(v,i,r){return r.indexOf(v)===i})}
+  function mkExtra(pr){
+    var ns=(pr.nutriscore_grade||"").toLowerCase(),img=pr.image_front_url||"";
+    return {nutri:/^[a-e]$/.test(ns)?ns:null,nova:pr.nova_group||null,
+      img:/^https:\/\//.test(img)?img:"",name:pr.product_name||"",brand:pr.brands||"",qty:pr.quantity||"",
+      all:tagsFr(pr.allergens_tags),traces:tagsFr(pr.traces_tags),n:pr.nutriments||{}};
+  }
+  function fmt(v){return (Math.round(v*10)/10).toString().replace(".",",")}
+  function productCard(x){
+    var w=el("div","pwrap"),c=el("div","pcard");
+    if(x.img){var im=document.createElement("img");im.src=x.img;im.alt="Photo du produit";im.loading="lazy";c.appendChild(im)}
+    var b=el("div","pbody");
+    b.appendChild(el("b",null,x.name||(x.local?"Photo de l'étiquette":"Produit")));
+    var sub=[x.brand,x.qty].filter(Boolean).join(" · ");if(sub)b.appendChild(el("div","hint",sub));
+    if(x.nutri||x.nova){
+      var r=el("div","row");r.style.marginTop="6px";r.style.alignItems="center";
+      if(x.nutri){r.appendChild(document.createTextNode("Nutri-Score "));r.appendChild(el("span","ns ns-"+x.nutri,x.nutri.toUpperCase()))}
+      if(x.nova)r.appendChild(el("span","badge b-grey","NOVA "+x.nova));
+      b.appendChild(r);
+    }
+    if(x.all&&x.all.length)b.appendChild(el("div","hint","Allergènes : "+x.all.join(", ")));
+    if(x.traces&&x.traces.length)b.appendChild(el("div","hint","Traces possibles : "+x.traces.join(", ")));
+    c.appendChild(b);w.appendChild(c);
+    var n=x.n||{},rows=[["Énergie","energy-kcal_100g"," kcal"],["Matières grasses","fat_100g"," g"],["dont saturées","saturated-fat_100g"," g"],["Glucides","carbohydrates_100g"," g"],["dont sucres","sugars_100g"," g"],["Fibres","fiber_100g"," g"],["Protéines","proteins_100g"," g"],["Sel","salt_100g"," g"]]
+      .filter(function(r){return typeof n[r[1]]==="number"});
+    if(rows.length){
+      var d=document.createElement("details"),sm=el("summary",null,"Valeurs nutritionnelles pour 100 g");d.appendChild(sm);
+      var t=el("div","ntable");rows.forEach(function(r){var l=el("div","nrow");l.appendChild(el("span",null,r[0]));l.appendChild(el("b",null,fmt(n[r[1]])+r[2]));t.appendChild(l)});
+      d.appendChild(t);w.appendChild(d);
+    }
+    return w;
+  }
   function render(text,isSample){
     resultEl.textContent="";
+    if(extra)resultEl.appendChild(productCard(extra));
     var items=analyse(text);
     var v=el("div","verdict"),ico=el("div","ico"),box=el("div"),h=el("h2"),p=el("p");
     if(!items||!items.length){
@@ -405,15 +448,15 @@ textarea{border-radius:16px;min-height:120px}
     code=(code||"").replace(/\D/g,"");
     if(code.length<8){$("photoHint").textContent="Code-barres invalide (8 à 13 chiffres).";return}
     $("photoHint").textContent="Recherche du produit…";
-    fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,brands,ingredients_text_fr,ingredients_text,nutriscore_grade,nova_group")
+    fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,brands,quantity,image_front_url,ingredients_text_fr,ingredients_text,nutriscore_grade,nova_group,allergens_tags,traces_tags,nutriments")
       .then(function(r){return r.json()}).then(function(j){
         if(!j||j.status!==1||!j.product){$("photoHint").textContent="Produit introuvable dans Open Food Facts. Photographiez l'étiquette ou saisissez les ingrédients.";return}
         var pr=j.product,ing=pr.ingredients_text_fr||pr.ingredients_text||"";
         var name=[pr.product_name,pr.brands].filter(Boolean).join(" - ");
-        if(!ing){$("txt").value=name;$("photoHint").textContent="Produit trouvé mais sans liste d'ingrédients. Complétez-la à la main.";extra=null;return}
+        extra=mkExtra(pr);
+        if(!ing){$("txt").value="";$("photoHint").textContent="Produit trouvé mais sans liste d'ingrédients. Complétez-la à la main.";render("",false);return}
         $("txt").value=name+". "+ing;
-        var ns=(pr.nutriscore_grade||"").toLowerCase();extra={nutri:/^[a-e]$/.test(ns)?ns:null,nova:pr.nova_group||null};
-        $("photoHint").textContent="Produit trouvé : "+name+". Vérifiez le texte, la base peut être fausse.";
+                $("photoHint").textContent="Produit trouvé : "+name+". Vérifiez le texte, la base peut être fausse.";
         render($("txt").value,false);
       }).catch(function(){$("photoHint").textContent="Recherche impossible (réseau). Saisissez les ingrédients."});
   }
@@ -476,7 +519,7 @@ textarea{border-radius:16px;min-height:120px}
     }).then(function(r){
       if(!r||!r.lisible||!r.texte){hint.textContent="Étiquette illisible. Reprenez la photo plus près, bien éclairée, ou saisissez le texte.";return}
       var full=(r.produit?r.produit+". ":"")+r.texte;
-      $("txt").value=full;extra=null;
+      $("txt").value=full;extra={img:URL.createObjectURL(file),local:true};
       var rb=$("readBox");rb.hidden=false;rb.textContent="Texte lu sur la photo : vérifiez-le, la lecture peut contenir des erreurs. Corrigez puis touchez Analyser.";
       hint.textContent="Photo lue.";render(full,false);
     }).catch(function(e){
