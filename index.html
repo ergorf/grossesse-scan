@@ -8,23 +8,23 @@
 <style>
 :root{
   /* disposition : une colonne mobile, onglets Analyser / Ingrédients, verdict en tête */
-  --bg:#f5f6fa; --card:#ffffff; --ink:#1c2333; --muted:#5b6478; --line:#dfe3ed; --accent:#2f5d8a; --accent-ink:#ffffff;
-  --red:#b3261e; --red-bg:#fdeceb; --amber:#8a5a00; --amber-bg:#fff3d9; --green:#1f6b3a; --green-bg:#e6f4ea; --grey-bg:#eceff5;
+  --bg:#ffffff; --card:#ffffff; --ink:#18221f; --muted:#667570; --line:#dcebe7; --accent:#0f766e; --accent-ink:#ffffff;
+  --red:#b3261e; --red-bg:#fdeceb; --amber:#8a5a00; --amber-bg:#fff3d9; --green:#1f6b3a; --green-bg:#e6f4ea; --grey-bg:#e6f4f1;
   --f-display:"Fraunces",Georgia,serif; --f-body:"DM Sans",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#12151d; --card:#1b202c; --ink:#eef1f8; --muted:#a2abbf; --line:#2f3648; --accent:#7fb0e6; --accent-ink:#0d1520;
-  --red:#ff8f87; --red-bg:#3a1c1b; --amber:#f3c25b; --amber-bg:#3a2e12; --green:#7fd49a; --green-bg:#17301f; --grey-bg:#262c3b; color-scheme:dark;}}
+  --bg:#101615; --card:#182120; --ink:#ecf2ef; --muted:#9bada6; --line:#27322f; --accent:#4fd1c0; --accent-ink:#06201c;
+  --red:#ff8f87; --red-bg:#3a1c1b; --amber:#f3c25b; --amber-bg:#3a2e12; --green:#7fd49a; --green-bg:#17301f; --grey-bg:#212c2a; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#12151d; --card:#1b202c; --ink:#eef1f8; --muted:#a2abbf; --line:#2f3648; --accent:#7fb0e6; --accent-ink:#0d1520;
-  --red:#ff8f87; --red-bg:#3a1c1b; --amber:#f3c25b; --amber-bg:#3a2e12; --green:#7fd49a; --green-bg:#17301f; --grey-bg:#262c3b; color-scheme:dark;}
+  --bg:#101615; --card:#182120; --ink:#ecf2ef; --muted:#9bada6; --line:#27322f; --accent:#4fd1c0; --accent-ink:#06201c;
+  --red:#ff8f87; --red-bg:#3a1c1b; --amber:#f3c25b; --amber-bg:#3a2e12; --green:#7fd49a; --green-bg:#17301f; --grey-bg:#212c2a; color-scheme:dark;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
 h1,h2{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f5d8a">
+<meta name="theme-color" content="#0f766e">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
 </head>
@@ -33,7 +33,7 @@ h1,h2{text-wrap:balance}
 .wrap{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
 header h1{font:600 26px/1.15 var(--f-display);margin:0 0 4px}
 header p{margin:0;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card{display:flex;flex-direction:column;gap:12px}
 .limits{border-left:5px solid var(--amber);background:var(--amber-bg);border-radius:10px;padding:12px 14px;font-size:14px}
 .limits strong{color:var(--amber)}
 .limits ul{margin:6px 0 0;padding-left:18px}
@@ -81,12 +81,22 @@ details.limits>summary{min-height:32px}
 .scanbox video{width:100%;max-height:260px;border-radius:10px;background:#000}
 footer{font-size:12px;color:var(--muted)}
 .sample{font-size:12px;font-weight:700;color:var(--muted)}
+body{border-top:6px solid var(--accent)}
+header h1{color:var(--accent)}
+button{background:var(--grey-bg);border-color:transparent;color:var(--accent);font-weight:700}
+button.primary{background:var(--accent);color:var(--accent-ink)}
+.chips button{color:var(--accent)}
+.ing.p2{background:var(--red-bg)} .ing.p1{background:var(--amber-bg)} .ing.p0{background:var(--green-bg)} .ing.pn{background:var(--grey-bg)}
+.ing{border-top:0;border-right:0;border-bottom:0}
+.badge{background:var(--card)}
+.hint{color:var(--muted)}
+textarea,input[type=search],input[type=text]{background:var(--card);border:2px solid var(--line)}
+textarea:focus,input:focus{border-color:var(--accent)}
 [hidden]{display:none!important}
 </style>
 <main class="wrap">
   <header>
     <h1>Puis-je manger ça&nbsp;?</h1>
-    <p>Chaque ingrédient est noté pour la grossesse et pour la santé.</p>
   </header>
 
   <div class="tabs" role="tablist">
@@ -107,8 +117,7 @@ footer{font-size:12px;color:var(--muted)}
           <video id="vid" playsinline muted></video>
           <button id="btnStop" type="button">Arrêter le scan</button>
         </div>
-        <p class="hint">Données produits : Open Food Facts, base collaborative, parfois incomplète ou périmée.</p>
-      </div>
+              </div>
       <div class="row" id="photoRow" hidden>
         <button class="primary" id="btnCam" type="button">Photographier l'étiquette</button>
         <button id="btnPick" type="button">Choisir une image</button>
@@ -116,13 +125,11 @@ footer{font-size:12px;color:var(--muted)}
       <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
       <input id="filePick" type="file" accept="image/*" hidden>
       <p class="hint" id="photoHint"></p>
-      <label for="txt">Nom du produit et ingrédients</label>
-      <textarea id="txt" spellcheck="false">Brie de Meaux au lait cru</textarea>
-      <div class="row chips" id="chips" aria-label="Exemples"></div>
-      <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser</button><button id="clr" type="button">Effacer</button></div>
+      <textarea id="txt" spellcheck="false" aria-label="Nom du produit et ingrédients" placeholder="Ou collez ici le nom du produit et ses ingrédients"></textarea>
+            <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser</button><button id="clr" type="button">Effacer</button></div>
       <div class="read" id="readBox" hidden></div>
     </section>
-    <section id="result" class="list" aria-live="polite"></section>
+    <section id="result" class="list" aria-live="polite"><p class="hint">Scannez un code-barres, photographiez l'étiquette ou collez les ingrédients.</p></section>
   </div>
 
   <div id="viewC" role="tabpanel" class="list" hidden style="gap:12px">
@@ -131,7 +138,7 @@ footer{font-size:12px;color:var(--muted)}
     <div id="cat" class="list"></div>
   </div>
 
-  <footer><b>Repères simplifiés, pas un avis médical : en cas de doute, demandez à votre sage-femme ou médecin.</b> Repères inspirés des recommandations françaises pour la grossesse (listériose, toxoplasmose, alcool, caféine, mercure). Base simplifiée, non exhaustive. Données produits : Open Food Facts (ODbL), quand disponible.</footer>
+  <footer>Pas un avis médical : en cas de doute, demandez à votre sage-femme ou médecin. Données produits : Open Food Facts.</footer>
 </main>
 
 <script>
@@ -251,7 +258,7 @@ footer{font-size:12px;color:var(--muted)}
     if(it.known){bd.appendChild(pregBadge(it.preg));bd.appendChild(healthBadge(it.health))}
     else bd.appendChild(badge("b-grey","Non référencé"));
     top.appendChild(bd);c.appendChild(top);
-    if(it.known){c.appendChild(el("div","note",it.note));if(it.tok.toLowerCase()!==it.name.toLowerCase())c.appendChild(el("div","found","Lu : « "+it.tok+" »"))}
+    if(it.known){c.appendChild(el("div","note",it.note))}
     else c.appendChild(el("div","note","Absent de la base. Vérifiez-le vous-même."));
     return c;
   }
@@ -272,23 +279,16 @@ footer{font-size:12px;color:var(--muted)}
     else if(worst===1){v.className="verdict v-amber";ico.textContent="!";h.textContent="Prudence";p.textContent=care+" point(s) à vérifier ou à limiter."}
     else{v.className="verdict v-green";ico.textContent="✓";h.textContent="Aucun point d'alerte trouvé";p.textContent="Ce n'est pas une garantie : "+(unknown?unknown+" ingrédient(s) non référencé(s), et ":"")+"la base est limitée."}
     box.appendChild(h);box.appendChild(p);v.appendChild(ico);v.appendChild(box);resultEl.appendChild(v);
-    resultEl.appendChild(el("div","sample","Repère simplifié, pas un avis médical."));
     if(!isSample)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"})},50);
     if(isSample)resultEl.appendChild(el("div","sample","Exemple d'affichage. Modifiez le texte puis touchez Analyser."));
 
-    /* résumé santé */
-    var sum=el("div","summary"),a=el("div"),b=el("div");
+    /* résumé santé, une ligne */
     var cov=Math.round(100*known.length/items.length);
-    var avg=known.length?known.reduce(function(s,i){return s+i.health},0)/known.length:null;
-    var hl,hs;
-    if(cov<50||avg===null){hl="Incomplète";hs="Moins de la moitié des ingrédients est référencée."}
-    else if(avg>=1.5){hl="Plutôt bon";hs="Moyenne des ingrédients référencés."}
-    else if(avg>=0.9){hl="Moyen";hs="Moyenne des ingrédients référencés."}
-    else{hl="À limiter";hs="Moyenne des ingrédients référencés."}
-    a.appendChild(el("span",null,"Note santé (repère)"));a.appendChild(el("b",null,hl));a.appendChild(el("span",null,hs));
-    b.appendChild(el("span",null,"Ingrédients reconnus"));b.appendChild(el("b",null,known.length+" sur "+items.length+" ("+cov+" %)"));
-    if(extra&&extra.nutri){var n=el("span","ns ns-"+extra.nutri,extra.nutri.toUpperCase());var w=el("div",null,"");w.style.marginTop="4px";w.appendChild(document.createTextNode("Nutri-Score "));w.appendChild(n);if(extra.nova){w.appendChild(document.createTextNode("  NOVA "+extra.nova))}b.appendChild(w)}
-    sum.appendChild(a);sum.appendChild(b);resultEl.appendChild(sum);
+    var avg=known.length?known.reduce(function(t,i){return t+i.health},0)/known.length:null;
+    var hl=(cov<50||avg===null)?"incomplète":avg>=1.5?"plutôt bonne":avg>=0.9?"moyenne":"à limiter";
+    var line="Santé : "+hl+" · "+known.length+"/"+items.length+" ingrédients reconnus";
+    if(extra&&extra.nutri)line+=" · Nutri-Score "+extra.nutri.toUpperCase()+(extra.nova?" · NOVA "+extra.nova:"");
+    resultEl.appendChild(el("div","hint",line));
 
     var flagged=items.filter(function(i){return i.known&&(i.preg>0||i.health===0)}).sort(function(x,y){return y.preg-x.preg||x.health-y.health});
     var rest=items.filter(function(i){return flagged.indexOf(i)<0});
@@ -299,16 +299,6 @@ footer{font-size:12px;color:var(--muted)}
   $("go").addEventListener("click",function(){extra=null;render($("txt").value,false)});
   $("clr").addEventListener("click",function(){$("txt").value="";extra=null;resultEl.textContent="";$("readBox").hidden=true;$("txt").focus()});
 
-  var EX=[["Brie au lait cru","Brie de Meaux au lait cru"],
-          ["Biscuit","Farine de blé, sucre, huile de palme, sirop de glucose-fructose, sel, arôme, lécithine de soja, poudre à lever"],
-          ["Saucisson sec","Saucisson sec pur porc, sel, nitrite de sodium E250"],
-          ["Soupe de légumes","Eau, carottes, poireaux, pommes de terre, oignon, huile d'olive, sel, persil"],
-          ["Boisson énergisante","Eau gazeuse, sucre, taurine, caféine 32 mg/100 ml, guarana"]];
-  EX.forEach(function(e){
-    var b=el("button",null,e[0]);b.type="button";
-    b.addEventListener("click",function(){extra=null;$("txt").value=e[1];render(e[1],false)});
-    $("chips").appendChild(b);
-  });
 
   /* onglets */
   function tab(a){
@@ -473,7 +463,6 @@ footer{font-size:12px;color:var(--muted)}
   if(!$("photoRow").hidden===false&&$("barRow").hidden)$("photoHint").textContent="Collez le texte de l'étiquette ci-dessous.";
 
   drawCat();
-  render($("txt").value,true);
 })();
 </script>
 </body>
