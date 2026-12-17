@@ -253,6 +253,8 @@ header{padding-top:6px}
 
 .hbtn{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font:inherit;cursor:pointer;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hbtn:active{background:#e6f4f5}.hclr{color:#6b7780;font-size:.85rem;text-align:center;background:transparent;border-style:dashed}
+
+.src{font-size:.74rem;margin-top:6px;color:#4b5a63}.src.est{color:#8a5a00;font-style:italic}
 </style>
 <main class="wrap">
   <header>
@@ -783,11 +785,40 @@ var DBC=DB;DB=DBF;
     if(it.known){c.appendChild(el("div","note",it.note))}
     if(it.known&&it.preg===0&&MODE==="cos"&&BEN[it.name]){var bn=el("div","cons ben");bn.appendChild(el("b",null,"Bienfaits : "));bn.appendChild(document.createTextNode(BEN[it.name]));c.appendChild(bn)}
     if(it.known&&it.preg>0&&MODE==="cos"&&CONS[it.name]){var cs=el("div","cons");cs.appendChild(el("b",null,"Conséquences possibles : "));cs.appendChild(document.createTextNode(CONS[it.name]));c.appendChild(cs)}
-    else c.appendChild(el("div","note",it.guess?"Absent de la base. Ressemble à : "+it.guess+" (non vérifié). Vérifiez-le vous-même.":"Absent de la base. Vérifiez-le vous-même."));
+    else if(!it.known)c.appendChild(el("div","note",it.guess?"Absent de la base. Ressemble à : "+it.guess+" (non vérifié). Vérifiez-le vous-même.":"Absent de la base. Vérifiez-le vous-même."));
+    if(it.known){var sr=SRC[it.name];c.appendChild(el("div","src"+(sr?"":" est"),sr?"Source : "+sr:"Appréciation de l'assistant, sans source officielle."))}
     return c;
   }
-
-
+  var SRC={
+    "Phénoxyéthanol":"ANSM",
+    "Parabène (propyl, butyl)":"Règlement UE ; Que Choisir",
+    "Filtre UV chimique à éviter":"ANSM ; Que Choisir",
+    "Isothiazolinone (MIT, CMIT)":"Règlement UE ; Que Choisir",
+    "Conservateur interdit":"Règlement UE",
+    "Parfum allergisant interdit":"Règlement UE",
+    "Lilial (parfum)":"Règlement UE",
+    "Formaldéhyde":"Règlement UE",
+    "Hydroquinone":"Règlement UE",
+    "Phtalate":"Règlement UE",
+    "Métal toxique (mercure, plomb)":"Règlement UE",
+    "Triclosan":"Règlement UE (restreint)",
+    "Toluène":"Règlement UE (restreint)",
+    "Allergène de parfum":"Règlement UE (allergènes à étiqueter)",
+    "Sel d'aluminium":"ANSM",
+    "Lait cru":"Santé publique France ; ANSES",
+    "Alcool":"Santé publique France",
+    "Charcuterie crue ou séchée":"Santé publique France ; ANSES",
+    "Produit cru":"Santé publique France ; ANSES",
+    "Foie":"Santé publique France ; ANSES",
+    "Pâté, rillettes":"Santé publique France ; ANSES",
+    "Graines germées":"Santé publique France ; ANSES",
+    "Viande saignante":"Santé publique France ; ANSES",
+    "Poisson fumé":"Santé publique France ; ANSES",
+    "Poisson riche en mercure":"ANSES",
+    "Fruits de mer":"Santé publique France ; ANSES",
+    "Caféine et stimulants":"ANSES",
+    "Œuf à jaune coulant":"Santé publique France ; ANSES"
+  };
   var ALL={milk:"lait",gluten:"gluten",eggs:"œufs",soybeans:"soja",peanuts:"arachides",nuts:"fruits à coque",fish:"poisson",crustaceans:"crustacés",celery:"céleri",mustard:"moutarde","sesame-seeds":"sésame","sulphur-dioxide-and-sulphites":"sulfites",lupin:"lupin",molluscs:"mollusques"};
   function tagsFr(a){return (a||[]).map(function(t){var k=String(t).replace(/^[a-z]{2}:/,"");return ALL[k]||k.replace(/-/g," ")}).filter(function(v,i,r){return r.indexOf(v)===i})}
   function mkExtra(pr){
