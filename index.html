@@ -187,6 +187,7 @@ header{padding-top:6px}
 .modes{margin-top:0}
 .cons{font-size:14px;margin-top:2px;padding:8px 10px;border-radius:10px;background:var(--grey-bg)}
 .cons b{font-weight:700}
+.ben{background:var(--green-bg)}
 </style>
 <main class="wrap">
   <header>
@@ -539,6 +540,29 @@ header{padding-top:6px}
     "Filtre UV (PABA)":"Allergies cutanées et photosensibilité."
   };
 
+  /* bienfaits des ingrédients compatibles (rôle courant en soin) */
+  var BEN={
+    "Filtre minéral":"Protège du soleil en réfléchissant les UV, sans passer dans la peau. Le zinc est aussi apaisant.",
+    "Aloe vera":"Apaise et hydrate la peau, utile en cas de rougeurs ou de coup de soleil léger.",
+    "Eau":"Base du produit, rôle de solvant.",
+    "Hydratant doux":"Retient l'eau dans la peau et la rend plus souple. Utile contre la sécheresse et les vergetures de grossesse.",
+    "Huile ou beurre végétal":"Nourrit et adoucit la peau, limite le dessèchement. Courant dans les soins du ventre et des seins.",
+    "Émulsifiant, texture":"Donne sa texture au produit et stabilise le mélange eau-huile. Pas d'effet sur la peau en soi.",
+    "Conservateur ou actif courant":"Conserve le produit ou apporte un actif doux (antioxydant, éclat, pH). Évite les moisissures.",
+    "Tensioactif doux":"Nettoie en douceur sans trop dessécher. Convient aux peaux sensibles.",
+    "Pigment minéral":"Colore le maquillage, sans passer dans la peau. Le mica donne de l'éclat.",
+    "Tensioactif":"Nettoie et fait mousser. Bien toléré à faible dose.",
+    "Émollient":"Adoucit et lisse la peau en formant un film léger.",
+    "Cire ou acide gras":"Épaissit, protège et nourrit la peau. Renforce la barrière cutanée.",
+    "Humectant, sucre":"Attire et retient l'eau dans la peau pour l'hydrater.",
+    "Émulsifiant éthoxylé":"Mélange eau et huile pour une texture homogène.",
+    "Silicone ou silice":"Lisse la peau, donne un toucher soyeux. La silice matifie.",
+    "Poudre, texture":"Absorbe le sébum, matifie ou épaissit. L'argile purifie la peau.",
+    "Extrait de plante doux":"Apaise, adoucit ou apporte des antioxydants. La centella et la camomille calment les peaux irritées.",
+    "Actif doux, peptide":"Aide à la fermeté, à la réparation de la peau ou protège des radicaux libres.",
+    "Dentifrice courant":"Protège les dents et l'émail, aide contre les caries."
+  };
+
   function ingCard(it){
     var c=el("div","ing "+(it.known?"p"+it.preg:"pn")),top=el("div","top"),b=el("b",null,it.known?it.name:it.tok);
     top.appendChild(b);
@@ -547,6 +571,7 @@ header{padding-top:6px}
     else bd.appendChild(badge("b-grey","Non référencé"));
     top.appendChild(bd);c.appendChild(top);
     if(it.known){c.appendChild(el("div","note",it.note))}
+    if(it.known&&it.preg===0&&MODE==="cos"&&BEN[it.name]){var bn=el("div","cons ben");bn.appendChild(el("b",null,"Bienfaits : "));bn.appendChild(document.createTextNode(BEN[it.name]));c.appendChild(bn)}
     if(it.known&&it.preg>0&&MODE==="cos"&&CONS[it.name]){var cs=el("div","cons");cs.appendChild(el("b",null,"Conséquences possibles : "));cs.appendChild(document.createTextNode(CONS[it.name]));c.appendChild(cs)}
     else c.appendChild(el("div","note","Absent de la base. Vérifiez-le vous-même."));
     return c;
