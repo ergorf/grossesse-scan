@@ -1038,8 +1038,23 @@ var DBC=DB;DB=DBF;
   }
   function armTimer(){
     clearTimeout(scanTimer);
-    scanTimer=setTimeout(function(){if(scanning)$("photoHint").textContent="Toujours rien : approchez-vous (15 à 20 cm), évitez les reflets, tenez le code bien à plat. Sinon utilisez « Code sur photo »."},12000);
+    scanTimer=setTimeout(function(){if(scanning)$("photoHint").textContent="Toujours rien : reculez à 20–25 cm si l'image est floue (la mise au point a une distance minimale), évitez les reflets, tenez le code bien à plat. Sinon utilisez « Code sur photo »."},12000);
   }
+  function camTrack(){var v=$("vid"),st=v&&v.srcObject;return st&&st.getVideoTracks&&st.getVideoTracks()[0]}
+  function camFocus(tap){
+    var t=camTrack();if(!t)return false;
+    var cap=t.getCapabilities?t.getCapabilities():{},fm=cap.focusMode||[];
+    if(!fm.length)return false;
+    function cont(){return t.applyConstraints({advanced:[{focusMode:fm.indexOf("continuous")>=0?"continuous":fm[0]}]}).catch(function(){})}
+    if(tap&&fm.indexOf("single-shot")>=0){
+      t.applyConstraints({advanced:[{focusMode:"single-shot"}]}).catch(function(){}).then(function(){setTimeout(cont,1500)});
+    }else cont();
+    return true;
+  }
+  $("vid").addEventListener("click",function(){
+    var ok=camFocus(true);
+    $("photoHint").textContent=ok?"Mise au point relancée. Gardez 15 à 25 cm de distance.":"Mise au point manuelle impossible sur cet appareil : reculez à 20–25 cm, puis approchez doucement.";
+  });
   var CAMC={video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}};
   function startZX(){
     $("photoHint").textContent="Chargement du scanner…";
@@ -1048,7 +1063,7 @@ var DBC=DB;DB=DBF;
       h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);
       h.set(Z.DecodeHintType.TRY_HARDER,true);
       $("vid").setAttribute("playsinline","");$("vid").muted=true;
-      zx=new Z.BrowserMultiFormatReader(h,150);scanning=true;$("scanbox").hidden=false;$("photoHint").textContent="Visez le code-barres, bien éclairé.";armTimer();
+      zx=new Z.BrowserMultiFormatReader(h,150);scanning=true;$("scanbox").hidden=false;$("photoHint").textContent="Visez le code-barres, bien éclairé. Touchez l'image pour refaire la mise au point.";armTimer();setTimeout(function(){camFocus(false)},1200);
       return zx.decodeFromConstraints(CAMC,"vid",function(r){
         if(r&&scanning){var code=r.getText();stopScan();$("code").value=code;lookup(code)}
       });
@@ -1064,7 +1079,7 @@ var DBC=DB;DB=DBF;
       return navigator.mediaDevices.getUserMedia(CAMC).then(function(st){
         stream=st;scanning=true;$("scanbox").hidden=false;var v=$("vid");v.setAttribute("playsinline","");v.muted=true;v.srcObject=st;
         try{var tr=st.getVideoTracks()[0];tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(function(){})}catch(e){}
-        $("photoHint").textContent="Visez le code-barres, bien éclairé.";armTimer();
+        $("photoHint").textContent="Visez le code-barres, bien éclairé. Touchez l'image pour refaire la mise au point.";armTimer();setTimeout(function(){camFocus(false)},1200);
         return v.play();
       }).then(function(){
         (function loop(){
