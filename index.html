@@ -1144,7 +1144,8 @@ var DBC=DB;DB=DBF;
     if(unk.length){var d2=document.createElement("details");d2.open=true;d2.appendChild(el("summary","sec","Non référencés ("+unk.length+")"));var in2=el("div","list");unk.forEach(function(i){in2.appendChild(ingCard(i))});d2.appendChild(in2);resultEl.appendChild(d2)}
   }
 
-  $("go").addEventListener("click",function(){extra=null;render($("txt").value,false);if(($("txt").value||"").trim().length>3)bump()});
+  $("go").addEventListener("click",function(){extra=null;render($("txt").value,false);var tv=($("txt").value||"").trim();if(tv.length>3)bump();
+    if(pendingCode&&tv.length>15){var m=sget("gs.mem",{})||{};m[pendingCode]={t:tv,m:MODE,d:Date.now()};sset("gs.mem",m);pendingCode=null;$("photoHint").textContent="Mémorisé : au prochain scan de ce code-barres, la liste s'affichera toute seule."}});
   $("clr").addEventListener("click",function(){$("txt").value="";extra=null;resultEl.innerHTML=EMPTY;$("readBox").hidden=true;$("txt").focus()});
 
 
@@ -1224,11 +1225,16 @@ var DBC=DB;DB=DBF;
     var b=$("btnCam");if(!b)return;b.classList.add("pulse");try{b.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}
     setTimeout(function(){b.classList.remove("pulse")},7000);
   }
+  var pendingCode=null;
+  var MEMMSG=" Photographiez sa liste une seule fois : l'app la retiendra pour ce code-barres.";
   function lookup(code){
     code=(code||"").replace(/\D/g,"");
     if(code.length<8||code.length>14){$("photoHint").textContent="Code-barres invalide (8 à 14 chiffres).";return}
     if(code.length===12)code="0"+code;
     if(!eanOK(code)){$("photoHint").textContent="Code-barres invalide : un chiffre est faux (clé de contrôle). Vérifiez la saisie ou rescannez.";return}
+    pendingCode=null;
+    var mm=(sget("gs.mem",{})||{})[code];
+    if(mm&&mm.t){extra=null;$("txt").value=mm.t;render(mm.t,false);bump();$("photoHint").textContent="Produit déjà enregistré par vous : liste retrouvée sans réseau.";return}
     $("photoHint").textContent="Recherche du produit…";
     var bases=MODE==="cos"?[OBFB,OFFB]:[OFFB,OBFB],names={};names[OFFB]="Open Food Facts";names[OBFB]="Open Beauty Facts";
     var part=null;
@@ -1242,12 +1248,12 @@ var DBC=DB;DB=DBF;
       });
     }
     get(0).then(function(f){
-      if(!f){$("photoHint").textContent="Produit introuvable dans Open Beauty Facts ni Open Food Facts. Photographiez l'étiquette (bouton en surbrillance) ou saisissez les ingrédients.";nudgePhoto();return}
-      hSave(code,f.pr);showProduct(f.pr,f.i?"trouvé dans "+names[f.src]:"");
+      if(!f){pendingCode=code;$("photoHint").textContent="Produit absent des bases ouvertes."+MEMMSG;nudgePhoto();return}
+      hSave(code,f.pr);if(!ingOf(f.pr))pendingCode=code;showProduct(f.pr,f.i?"trouvé dans "+names[f.src]:"");if(pendingCode)$("photoHint").textContent+=MEMMSG;
     }).catch(function(){
       var c=hGet().filter(function(x){return x.c===code})[0];
       if(c){showProduct(c.pr,"hors ligne : copie enregistrée");return}
-      $("photoHint").textContent="Recherche impossible (réseau). Photographiez l'étiquette ou saisissez les ingrédients.";nudgePhoto();
+      pendingCode=code;$("photoHint").textContent="Recherche impossible (réseau)."+MEMMSG;nudgePhoto();
     });
   }
   var zx=null;
@@ -1404,7 +1410,7 @@ var DBC=DB;DB=DBF;
       var full=(r.produit?r.produit+". ":"")+r.texte;
       $("txt").value=full;extra={img:URL.createObjectURL(file),local:true};
       var rb=$("readBox");rb.hidden=false;rb.textContent="Texte lu sur la photo : vérifiez-le, la lecture peut contenir des erreurs. Corrigez puis touchez Analyser.";
-      hint.textContent="Photo lue.";render(full,false);
+      hint.textContent=pendingCode?"Photo lue. Relisez, corrigez si besoin, puis touchez « Analyser » pour mémoriser ce produit.":"Photo lue.";render(full,false);
     }).catch(function(e){
       hint.textContent=(e&&e.code==="rate_limited")?"Trop de demandes, réessayez dans un instant.":"La lecture de la photo a échoué. Saisissez le texte à la place.";
     }).then(function(){$("btnCam").disabled=$("btnPick").disabled=false});
