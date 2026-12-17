@@ -618,6 +618,15 @@ header{padding-top:6px}
   C(/(?<!hc |basic |disperse |acid |direct )\b(?:red|yellow|blue|green|orange|violet) ?\d+(?: lake)?\b/,"Colorant (laque)",0,"Colorant autorisé en cosmétique.");
   C(/\b(sodium (?:lauroyl|cocoyl) isethionate|sodium isethionate|potassium coconut fatty acid|potassium cocoyl glycinate|peg ?-? ?\d+ (?:di)?laurate)\b/,"Tensioactif doux",0,"Lavant courant : compatible.");
   C(/^ppg ?-? ?\d+$|\b(diisopropyl sebacate|dipotassium phosphate|polyglyceryl ?-? ?3 diisostearate|dicaprylyl ether)\b/,"Solvant, ester ou émulsifiant courant",0,"Courant ; pas d'alerte grossesse aux doses cosmétiques.");
+  C(/\b(methylene glycol|formalin|methylene oxide)\b/,"Formaldéhyde",2,"Interdit comme conservateur en cosmétique ; peut se trouver dans des vernis ou durcisseurs d'ongles.");
+  C(/\bbenzophenone ?-? ?(?:5|6|8|9|10|11|12)\b/,"Filtre UV chimique à éviter",2,"Suspecté de perturber les hormones. Préférez un solaire à filtres minéraux (oxyde de zinc, dioxyde de titane).");
+  C(/\b(polytetrafluoroethylene|ptfe|perfluoro\w*|polyperfluoro\w*|fluorosilicone)\b/,"PFAS (composés perfluorés)",1,"Substances très persistantes dans l'environnement et l'organisme : à limiter quand c'est possible.");
+  C(/\b(minoxidil|finasteride|dutasteride|spironolactone|doxycycline|tetracycline|minocycline|fluorouracil|methotrexate)\b/,"Principe actif de médicament",2,"Substance de médicament : ne l'utilisez pas pendant la grossesse sans avis médical.");
+  C(/\b(clindamycin|erythromycin|dapsone|hydrocortisone|clobetasol|betamethasone|mometasone|metronidazole)\b/,"Principe actif de médicament à avis médical",1,"Substance de médicament : à utiliser seulement sur avis de votre médecin ou sage-femme.");
+  C(/\b(tetramethyl acetyloctahydronaphthalenes|otne|iso e super)\b/,"Parfum de synthèse (OTNE)",1,"Parfum de synthèse allergisant possible, qui fait l'objet d'évaluations en Europe : à limiter par précaution.");
+  C(/\bhexachlorophene\b/,"Antiseptique puissant",1,"Antiseptique puissant : évitez par précaution pendant la grossesse.");
+  C(/\bchlorphenesin\b/,"Conservateur (chlorphénésine)",0,"Conservateur courant ; pas d'alerte grossesse aux doses cosmétiques.");
+  C(/\bpropyl gallate\b/,"Antioxydant courant",0,"Courant ; pas d'alerte grossesse aux doses cosmétiques.");
 var DBC=DB;DB=DBF;
   var MODE="food";
 
@@ -677,6 +686,9 @@ var DBC=DB;DB=DBF;
     "Triphényl phosphate":"Peut perturber les hormones ; données limitées chez la femme enceinte.",
     "Résine d'ongles (méthacrylate)":"Allergies de la peau et irritation des voies respiratoires si la pièce est mal aérée.",
     "Oxydant buccal":"Irritation de la bouche si on l'avale ou si on le garde trop longtemps.",
+    "PFAS (composés perfluorés)":"S'accumulent dans l'organisme ; certains PFAS sont suspectés d'agir sur les hormones et le poids de naissance.",
+    "Principe actif de médicament":"Peut passer dans le sang et nuire au bébé ; certains sont contre-indiqués pendant la grossesse.",
+    "Principe actif de médicament à avis médical":"Utilisation possible selon la dose et la durée : seul un professionnel peut le dire.",
     "Hydroquinone":"Fortement absorbée par la peau, sans données de sécurité pendant la grossesse. Peut aussi tacher la peau durablement.",
     "Métal toxique (mercure, plomb)":"Neurotoxique : risque pour le cerveau du fœtus.",
     "Bisphénol A":"Perturbateur endocrinien : effets suspectés sur le développement du bébé.",
