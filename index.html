@@ -185,6 +185,8 @@ textarea:focus,input:focus{border-color:var(--accent)}
 #ttl{display:none}
 header{padding-top:6px}
 .modes{margin-top:0}
+.cons{font-size:14px;margin-top:2px;padding:8px 10px;border-radius:10px;background:var(--grey-bg)}
+.cons b{font-weight:700}
 </style>
 <main class="wrap">
   <header>
@@ -482,6 +484,61 @@ header{padding-top:6px}
   function pregBadge(p){return p===2?badge("b-red","Grossesse : à éviter"):p===1?badge("b-amber","Grossesse : prudence"):badge("b-green","Grossesse : ok")}
   function healthBadge(h){return h===2?badge("b-green","Santé : bon"):h===1?badge("b-amber","Santé : moyen"):badge("b-red","Santé : à limiter")}
 
+  /* conséquences possibles : effets suspectés ou connus (souvent d'après des études animales) */
+  var CONS={
+    "Rétinol et dérivés de la vitamine A":"Les rétinoïdes pris par voie orale provoquent des malformations du fœtus. En crème, le risque est jugé faible mais n'est pas exclu.",
+    "Huile essentielle":"Certaines passent dans le sang du bébé. Selon l'huile : contractions, effets neurologiques ou hormonaux.",
+    "Parabène (propyl, butyl)":"Perturbation hormonale suspectée, avec effets possibles sur le développement du fœtus (preuves surtout animales).",
+    "Phtalate":"Perturbateur endocrinien : effets suspectés sur le développement génital et reproducteur du bébé.",
+    "Triclosan":"Perturbation hormonale (thyroïde) suspectée. Favorise aussi la résistance des bactéries.",
+    "Phénoxyéthanol":"Toxicité pour la reproduction suspectée à forte dose chez l'animal. D'où la recommandation de l'ANSM.",
+    "Filtre UV chimique à éviter":"Traverse la peau et passe dans le sang. Perturbation hormonale suspectée ; l'oxybenzone est associé à un poids de naissance plus faible dans certaines études.",
+    "Lilial (parfum)":"Classé toxique pour la reproduction : risque pour la fertilité et le développement du fœtus.",
+    "Formaldéhyde":"Irritant, allergisant et cancérogène. Les vapeurs inhalées (vernis, durcisseurs) sont le principal risque.",
+    "Toluène":"Toxique pour la reproduction : retard de croissance et malformations possibles en cas d'exposition forte, surtout par inhalation.",
+    "Hydroquinone":"Fortement absorbée par la peau, sans données de sécurité pendant la grossesse. Peut aussi tacher la peau durablement.",
+    "Métal toxique (mercure, plomb)":"Neurotoxique : risque pour le cerveau du fœtus.",
+    "Bisphénol A":"Perturbateur endocrinien : effets suspectés sur le développement du bébé.",
+    "Plante aromatique, peut être une huile essentielle":"Si c'est une huile essentielle : contractions, effets neurologiques ou hormonaux possibles. Un extrait dilué pose moins de souci.",
+    "Parabène (méthyl, éthyl)":"Perturbation hormonale suspectée mais plus faible que pour les parabènes à longue chaîne. Allergies possibles.",
+    "Filtre UV chimique":"Absorbé par la peau, passe dans le sang. Effet hormonal suspecté, preuves limitées.",
+    "Libérateur de formaldéhyde":"Libère du formaldéhyde au fil du temps : allergies cutanées, irritation.",
+    "Isothiazolinone (MIT, CMIT)":"Allergies cutanées fréquentes (eczéma de contact).",
+    "Résorcinol":"Perturbation de la thyroïde suspectée, irritation de la peau.",
+    "Silicone cyclique":"Perturbation hormonale suspectée (D4), polluant persistant.",
+    "BHA (antioxydant)":"Perturbation hormonale suspectée, allergies possibles.",
+    "Huile minérale":"Pas de danger démontré en usage cosmétique. Les impuretés sont le sujet de débat.",
+    "Sulfate moussant":"Irritation et sécheresse de la peau, surtout sur peau sensible.",
+    "Parfum":"Allergies cutanées possibles. La composition exacte du mélange est inconnue.",
+    "Allergène de parfum":"Allergies cutanées (eczéma de contact), surtout sur peau sensible.",
+    "Sel d'aluminium":"Absorption plus forte sur peau rasée ou abîmée. Risque pour le bébé non démontré, précaution de l'ANSM.",
+    "Alcool dénaturé":"Dessèche et irrite la peau. Pas de risque démontré pour le bébé.",
+    "Ingrédient de coloration capillaire":"Allergies sévères possibles (PPD). Vapeurs d'ammoniaque irritantes. Passage dans le sang faible.",
+    "Dépilatoire, décolorant":"Brûlures et irritations de la peau, plus fréquentes pendant la grossesse. Vapeurs irritantes.",
+    "Soin capillaire chimique":"Vapeurs irritantes et risque d'allergie. Les lissages peuvent libérer du formaldéhyde.",
+    "Vernis, faux ongles":"Inhalation de solvants (toluène, formaldéhyde, phtalates) : maux de tête, nausées. Peau plus sensible.",
+    "Acide salicylique":"À forte dose, apparenté à l'aspirine : risque pour le fœtus. À faible dose en crème, risque faible.",
+    "Peroxyde de benzoyle":"Peu absorbé par la peau, risque faible, mais données limitées. Irritant.",
+    "Bakuchiol":"Pas de données de sécurité pendant la grossesse.",
+    "Musc de synthèse":"Perturbation hormonale suspectée, s'accumule dans l'organisme.",
+    "Salicylate de méthyle":"Absorbé par la peau, apparenté à l'aspirine. Risque en cas d'usage étendu ou répété.",
+    "Autobronzant (DHA)":"Pas de danger démontré par voie cutanée. L'inhalation du spray est à éviter.",
+    "Acide exfoliant (AHA)":"Irritation, sensibilité accrue au soleil. Risque limité à faible dose.",
+    "Dépigmentant (arbutine, kojique)":"Pas de données de sécurité chez la femme enceinte. Peut libérer de l'hydroquinone.",
+    "Talc":"Poussière irritante pour les poumons si inhalée.",
+    "Éthanolamine":"Irritation, formation possible de nitrosamines (suspectées cancérogènes).",
+    "Antiseptique ou ammonium quaternaire":"Irritation et allergies cutanées en usage répété.",
+    "Peroxyde (blanchiment)":"Irritation des gencives et de la peau. Données limitées pendant la grossesse.",
+    "BHT (antioxydant)":"Perturbation hormonale suspectée à forte dose chez l'animal.",
+    "Antipelliculaire actif":"Peau et cuir chevelu irrités. Données limitées pendant la grossesse.",
+    "CBD, chanvre":"Pas de données de sécurité pendant la grossesse.",
+    "Caféine (anti-cellulite)":"Passe dans le sang. Un excès de caféine est associé à un risque de faible poids de naissance.",
+    "Plante déconseillée":"Effets hormonaux ou utérins possibles selon la plante.",
+    "Lanoline":"Allergies de contact possibles.",
+    "Filtre UV récent":"Moins de recul sur la sécurité que pour les filtres minéraux.",
+    "Filtre UV (PABA)":"Allergies cutanées et photosensibilité."
+  };
+
   function ingCard(it){
     var c=el("div","ing "+(it.known?"p"+it.preg:"pn")),top=el("div","top"),b=el("b",null,it.known?it.name:it.tok);
     top.appendChild(b);
@@ -490,6 +547,7 @@ header{padding-top:6px}
     else bd.appendChild(badge("b-grey","Non référencé"));
     top.appendChild(bd);c.appendChild(top);
     if(it.known){c.appendChild(el("div","note",it.note))}
+    if(it.known&&it.preg>0&&MODE==="cos"&&CONS[it.name]){var cs=el("div","cons");cs.appendChild(el("b",null,"Conséquences possibles : "));cs.appendChild(document.createTextNode(CONS[it.name]));c.appendChild(cs)}
     else c.appendChild(el("div","note","Absent de la base. Vérifiez-le vous-même."));
     return c;
   }
