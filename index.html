@@ -218,6 +218,15 @@ header{padding-top:6px}
 .mv{font:800 44px/1 var(--f-body);text-align:center}
 .xbtn{min-height:36px;padding:4px 10px;flex:none}
 .bwrap.gl{background:#3a0f0a}
+
+.ptop{margin-bottom:4px}.psum{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:#e6f4f5;border-color:#bfe3e6}
+.psum b{display:block;font-size:1.2rem;color:#0a6f79}.psum span{font-size:.85rem;color:#4b5a63}.psum>div{text-align:left}.psum>.pw{text-align:right;white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ptile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:none;font:inherit;color:inherit;cursor:pointer}
+.ptile:active{background:#e6f4f5}.ptile .pic{font-size:1.5rem;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#e6f4f5;margin-bottom:4px}
+.ptile b{font-size:.98rem}.ptile .pds{font-size:.78rem;color:#6b7780;line-height:1.3}
+.phead{display:flex;align-items:center;gap:10px}.phead h2{margin:0}.pback{border:0;background:#e6f4f5;color:#0a6f79;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.pbig{font-size:1.4rem;font-weight:700;color:#0a6f79;margin-bottom:8px}
 </style>
 <main class="wrap">
   <header>
@@ -1324,16 +1333,60 @@ var DBC=DB;DB=DBF;
   var CT={cur:0,timer:0,list:null};
   function ctList(){if(!CT.list){var l=sget("gs.contr",[]);CT.list=Array.isArray(l)?l:[]}return CT.list}
   function ctStop(){if(CT&&CT.timer){clearInterval(CT.timer);CT.timer=0}}
-  function plusBox(name){var b=$("pbody");b.textContent="";["pb0","pb1","pb2","pb3","pb4","pb5"].forEach(function(id){$(id).setAttribute("aria-pressed",id===name)});return b}
+  var PT={pb4:["📓","Journal","Poids, symptômes, mouvements",function(){plusJournal()}],pb5:["📝","Notes","Questions pour le médecin",function(){plusNotes()}],pb6:["💧","Eau","Verres bus aujourd'hui",function(){plusWater()}],pb0:["🧳","Sac maternité","Liste à cocher",function(){plusBag()}],pb1:["⏱️","Contractions","Compteur et repère 5-1-1",function(){plusCt()}],pb2:["🌙","Sommeil","Conseils pour mieux dormir",function(){plusSleep()}],pb3:["🍋","Nausées","Idées et recettes",function(){plusNausea()}],pb7:["🚶","Bouger","Activité douce",function(){plusMove()}],pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()}]};
+  var PO=["pb4","pb6","pb1","pb0","pb5","pb7","pb2","pb3","pb8"];
+  function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("pfoot"))$("pfoot").hidden=false;window.scrollTo&&window.scrollTo(0,0)}
+  function plusBox(name){
+    var b=$("pbody");b.textContent="";b.hidden=false;$("pgrid").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
+    var h=el("div","phead"),bk=el("button","pback","← Plus");bk.type="button";bk.addEventListener("click",plusHome);
+    h.appendChild(bk);h.appendChild(el("h2",null,PT[name]?PT[name][1]:""));b.appendChild(h);return b;
+  }
   function buildPlus(){
     var v=$("viewP");
     if(!$("pbody")){
       v.appendChild(el("h2",null,"Plus"));
-      var row=el("div","row chips");
-      [["pb4","Journal",plusJournal],["pb5","Notes",plusNotes],["pb0","Sac maternité",plusBag],["pb1","Contractions",plusCt],["pb2","Sommeil",plusSleep],["pb3","Nausées",plusNausea]].forEach(function(x){var b=el("button",null,x[1]);b.type="button";b.id=x[0];b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){ctStop();x[2]()});row.appendChild(b)});
-      v.appendChild(row);var body=el("div","list");body.id="pbody";v.appendChild(body);
-      plusJournal();
+      var top=el("div","ptop");top.id="ptop";v.appendChild(top);
+      var g=el("div","pgrid");g.id="pgrid";
+      PO.forEach(function(k){var t=PT[k],b=el("button","ptile");b.type="button";b.id=k;
+        var ic=el("span","pic",t[0]);ic.setAttribute("aria-hidden","true");b.appendChild(ic);b.appendChild(el("b",null,t[1]));b.appendChild(el("span","pds",t[2]));
+        b.addEventListener("click",function(){ctStop();t[3]()});g.appendChild(b)});
+      v.appendChild(g);
+      var body=el("div","list");body.id="pbody";body.hidden=true;v.appendChild(body);
+      var ft=el("div","hint","Outils d'aide-mémoire personnels : ils ne remplacent pas le suivi par votre médecin ou votre sage-femme.");ft.id="pfoot";v.appendChild(ft);
     }
+    plusTop();
+    if(!$("pgrid").hidden){}
+  }
+  function plusTop(){
+    var t=$("ptop");t.textContent="";var d=sget("gs.ddr",null),w=sget("gs.water",{})||{},n=w[iso(new Date())]||0;
+    var c=el("div","scard psum"),l=el("div");
+    if(d){var dt=new Date(d+"T12:00:00"),days=Math.floor((Date.now()-dt.getTime())/86400000);
+      if(days>=0&&days<=300){var dpa=new Date(dt.getTime()+287*86400000);l.appendChild(el("b",null,Math.floor(days/7)+" SA + "+(days%7)+" j"));l.appendChild(el("span",null,"Terme prévu vers le "+dpa.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})))}
+      else l.appendChild(el("span",null,"Date des dernières règles à vérifier dans le Journal."))}
+    else l.appendChild(el("span",null,"Renseignez la date de vos dernières règles dans le Journal pour voir votre terme."));
+    c.appendChild(l);var r=el("div","pw");r.appendChild(el("b",null,"💧 "+n+" / 8"));r.appendChild(el("span",null,"verres"));c.appendChild(r);t.appendChild(c);
+  }
+  function plusWater(){
+    var b=plusBox("pb6"),k=iso(new Date()),o=sget("gs.water",{})||{},n=o[k]||0;
+    var c=el("div","scard"),big=el("div","pbig",n+" verre"+(n>1?"s":"")+" (≈ "+(n*0.2).toFixed(1).replace(".",",")+" L)");c.appendChild(big);
+    var br=el("div","bar2"),bi=document.createElement("i");bi.style.width=Math.min(100,Math.round(n/8*100))+"%";br.appendChild(bi);c.appendChild(br);
+    c.appendChild(el("div","hint","Repère courant : environ 1,5 L de boisson par jour (8 verres de 200 mL). Les besoins varient selon la chaleur, les nausées et l'avis de votre médecin."));
+    var row=el("div","row");function set(v){var q=sget("gs.water",{})||{};q[k]=Math.max(0,Math.min(20,v));sset("gs.water",q);plusWater();plusTop()}
+    var m=el("button",null,"− 1 verre"),p=el("button","primary","+ 1 verre");m.type=p.type="button";m.addEventListener("click",function(){set(n-1)});p.addEventListener("click",function(){set(n+1)});row.appendChild(m);row.appendChild(p);c.appendChild(row);b.appendChild(c);
+  }
+  function plusMove(){
+    var b=plusBox("pb7"),c=el("div","scard");c.appendChild(el("b",null,"Bouger en douceur"));
+    c.appendChild(bullets(["Marche : environ 30 minutes par jour si votre médecin ou votre sage-femme n'y voit pas d'obstacle.","Natation, aquagym, yoga ou gym prénatale : doux pour les articulations et le dos.","Vélo d'appartement : stable et sans risque de chute.","Étirements doux des jambes et du dos, respiration lente.","Hydratez-vous et évitez la chaleur excessive.","Écoutez votre corps : vous devez pouvoir parler en bougeant."]));b.appendChild(c);
+    var d=el("div","scard");d.appendChild(el("b",null,"À éviter"));d.appendChild(bullets(["Sports de contact ou à risque de chute (équitation, ski, sports de combat).","Plongée avec bouteille.","Exercices longtemps à plat dos après le 1er trimestre.","Effort intense en altitude ou dans une salle très chaude."]));b.appendChild(d);
+    var n=el("div","limits");n.appendChild(el("strong",null,"Arrêtez et consultez "));n.appendChild(document.createTextNode("en cas de saignement, perte de liquide, douleur, vertige, essoufflement inhabituel, contractions ou baisse des mouvements du bébé."));b.appendChild(n);
+    b.appendChild(el("div","hint","Conseils généraux, pas un avis médical. Demandez l'accord de votre professionnel avant de reprendre ou commencer un sport. La rééducation du périnée se fait après l'accouchement, sur prescription."));
+  }
+  function plusUrg(){
+    var b=plusBox("pb8"),n=el("div","limits");n.appendChild(el("strong",null,"Urgence vitale : "));n.appendChild(document.createTextNode("appelez le 15 (SAMU) ou le 112. Le 114 accepte les SMS pour les personnes sourdes ou malentendantes."));b.appendChild(n);
+    var c=el("div","scard");c.appendChild(el("b",null,"Contactez vite votre maternité ou votre médecin si :"));
+    c.appendChild(bullets(["Saignements vaginaux.","Perte de liquide (eau qui coule).","Contractions régulières avant 37 SA.","Fièvre (38 °C ou plus) ou frissons.","Douleur forte au ventre.","Mal de tête violent, troubles de la vue, gonflement soudain du visage ou des mains.","Vomissements qui ne s'arrêtent pas, impossible de boire.","Brûlures en urinant.","Baisse nette ou absence des mouvements du bébé."]));b.appendChild(c);
+    var d=el("div","scard");d.appendChild(el("b",null,"Besoin de parler ?"));d.appendChild(bullets(["3114 : détresse psychologique, 24 h/24, gratuit.","3919 : violences faites aux femmes, gratuit."]));b.appendChild(d);
+    b.appendChild(el("div","hint","Repères généraux : en cas de doute, appelez sans attendre. Vérifiez le numéro direct de votre maternité et notez-le."));
   }
   function plusBag(){
     var b=plusBox("pb0"),done=sget("gs.bag",{})||{},tot=0,ok=0;
