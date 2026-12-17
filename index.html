@@ -240,6 +240,16 @@ header{padding-top:6px}
 .scard.avoid{border-left:4px solid #d0342c}.scard.good{border-left:4px solid #2e9e5b}
 .pinp{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
 .pstar{border:0;background:transparent;font-size:1.2rem;padding:6px 8px;cursor:pointer;color:#d19a00}
+
+.pbreath{display:flex;justify-content:center;padding:18px 0}
+.pcircle{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#bfeaf0,#2aa6b8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.2rem;position:relative;animation:pbr 10s ease-in-out infinite}
+.pcircle span{position:absolute;opacity:0}.pcircle .pin{animation:pin 10s infinite}.pcircle .pout{animation:pout 10s infinite}
+@keyframes pbr{0%{transform:scale(.62)}40%{transform:scale(1)}100%{transform:scale(.62)}}
+@keyframes pin{0%{opacity:1}38%{opacity:1}42%,100%{opacity:0}}
+@keyframes pout{0%,38%{opacity:0}42%{opacity:1}98%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pcircle,.pcircle span{animation:none}.pcircle{transform:none}.pcircle .pin{opacity:1}}
+.pdet{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px}
+.pdet summary{font-weight:700;cursor:pointer}
 </style>
 <main class="wrap">
   <header>
@@ -1359,10 +1369,13 @@ var DBC=DB;DB=DBF;
     pb7:["🚶","Bouger","Activité douce",function(){plusMove()},"#0e9e8a"],
     pb2:["🌙","Sommeil","Conseils pour mieux dormir",function(){plusSleep()},"#4f56c9"],
     pb3:["🍋","Nausées","Idées et recettes",function(){plusNausea()},"#c79a12"],
+    pbe:["🛏️","Liste de naissance","Équipement de bébé",function(){plusEq()},"#8a6cd1"],
+    pbf:["🫁","Respiration","Guide de relaxation animé",function(){plusBreath()},"#2aa6b8"],
+    pbg:["🩹","Maux courants","Dos, jambes, brûlures…",function(){plusAches()},"#d9783a"],
     pbd:["🤱","Après bébé","Premières semaines",function(){plusAfter()},"#e0709a"],
     pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#d0342c"]
   };
-  var PG=[["Suivi au quotidien",["pb4","pb6","pb1","pb5"]],["Préparer l'arrivée",["pb9","pb0","pba","pbc"]],["Santé et bien-être",["pbb","pb7","pb2","pb3"]],["Après la naissance et sécurité",["pbd","pb8"]]];
+  var PG=[["Suivi au quotidien",["pb4","pb6","pb1","pb5"]],["Préparer l'arrivée",["pb9","pb0","pbe","pba","pbc"]],["Santé et bien-être",["pbb","pb7","pbg","pbf","pb2","pb3"]],["Après la naissance et sécurité",["pbd","pb8"]]];
   function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
   function plusBox(name){
     var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
@@ -1403,6 +1416,7 @@ var DBC=DB;DB=DBF;
     plusBadge("pb6",n+" / 8",n>=8);
     var bag=sget("gs.bag",{})||{},bt=0,bo=0;BAG.forEach(function(g){g[1].forEach(function(i){bt++;if(bag[i])bo++})});plusBadge("pb0",bo+" / "+bt,bo===bt);
     var dm=sget("gs.dem",{})||{},dt2=0,dd=0;DEM.forEach(function(g){g[1].forEach(function(i){dt2++;if(dm[i])dd++})});plusBadge("pb9",dd+" / "+dt2,dd===dt2);
+    var eq=sget("gs.eq",{})||{},et=0,eo=0;EQ.forEach(function(g){g[1].forEach(function(i){et++;if(eq[i])eo++})});plusBadge("pbe",eo+" / "+et,eo===et);
     var nm=sget("gs.names",[]);plusBadge("pbc",Array.isArray(nm)&&nm.length?String(nm.length):"",false);
   }
   function pcard(t,a,cls){var c=el("div","scard"+(cls?" "+cls:""));c.appendChild(el("b",null,t));c.appendChild(bullets(a));return c}
@@ -1466,6 +1480,51 @@ var DBC=DB;DB=DBF;
       var rm=el("button","pstar","✕");rm.type="button";rm.setAttribute("aria-label","Supprimer");rm.addEventListener("click",function(){var o=sget("gs.names",[]);o.splice(e.k,1);sset("gs.names",o);plusNames()});
       d.appendChild(t);d.appendChild(st);d.appendChild(rm);b.appendChild(d);
     });
+  }
+  var EQ=[
+    ["Sommeil",["Lit ou nacelle aux normes, avec matelas ferme et adapté","Draps housses et gigoteuses (pas de couette)","Veilleuse douce"]],
+    ["Repas",["Biberons et tétines, goupillon, stérilisateur ou casserole dédiée","Lait infantile si vous ne souhaitez pas ou ne pouvez pas allaiter","Coussin d'allaitement, coussinets, tire-lait si besoin","Bavoirs et langes en coton"]],
+    ["Toilette et change",["Table à langer ou matelas à langer","Baignoire et thermomètre de bain","Savon doux, liniment, lingettes ou coton","Couches nouveau-né"]],
+    ["Sorties",["Siège auto adapté, installé avant la naissance","Poussette ou porte-bébé physiologique","Sac à langer"]],
+    ["Santé",["Thermomètre","Sérum physiologique en unidoses","Coupe-ongles ou petits ciseaux pour bébé","Carnet de santé à portée de main"]]
+  ];
+  function plusEq(){
+    var b=plusBox("pbe"),done=sget("gs.eq",{})||{},tot=0,ok=0;EQ.forEach(function(g){g[1].forEach(function(i){tot++;if(done[i])ok++})});
+    var h=el("div","scard"),pr=el("b",null,ok+" / "+tot+" éléments"),br=el("div","bar2"),bi=document.createElement("i");bi.style.width=Math.round(100*ok/tot)+"%";br.appendChild(bi);h.appendChild(pr);h.appendChild(br);
+    h.appendChild(el("div","hint","Inutile de tout acheter : le strict nécessaire suffit, le reste peut venir après la naissance ou en seconde main."));b.appendChild(h);
+    EQ.forEach(function(g){
+      b.appendChild(el("div","sec",g[0]));var l=el("div","list");
+      g[1].forEach(function(i){
+        var d=el("div","rdv"+(done[i]?" done":"")),c=document.createElement("input");c.type="checkbox";c.checked=!!done[i];c.setAttribute("aria-label",i);
+        c.addEventListener("change",function(){var o=sget("gs.eq",{})||{};if(c.checked)o[i]=1;else delete o[i];sset("gs.eq",o);plusEq()});
+        var t=el("div","t");t.appendChild(el("b",null,i));d.appendChild(c);d.appendChild(t);l.appendChild(d);
+      });
+      b.appendChild(l);
+    });
+    var n=el("div","limits");n.appendChild(el("strong",null,"Sommeil sécurisé : "));n.appendChild(document.createTextNode("bébé dort sur le dos, sur un matelas ferme, sans oreiller, coussin, tour de lit ni peluche. Le siège auto et le matelas sont à acheter neufs."));b.appendChild(n);
+  }
+  function plusBreath(){
+    var b=plusBox("pbf"),w=el("div","pbreath"),o=el("div","pcircle");o.setAttribute("aria-hidden","true");
+    var a=el("span","pin","Inspirez"),e=el("span","pout","Expirez");o.appendChild(a);o.appendChild(e);w.appendChild(o);b.appendChild(w);
+    var c=el("div","scard");c.appendChild(el("b",null,"Comment faire"));
+    c.appendChild(bullets(["Installez-vous confortablement, assise ou allongée sur le côté.","Suivez le cercle : inspirez par le nez pendant 4 secondes, expirez lentement par la bouche pendant 6 secondes.","Relâchez les épaules et la mâchoire à chaque expiration.","Faites 5 à 10 minutes, le soir ou en cas de stress."]));b.appendChild(c);
+    b.appendChild(el("div","hint","Si vous avez des vertiges ou un malaise, reprenez une respiration normale. Cet exercice détend, il ne remplace pas la préparation à la naissance avec une sage-femme."));
+  }
+  var ACH=[
+    ["Mal de dos",["Soignez la posture, évitez de porter lourd.","Chaussures plates et confortables, ceinture de grossesse si besoin.","Chaleur douce, natation, étirements doux.","Consultez en cas de douleur forte, de fièvre ou de brûlures en urinant."]],
+    ["Jambes lourdes, crampes",["Surélevez les jambes, marchez, évitez de rester debout longtemps.","Étirez les mollets avant de dormir, buvez régulièrement.","Les bas de contention peuvent aider : demandez conseil.","Consultez vite si un seul mollet est rouge, chaud, gonflé ou douloureux."]],
+    ["Brûlures d'estomac",["Petits repas, peu gras ni épicés, sans boissons gazeuses.","Dînez tôt et surélevez la tête du lit.","Demandez à votre pharmacien ou médecin avant de prendre un médicament."]],
+    ["Constipation, hémorroïdes",["Fibres (fruits, légumes, céréales complètes), eau et activité douce.","Ne forcez pas aux toilettes ; hygiène douce.","Pas de laxatif ni de crème sans avis."]],
+    ["Peau et vergetures",["Hydratez la peau chaque jour, ça apaise les tiraillements.","Aucune crème n'a prouvé qu'elle empêche les vergetures : elles dépendent surtout de la peau et de la génétique.","Vérifiez vos produits dans le scanner, mode Cosmétiques."]],
+    ["Mal de tête",["Reposez-vous, hydratez-vous, mangez régulièrement.","N'utilisez que le paracétamol, selon l'avis de votre médecin ou pharmacien.","Consultez vite si le mal de tête est violent, avec troubles de la vue ou gonflement du visage."]],
+    ["Gencives et dents",["Brosse souple, brossage doux après chaque repas.","Les gencives peuvent saigner plus facilement : un bilan chez le dentiste est utile et pris en charge."]]
+  ];
+  function plusAches(){
+    var b=plusBox("pbg");
+    var n=el("div","limits");n.appendChild(el("strong",null,"Médicaments : "));n.appendChild(document.createTextNode("évitez l'ibuprofène, l'aspirine et les anti-inflammatoires. Demandez toujours l'avis de votre médecin, sage-femme ou pharmacien avant de prendre quoi que ce soit."));b.appendChild(n);
+    ACH.forEach(function(g){var d=el("details","pdet"),sm=el("summary",null,g[0]);d.appendChild(sm);d.appendChild(bullets(g[1]));b.appendChild(d)});
+    var go=el("button","primary","Scanner un cosmétique");go.type="button";go.addEventListener("click",function(){setMode("cos");tab("A")});b.appendChild(go);
+    b.appendChild(el("div","hint","Repères généraux. Un symptôme qui vous inquiète, qui dure ou qui s'aggrave mérite un avis médical."));
   }
   function plusWater(){
     var b=plusBox("pb6"),k=iso(new Date()),o=sget("gs.water",{})||{},n=o[k]||0;
