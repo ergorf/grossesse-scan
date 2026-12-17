@@ -259,6 +259,29 @@ header{padding-top:6px}
 .pulse{animation:pls 1.2s ease-in-out 5;box-shadow:0 0 0 0 rgba(10,138,150,.6)}
 @keyframes pls{0%{box-shadow:0 0 0 0 rgba(10,138,150,.55)}100%{box-shadow:0 0 0 16px rgba(10,138,150,0)}}
 #btnTorch.on{background:#0a8a96;color:#fff}
+
+/* ===== accueil : bandeau + actions ===== */
+.hero{background:linear-gradient(140deg,#0a8a96 0%,#0b6f8f 100%);color:#fff;border-radius:24px;padding:20px 16px 16px;box-shadow:0 10px 28px rgba(10,138,150,.28);display:flex;flex-direction:column;gap:12px}
+.hero-t{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.hero-s{font-size:14px;opacity:.9;margin-top:-6px}
+.hero .hint{color:rgba(255,255,255,.9);margin:0}
+.hero .hint:empty{display:none}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#acts #photoRow{display:contents}
+#acts #photoRow[hidden]{display:none}
+#acts button{margin:0}
+#acts .bigact{grid-column:1/-1;min-height:64px;border-radius:18px;background:#fff;color:#0a6f7a;border:0;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+#acts .bigact[hidden]{display:none}
+#acts .bigact svg{width:26px;height:26px;color:#0a8a96}
+#acts .act{min-height:84px;border-radius:18px;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;padding:8px;text-align:center;line-height:1.15}
+#acts .act svg{width:26px;height:26px;color:#fff}
+#acts .act:active,#acts .bigact:active{transform:scale(.97)}
+#acts #btnImg{grid-column:1/-1;min-height:52px;flex-direction:row;gap:10px}
+.hero .scanbox{background:#fff;border-radius:18px;padding:8px}
+.hero #btnTorch.on{background:#0a8a96;color:#fff}
+#btnCam.pulse{box-shadow:0 0 0 0 rgba(255,255,255,.8)}
+@keyframes pls{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}100%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+#viewA .card label{font-weight:700;font-size:14px;color:var(--ink)}
 </style>
 <main class="wrap">
   <header>
@@ -276,30 +299,38 @@ header{padding-top:6px}
   </div>
 
   <div id="viewA" role="tabpanel" class="list" style="gap:16px">
-    <section class="card" aria-label="Saisie">
-      <div id="barRow" class="list">
-        <label for="code">Code-barres</label>
-        <div class="row">
-          <input id="code" type="text" inputmode="numeric" placeholder="ex. 3017620422003" style="flex:1;min-width:150px">
-          <button id="btnCode" type="button" class="primary">Chercher</button>
-          <button id="btnScan" type="button" hidden>Scanner</button>
-          <button id="btnImg" type="button">Code sur photo</button><input id="imgBar" type="file" accept="image/*" hidden>
+    <section class="hero" aria-label="Accueil">
+      <div class="hero-t">Ce produit est-il compatible avec ma grossesse&nbsp;?</div>
+      <div class="hero-s">Scannez le code-barres ou photographiez la liste d'ingrédients.</div>
+      <div class="acts" id="acts">
+        <button id="btnScan" type="button" class="bigact" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span>Scanner le code-barres</span></button>
+        <div id="photoRow" hidden>
+          <button id="btnCam" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo de l'étiquette</span></button>
+          <button id="btnPick" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Depuis la galerie</span></button>
         </div>
-        <div class="scanbox" id="scanbox" hidden>
-          <video id="vid" playsinline muted></video>
-          <button id="btnTorch" type="button" hidden>Flash</button> <button id="btnStop" type="button">Arrêter le scan</button>
-        </div>
-        <div id="hist" class="list" hidden></div>
-              </div>
-      <div class="row" id="photoRow" hidden>
-        <button class="primary" id="btnCam" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photographier</span></button>
-        <button id="btnPick" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Galerie</span></button>
+        <button id="btnImg" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg><span>Code sur photo</span></button>
+        <input id="imgBar" type="file" accept="image/*" hidden>
       </div>
       <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
       <input id="filePick" type="file" accept="image/*" hidden>
       <p class="hint" id="photoHint"></p>
-      <textarea id="txt" spellcheck="false" aria-label="Nom du produit et ingrédients" placeholder="Ou collez ici le nom du produit et ses ingrédients"></textarea>
-            <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser le produit</button><button id="clr" type="button">Effacer</button></div>
+      <div class="scanbox" id="scanbox" hidden>
+        <video id="vid" playsinline muted></video>
+        <button id="btnTorch" type="button" hidden>Flash</button> <button id="btnStop" type="button">Arrêter le scan</button>
+      </div>
+    </section>
+    <section class="card" aria-label="Saisie">
+      <div id="barRow" class="list">
+        <label for="code">Numéro du code-barres</label>
+        <div class="row">
+          <input id="code" type="text" inputmode="numeric" placeholder="ex. 3017620422003" style="flex:1;min-width:150px">
+          <button id="btnCode" type="button" class="primary">Chercher</button>
+        </div>
+        <div id="hist" class="list" hidden></div>
+      </div>
+      <label for="txt">Ou collez la liste d'ingrédients</label>
+      <textarea id="txt" spellcheck="false" aria-label="Nom du produit et ingrédients" placeholder="Nom du produit et ingrédients (INCI)"></textarea>
+      <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser le produit</button><button id="clr" type="button">Effacer</button></div>
       <div class="read" id="readBox" hidden></div>
     </section>
     <section id="result" class="list" aria-live="polite"><div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg></div><b>Scannez ou photographiez un produit</b><span>Ou collez ses ingrédients ci-dessus.</span></div></section>
@@ -1189,7 +1220,7 @@ var DBC=DB;DB=DBF;
       });
     }};
     $("photoRow").hidden=false;
-    $("photoHint").textContent="Photographiez la liste d'ingrédients. Lecture automatique (OCR) moins précise : relisez le texte.";
+    $("photoHint").textContent="Lecture de photo automatique : relisez le texte.";
   }
   if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){})}
   try{
