@@ -227,6 +227,19 @@ header{padding-top:6px}
 .ptile b{font-size:.98rem}.ptile .pds{font-size:.78rem;color:#6b7780;line-height:1.3}
 .phead{display:flex;align-items:center;gap:10px}.phead h2{margin:0}.pback{border:0;background:#e6f4f5;color:#0a6f79;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
 .pbig{font-size:1.4rem;font-weight:700;color:#0a6f79;margin-bottom:8px}
+
+.psec{font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:#6b7780;margin:16px 2px 8px}
+.ptile{position:relative;border-top:4px solid var(--ac,#0a8a96)}
+.ptile .pic{color:inherit}
+.pbadge{position:absolute;top:12px;right:12px;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:#eef1f3;color:#4b5a63}
+.pbadge.on{background:#dff3e6;color:#1f7a43}
+.pban{display:flex;align-items:center;gap:12px;border:1px solid;border-radius:18px;padding:12px 14px}
+.pban .pic{font-size:1.6rem;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:14px;flex:none}
+.pban b{display:block;font-size:1.1rem}.pban span{font-size:.82rem;color:#4b5a63}
+.ptri{display:block;margin-top:2px}
+.scard.avoid{border-left:4px solid #d0342c}.scard.good{border-left:4px solid #2e9e5b}
+.pinp{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
+.pstar{border:0;background:transparent;font-size:1.2rem;padding:6px 8px;cursor:pointer;color:#d19a00}
 </style>
 <main class="wrap">
   <header>
@@ -1333,38 +1346,126 @@ var DBC=DB;DB=DBF;
   var CT={cur:0,timer:0,list:null};
   function ctList(){if(!CT.list){var l=sget("gs.contr",[]);CT.list=Array.isArray(l)?l:[]}return CT.list}
   function ctStop(){if(CT&&CT.timer){clearInterval(CT.timer);CT.timer=0}}
-  var PT={pb4:["📓","Journal","Poids, symptômes, mouvements",function(){plusJournal()}],pb5:["📝","Notes","Questions pour le médecin",function(){plusNotes()}],pb6:["💧","Eau","Verres bus aujourd'hui",function(){plusWater()}],pb0:["🧳","Sac maternité","Liste à cocher",function(){plusBag()}],pb1:["⏱️","Contractions","Compteur et repère 5-1-1",function(){plusCt()}],pb2:["🌙","Sommeil","Conseils pour mieux dormir",function(){plusSleep()}],pb3:["🍋","Nausées","Idées et recettes",function(){plusNausea()}],pb7:["🚶","Bouger","Activité douce",function(){plusMove()}],pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()}]};
-  var PO=["pb4","pb6","pb1","pb0","pb5","pb7","pb2","pb3","pb8"];
-  function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("pfoot"))$("pfoot").hidden=false;window.scrollTo&&window.scrollTo(0,0)}
+  var PT={
+    pb4:["📓","Journal","Poids, symptômes, mouvements",function(){plusJournal()},"#0a8a96"],
+    pb6:["💧","Eau","Verres bus aujourd'hui",function(){plusWater()},"#2b7fd4"],
+    pb1:["⏱️","Contractions","Compteur et repère 5-1-1",function(){plusCt()},"#e0752d"],
+    pb5:["📝","Notes","Questions pour le médecin",function(){plusNotes()},"#7a5cc7"],
+    pb9:["📋","Démarches","Droits et papiers à prévoir",function(){plusDem()},"#3b8f5a"],
+    pb0:["🧳","Sac maternité","Liste à cocher",function(){plusBag()},"#d9467a"],
+    pba:["🏥","Accouchement","Signes et quand partir",function(){plusBirth()},"#c0392b"],
+    pbc:["👶","Prénoms","Vos idées et favoris",function(){plusNames()},"#d19a00"],
+    pbb:["🥗","Alimentation","À éviter, à privilégier",function(){plusFood()},"#5aa02c"],
+    pb7:["🚶","Bouger","Activité douce",function(){plusMove()},"#0e9e8a"],
+    pb2:["🌙","Sommeil","Conseils pour mieux dormir",function(){plusSleep()},"#4f56c9"],
+    pb3:["🍋","Nausées","Idées et recettes",function(){plusNausea()},"#c79a12"],
+    pbd:["🤱","Après bébé","Premières semaines",function(){plusAfter()},"#e0709a"],
+    pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#d0342c"]
+  };
+  var PG=[["Suivi au quotidien",["pb4","pb6","pb1","pb5"]],["Préparer l'arrivée",["pb9","pb0","pba","pbc"]],["Santé et bien-être",["pbb","pb7","pb2","pb3"]],["Après la naissance et sécurité",["pbd","pb8"]]];
+  function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
   function plusBox(name){
-    var b=$("pbody");b.textContent="";b.hidden=false;$("pgrid").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
-    var h=el("div","phead"),bk=el("button","pback","← Plus");bk.type="button";bk.addEventListener("click",plusHome);
-    h.appendChild(bk);h.appendChild(el("h2",null,PT[name]?PT[name][1]:""));b.appendChild(h);return b;
+    var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
+    var h=el("div","phead"),bk=el("button","pback","← Plus");bk.type="button";bk.addEventListener("click",plusHome);h.appendChild(bk);b.appendChild(h);
+    var ban=el("div","pban");ban.style.background=t[4]+"18";ban.style.borderColor=t[4]+"55";var ic=el("span","pic",t[0]);ic.style.background=t[4]+"30";ban.appendChild(ic);
+    var tx=el("div");var tt=el("b",null,t[1]);tt.style.color=t[4];tx.appendChild(tt);tx.appendChild(el("span",null,t[2]));ban.appendChild(tx);b.appendChild(ban);return b;
   }
   function buildPlus(){
     var v=$("viewP");
     if(!$("pbody")){
       v.appendChild(el("h2",null,"Plus"));
       var top=el("div","ptop");top.id="ptop";v.appendChild(top);
-      var g=el("div","pgrid");g.id="pgrid";
-      PO.forEach(function(k){var t=PT[k],b=el("button","ptile");b.type="button";b.id=k;
-        var ic=el("span","pic",t[0]);ic.setAttribute("aria-hidden","true");b.appendChild(ic);b.appendChild(el("b",null,t[1]));b.appendChild(el("span","pds",t[2]));
-        b.addEventListener("click",function(){ctStop();t[3]()});g.appendChild(b)});
+      var g=el("div");g.id="pgrid";
+      PG.forEach(function(sec){
+        g.appendChild(el("div","psec",sec[0]));var gr=el("div","pgrid");
+        sec[1].forEach(function(k){var t=PT[k],b=el("button","ptile");b.type="button";b.id=k;b.style.setProperty("--ac",t[4]);
+          var ic=el("span","pic",t[0]);ic.setAttribute("aria-hidden","true");ic.style.background=t[4]+"22";b.appendChild(ic);
+          var bd=el("span","pbadge");bd.id="bd_"+k;bd.hidden=true;b.appendChild(bd);
+          b.appendChild(el("b",null,t[1]));b.appendChild(el("span","pds",t[2]));
+          b.addEventListener("click",function(){ctStop();t[3]()});gr.appendChild(b)});
+        g.appendChild(gr)});
       v.appendChild(g);
       var body=el("div","list");body.id="pbody";body.hidden=true;v.appendChild(body);
-      var ft=el("div","hint","Outils d'aide-mémoire personnels : ils ne remplacent pas le suivi par votre médecin ou votre sage-femme.");ft.id="pfoot";v.appendChild(ft);
+      var ft=el("div","hint","Aide-mémoire personnel : il ne remplace pas le suivi par votre médecin ou votre sage-femme. Repères généraux, à adapter à votre situation.");ft.id="pfoot";v.appendChild(ft);
     }
     plusTop();
-    if(!$("pgrid").hidden){}
   }
+  function plusBadge(k,txt,on){var b=$("bd_"+k);if(!b)return;b.textContent=txt;b.hidden=!txt;b.className="pbadge"+(on?" on":"")}
   function plusTop(){
     var t=$("ptop");t.textContent="";var d=sget("gs.ddr",null),w=sget("gs.water",{})||{},n=w[iso(new Date())]||0;
     var c=el("div","scard psum"),l=el("div");
     if(d){var dt=new Date(d+"T12:00:00"),days=Math.floor((Date.now()-dt.getTime())/86400000);
-      if(days>=0&&days<=300){var dpa=new Date(dt.getTime()+287*86400000);l.appendChild(el("b",null,Math.floor(days/7)+" SA + "+(days%7)+" j"));l.appendChild(el("span",null,"Terme prévu vers le "+dpa.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})))}
+      if(days>=0&&days<=300){var dpa=new Date(dt.getTime()+287*86400000);l.appendChild(el("b",null,Math.floor(days/7)+" SA + "+(days%7)+" j"));l.appendChild(el("span",null,"Terme prévu vers le "+dpa.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})));
+        var tr=days<91?"1er trimestre":days<189?"2e trimestre":"3e trimestre";l.appendChild(el("span","ptri",tr+" · encore environ "+Math.max(0,Math.ceil((287-days)/7))+" semaines"))}
       else l.appendChild(el("span",null,"Date des dernières règles à vérifier dans le Journal."))}
     else l.appendChild(el("span",null,"Renseignez la date de vos dernières règles dans le Journal pour voir votre terme."));
     c.appendChild(l);var r=el("div","pw");r.appendChild(el("b",null,"💧 "+n+" / 8"));r.appendChild(el("span",null,"verres"));c.appendChild(r);t.appendChild(c);
+    plusBadge("pb6",n+" / 8",n>=8);
+    var bag=sget("gs.bag",{})||{},bt=0,bo=0;BAG.forEach(function(g){g[1].forEach(function(i){bt++;if(bag[i])bo++})});plusBadge("pb0",bo+" / "+bt,bo===bt);
+    var dm=sget("gs.dem",{})||{},dt2=0,dd=0;DEM.forEach(function(g){g[1].forEach(function(i){dt2++;if(dm[i])dd++})});plusBadge("pb9",dd+" / "+dt2,dd===dt2);
+    var nm=sget("gs.names",[]);plusBadge("pbc",Array.isArray(nm)&&nm.length?String(nm.length):"",false);
+  }
+  function pcard(t,a,cls){var c=el("div","scard"+(cls?" "+cls:""));c.appendChild(el("b",null,t));c.appendChild(bullets(a));return c}
+  var DEM=[
+    ["Pendant la grossesse",["Déclarer la grossesse (Assurance maladie et CAF) avant la fin du 3e mois","Choisir la maternité et s'y inscrire tôt","Entretien prénatal précoce (voir l'onglet RDV)","Prévenir l'employeur avant le congé maternité","Vérifier la durée de votre congé maternité (16 semaines pour un 1er enfant : 6 avant, 10 après)","Chercher un mode de garde (crèche, assistante maternelle) : les places partent tôt","Reconnaissance anticipée en mairie, si les parents ne sont pas mariés (facultative)","Contrôler la prise en charge de votre mutuelle (chambre, forfaits)"]],
+    ["À la naissance",["Déclarer la naissance à la mairie dans les 5 jours","Faire inscrire bébé sur la mutuelle et l'Assurance maladie","Informer la CAF de la naissance","Choisir un médecin ou pédiatre pour bébé","Prévoir le congé de l'autre parent (congé de naissance puis congé paternité)"]]
+  ];
+  function plusDem(){
+    var b=plusBox("pb9"),done=sget("gs.dem",{})||{},tot=0,ok=0;DEM.forEach(function(g){g[1].forEach(function(i){tot++;if(done[i])ok++})});
+    var h=el("div","scard"),pr=el("b",null,ok+" / "+tot+" démarches faites"),br=el("div","bar2"),bi=document.createElement("i");bi.style.width=Math.round(100*ok/tot)+"%";br.appendChild(bi);h.appendChild(pr);h.appendChild(br);
+    h.appendChild(el("div","hint","Délais et droits peuvent changer : vérifiez sur ameli.fr et caf.fr, ou auprès de votre employeur."));b.appendChild(h);
+    DEM.forEach(function(g){
+      b.appendChild(el("div","sec",g[0]));var l=el("div","list");
+      g[1].forEach(function(i){
+        var d=el("div","rdv"+(done[i]?" done":"")),c=document.createElement("input");c.type="checkbox";c.checked=!!done[i];c.setAttribute("aria-label",i);
+        c.addEventListener("change",function(){var o=sget("gs.dem",{})||{};if(c.checked)o[i]=1;else delete o[i];sset("gs.dem",o);plusDem()});
+        var t=el("div","t");t.appendChild(el("b",null,i));d.appendChild(c);d.appendChild(t);l.appendChild(d);
+      });
+      b.appendChild(l);
+    });
+  }
+  function plusFood(){
+    var b=plusBox("pbb");
+    b.appendChild(pcard("À éviter",["Alcool : aucune quantité n'est sans risque.","Fromages au lait cru (garder les pâtes pressées cuites : comté, emmental, gruyère), croûtes de fromage.","Charcuterie crue ou en terrine : jambon cru, rillettes, pâtés, foie gras.","Poissons, coquillages et viandes crus ou peu cuits ; poisson fumé ; œufs crus ou peu cuits.","Grands poissons prédateurs (espadon, requin, marlin) ; thon à limiter.","Graines germées crues (soja, luzerne).","Caféine : moins de 200 mg par jour."],"avoid"));
+    b.appendChild(pcard("À privilégier",["Fruits et légumes variés, bien lavés.","Produits laitiers pasteurisés pour le calcium.","Poisson 2 fois par semaine, dont un poisson gras (saumon, sardine), bien cuit.","Féculents complets, légumineuses : fibres et énergie.","Viande bien cuite, œufs durs : protéines et fer.","Boire régulièrement, surtout de l'eau."],"good"));
+    b.appendChild(pcard("Hygiène (listériose et toxoplasmose)",["Lavez-vous les mains avant de cuisiner et de manger.","Lavez soigneusement légumes, fruits et herbes, surtout s'ils ont touché la terre.","Cuisez la viande à cœur. Réchauffez bien les plats cuisinés.","Évitez la litière du chat, ou portez des gants.","Gardez les restes au frais et consommez-les en 24 à 48 h. Respectez les dates limites.","Nettoyez régulièrement le réfrigérateur."]));
+    b.appendChild(pcard("Compléments",["Acide folique : en général avant la conception et jusqu'à 12 SA.","Vitamine D : souvent prescrite au dernier trimestre.","Fer, iode ou autre : seulement si votre médecin ou sage-femme le prescrit.","Pas de plantes, tisanes ni compléments sans avis médical."]));
+    var go=el("button","primary","Scanner un produit");go.type="button";go.addEventListener("click",function(){tab("A")});b.appendChild(go);
+    b.appendChild(el("div","hint","Repères généraux issus des recommandations courantes en France. Pour un régime particulier (diabète, allergie, végétarisme), demandez conseil à votre professionnel."));
+  }
+  function plusBirth(){
+    var b=plusBox("pba");
+    b.appendChild(pcard("Signes que le travail commence",["Contractions de plus en plus régulières, fortes et rapprochées, qui ne s'arrêtent pas au repos.","Perte du bouchon muqueux (glaires, parfois un peu de sang) : souvent plusieurs jours avant, pas d'urgence.","Perte de liquide (rupture de la poche des eaux) : appelez la maternité."]));
+    var n=el("div","limits");n.appendChild(el("strong",null,"Appelez la maternité tout de suite "));n.appendChild(document.createTextNode("en cas de perte de liquide, de saignements, de contractions avant 37 SA, de fièvre, de douleur continue ou de baisse des mouvements du bébé."));b.appendChild(n);
+    b.appendChild(pcard("Quand partir ?",["Repère courant : contractions toutes les 5 minutes, depuis environ 1 heure (onglet Contractions).","Partez plus tôt si c'est un 2e bébé, si le trajet est long ou si votre maternité l'a demandé.","Demandez à votre maternité ses consignes précises."]));
+    b.appendChild(pcard("À préparer",["Sac prêt et dossier médical (carte Vitale, mutuelle, pièce d'identité, carte de groupe sanguin).","Siège auto installé pour le retour.","Trajet et moyen de transport, une solution de repli.","Rendez-vous avec l'anesthésiste vers 8 mois, même si vous ne souhaitez pas de péridurale."]));
+    b.appendChild(pcard("Questions à poser à la maternité",["Péridurale et autres moyens de soulager la douleur ?","Peau à peau et allaitement dès la naissance ?","Présence de l'accompagnant, y compris en cas de césarienne ?","Durée du séjour et visites ?","Un plan de naissance est-il accepté ?"]));
+    b.appendChild(el("div","hint","Repères généraux. Seule votre équipe médicale peut dire quand venir en fonction de votre dossier."));
+  }
+  function plusAfter(){
+    var b=plusBox("pbd");
+    b.appendChild(pcard("Les premiers jours",["Peau à peau, repos, boissons et repas réguliers.","Fatigue, montée de lait, ventre douloureux : fréquents au début.","Saignements (lochies) possibles pendant plusieurs semaines, en diminuant.","Acceptez de l'aide pour les repas et le ménage."]));
+    b.appendChild(pcard("Baby blues ou plus ?",["Le baby blues touche beaucoup de mères dans les premiers jours : pleurs, irritabilité, anxiété.","Il passe en général en une à deux semaines.","Si la tristesse dure, empêche de s'occuper de vous ou de bébé, ou si des idées noires apparaissent, parlez-en à votre médecin ou sage-femme.","Le 3114 répond 24 h/24 en cas de détresse."]));
+    b.appendChild(pcard("Suivi",["Visite postnatale avec votre médecin ou sage-femme dans les semaines suivantes (voir RDV).","Rééducation du périnée sur prescription.","Contraception à discuter avant la reprise des rapports.","Carnet de santé de bébé : examens et vaccins aux dates prévues."]));
+    var n=el("div","limits");n.appendChild(el("strong",null,"Consultez vite "));n.appendChild(document.createTextNode("en cas de fièvre, de saignements très abondants, de caillots importants, de douleur ou gonflement d'un mollet, d'essoufflement, de mal de tête violent ou de cicatrice qui s'infecte. Urgence : 15 ou 112."));b.appendChild(n);
+    b.appendChild(el("div","hint","Repères généraux, pas un avis médical."));
+  }
+  function plusNames(){
+    var b=plusBox("pbc"),l=sget("gs.names",[]);if(!Array.isArray(l))l=[];
+    var c=el("div","scard"),row=el("div","row"),i=document.createElement("input");i.type="text";i.maxLength=30;i.placeholder="Un prénom";i.setAttribute("aria-label","Prénom");i.className="pinp";
+    var ad=el("button","primary","Ajouter");ad.type="button";
+    function add(){var v=i.value.trim();if(!v)return;var o=sget("gs.names",[]);if(!Array.isArray(o))o=[];o.push({n:v.slice(0,30),f:0});sset("gs.names",o);plusNames()}
+    ad.addEventListener("click",add);i.addEventListener("keydown",function(e){if(e.key==="Enter")add()});
+    row.appendChild(i);row.appendChild(ad);c.appendChild(row);
+    c.appendChild(el("div","hint","Notez vos idées, marquez vos favoris avec l'étoile. Pensez à vérifier que le prénom est facile à porter et à écrire."));b.appendChild(c);
+    if(!l.length)b.appendChild(el("div","hint","Aucun prénom pour l'instant."));
+    var ls=l.map(function(x,k){return {x:x,k:k}}).sort(function(a,b2){return (b2.x.f|0)-(a.x.f|0)});
+    ls.forEach(function(e){
+      var d=el("div","rdv"),t=el("div","t");t.appendChild(el("b",null,e.x.n));
+      var st=el("button","pstar",e.x.f?"★":"☆");st.type="button";st.setAttribute("aria-label","Favori");st.addEventListener("click",function(){var o=sget("gs.names",[]);o[e.k].f=o[e.k].f?0:1;sset("gs.names",o);plusNames()});
+      var rm=el("button","pstar","✕");rm.type="button";rm.setAttribute("aria-label","Supprimer");rm.addEventListener("click",function(){var o=sget("gs.names",[]);o.splice(e.k,1);sset("gs.names",o);plusNames()});
+      d.appendChild(t);d.appendChild(st);d.appendChild(rm);b.appendChild(d);
+    });
   }
   function plusWater(){
     var b=plusBox("pb6"),k=iso(new Date()),o=sget("gs.water",{})||{},n=o[k]||0;
