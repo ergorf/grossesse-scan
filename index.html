@@ -1106,7 +1106,7 @@ var DBC=DB;DB=DBF;
         "{\"lisible\": booléen, \"produit\": texte, \"texte\": texte transcrit tel quel}.",
         {images:[blob],modelTier:"default",cache:false});
     }).then(function(r){
-      if(!r||!r.lisible||!r.texte){hint.textContent="Étiquette illisible. Reprenez la photo plus près, bien éclairée, ou saisissez le texte.";return}
+      if(!r||!r.lisible||!r.texte){hint.textContent="Aucun texte détecté. Reprenez la photo plus près, bien éclairée, à plat, ou collez le texte.";return}
       var full=(r.produit?r.produit+". ":"")+r.texte;
       $("txt").value=full;extra={img:URL.createObjectURL(file),local:true};
       var rb=$("readBox");rb.hidden=false;rb.textContent="Texte lu sur la photo : vérifiez-le, la lecture peut contenir des erreurs. Corrigez puis touchez Analyser.";
@@ -1141,13 +1141,24 @@ var DBC=DB;DB=DBF;
     if(e>15)t=t.slice(0,e);
     return t.trim();
   }
-  /* version autonome : lecture de photo par OCR (Tesseract.js), moins précise */
+  /* version autonome : lecture de photo par OCR (Tesseract.js local), moins précise */
+  var ocrW=null;
+  function getOcr(){
+    if(ocrW)return ocrW;
+    ocrW=loadScript("ocr/tesseract.min.js").then(function(){
+      return window.Tesseract.createWorker(["fra","eng"],1,{workerPath:"ocr/worker.min.js",corePath:"ocr/",langPath:"ocr/",workerBlobURL:false})
+    }).catch(function(e){ocrW=null;throw e});
+    return ocrW;
+  }
   if(!(window.claude&&window.claude.use)){
     sample={json:function(prompt,opts){
       return prep(opts.images[0]).then(function(img){
-        return loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").then(function(){return window.Tesseract.createWorker("fra")})
-          .then(function(w){return w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"}).then(function(){return w.recognize(img)}).then(function(r){w.terminate();return r})});
-      }).then(function(r){var t=cleanOcr(r.data.text||"");return {lisible:t.length>10,produit:"",texte:t}});
+        return getOcr().then(function(w){return w.setParameters({tessedit_pageseg_mode:"3",preserve_interword_spaces:"1"}).then(function(){return w.recognize(img)})});
+      }).then(function(r){
+        var raw=(r.data.text||"").replace(/-\n/g,"").replace(/\s*\n\s*/g," ").replace(/\s{2,}/g," ").trim(),t=cleanOcr(r.data.text||"");
+        if(t.length<=10)t=raw;
+        return {lisible:t.length>10,produit:"",texte:t};
+      });
     }};
     $("photoRow").hidden=false;
     $("photoHint").textContent="Photographiez la liste d'ingrédients. Lecture automatique (OCR) moins précise : relisez le texte.";
