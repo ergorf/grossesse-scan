@@ -279,6 +279,7 @@ header{padding-top:6px}
           <input id="code" type="text" inputmode="numeric" placeholder="ex. 3017620422003" style="flex:1;min-width:150px">
           <button id="btnCode" type="button" class="primary">Chercher</button>
           <button id="btnScan" type="button" hidden>Scanner</button>
+          <button id="btnImg" type="button">Code sur photo</button><input id="imgBar" type="file" accept="image/*" hidden>
         </div>
         <div class="scanbox" id="scanbox" hidden>
           <video id="vid" playsinline muted></video>
@@ -993,11 +994,24 @@ var DBC=DB;DB=DBF;
     });
   }
   var zx=null;
+  function loadZX(){
+    if(window.ZXing)return Promise.resolve();
+    return loadScript("zxing.min.js").catch(function(){return loadScript("https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js")});
+  }
+  function readImg(file){
+    if(!file)return;
+    $("photoHint").textContent="Lecture du code-barres sur la photo…";
+    loadZX().then(function(){
+      var h=new Map();h.set(window.ZXing.DecodeHintType.TRY_HARDER,true);
+      var rd=new window.ZXing.BrowserMultiFormatReader(h),u=URL.createObjectURL(file);
+      return rd.decodeFromImageUrl(u).then(function(r){URL.revokeObjectURL(u);var c=r.getText();$("code").value=c;lookup(c)},function(){URL.revokeObjectURL(u);throw 0});
+    }).catch(function(){$("photoHint").textContent="Aucun code-barres lu sur cette photo. Cadrez le code seul, bien net et éclairé, ou saisissez-le à la main."});
+  }
   function loadScript(src){return new Promise(function(res,rej){var e=document.createElement("script");e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
   function stopScan(){scanning=false;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("scanbox").hidden=true}
   function startZX(){
     $("photoHint").textContent="Chargement du scanner…";
-    loadScript("https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js").then(function(){
+    loadZX().then(function(){
       $("vid").setAttribute("playsinline","");$("vid").muted=true;
       zx=new window.ZXing.BrowserMultiFormatReader();scanning=true;$("scanbox").hidden=false;$("photoHint").textContent="Visez le code-barres, bien éclairé.";
       return zx.decodeFromConstraints({video:{facingMode:"environment"}},"vid",function(r){
@@ -1021,6 +1035,8 @@ var DBC=DB;DB=DBF;
   }
   $("btnCode").addEventListener("click",function(){lookup($("code").value)});
   $("btnStop").addEventListener("click",stopScan);
+  $("btnImg").addEventListener("click",function(){$("imgBar").click()});
+  $("imgBar").addEventListener("change",function(){var f=this.files&&this.files[0];readImg(f);this.value=""});
   $("btnScan").addEventListener("click",startScan);
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$("btnScan").hidden=false;
   setTimeout(function(){try{histDraw()}catch(e){}},0);
