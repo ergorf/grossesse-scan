@@ -188,6 +188,30 @@ header{padding-top:6px}
 .cons{font-size:14px;margin-top:2px;padding:8px 10px;border-radius:10px;background:var(--grey-bg)}
 .cons b{font-weight:700}
 .ben{background:var(--green-bg)}
+
+.tabs button{font-size:12px}
+.bwrap{border-radius:22px;background:radial-gradient(circle at 50% 40%,#fff4f1,#f6cdc7 75%);border:1px solid var(--line);overflow:hidden;touch-action:pan-y}
+.bwrap canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;cursor:grab;touch-action:none}
+.btiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btiles div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.btiles b{display:block;font-size:20px;font-weight:800}
+.btiles span{font-size:12px;color:var(--muted)}
+.wk{display:flex;align-items:center;gap:10px}
+.wk input[type=range]{flex:1;accent-color:var(--accent);height:32px}
+.wk button{min-width:48px;padding:8px 12px}
+.bar2{height:10px;border-radius:99px;background:var(--grey-bg);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.rdv{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left-width:4px;border-radius:14px;padding:10px 12px}
+.rdv.now{border-left-color:var(--accent);background:#eefafb}
+.rdv.soon{border-left-color:#d97706}
+.rdv.late{border-left-color:var(--red)}
+.rdv.done{opacity:.55}
+.rdv.done b{text-decoration:line-through}
+.rdv input{width:24px;height:24px;flex:none;margin-top:2px}
+.rdv .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rdv .d{font-size:13px;color:var(--muted)}
+.rdv .n{font-size:14px}
+.rdv .src{font-size:11px;color:var(--muted)}
 </style>
 <main class="wrap">
   <header>
@@ -197,8 +221,11 @@ header{padding-top:6px}
 
   <div class="tabs" role="tablist">
     <button role="tab" id="tabA" aria-selected="true" aria-controls="viewA" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span>Analyser</span></button>
-    <button role="tab" id="tabC" aria-selected="false" aria-controls="viewC" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Ingrédients</span></button>
+    <button role="tab" id="tabC" hidden aria-selected="false" aria-controls="viewC" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Ingrédients</span></button>
     <button role="tab" id="tabS" aria-selected="false" aria-controls="viewS" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>Suivi</span></button>
+    <button role="tab" id="tabB" aria-selected="false" aria-controls="viewB" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg><span>Bébé</span></button>
+    <button role="tab" id="tabR" aria-selected="false" aria-controls="viewR" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>RDV</span></button>
+    <button role="tab" id="tabP" aria-selected="false" aria-controls="viewP" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Plus</span></button>
   </div>
 
   <div id="viewA" role="tabpanel" class="list" style="gap:16px">
@@ -236,6 +263,9 @@ header{padding-top:6px}
   </div>
 
   <div id="viewS" role="tabpanel" class="list" hidden style="gap:16px"></div>
+  <div id="viewB" role="tabpanel" class="list" hidden style="gap:14px"></div>
+  <div id="viewR" role="tabpanel" class="list" hidden style="gap:14px"></div>
+  <div id="viewP" role="tabpanel" class="list" hidden style="gap:14px"></div>
   <input id="fileMeal" type="file" accept="image/*" capture="environment" hidden>
   <input id="fileMeal2" type="file" accept="image/*" hidden>
 </main>
@@ -407,9 +437,9 @@ header{padding-top:6px}
   C(/\b(zinc oxide|titanium dioxide|ci 77891|ci 77947)\b/,"Filtre minéral",0,"Filtre minéral conseillé en solaire pendant la grossesse. Préférez non nano et évitez les sprays ou poudres inhalables.");
   C(/\b(aloe barbadensis|aloe vera)\b/,"Aloe vera",0,"Compatible.");
   C(/\b(aqua|water|eau)\b/,"Eau",0,"Sans souci.");
-  C(/\b(glycerin|glycerol|sodium hyaluronate|hyaluronic acid|panthenol|allantoin|urea|betaine|ceramide \w+|squalane|squalene|niacinamide)\b/,"Hydratant doux",0,"Compatible aux doses cosmétiques.");
+  C(/\b(glycerin|glycerol|sodium hyaluronate|hyaluronic acid|panthenol|allantoin|urea|betaine|squalane|squalene|niacinamide)\b/,"Hydratant doux",0,"Compatible aux doses cosmétiques.");
   C(/\b(butyrospermum parkii|shea|simmondsia chinensis|jojoba|argania spinosa|prunus amygdalus dulcis|olea europaea|helianthus annuus|cocos nucifera|theobroma cacao|ricinus communis|persea gratissima|vitis vinifera|rosa canina)\b/,"Huile ou beurre végétal",0,"Compatible. Attention aux allergies connues (fruits à coque).");
-  C(/\b(glyceryl stearate|cetyl alcohol|cetearyl alcohol|stearyl alcohol|xanthan gum|carbomer|polyglyceryl \d+ \w+|sodium stearoyl glutamate|lecithin|sorbitan \w+|caprylic capric triglyceride|coco caprylate|dimethicone|butylene glycol|propanediol|pentylene glycol|ethylhexylglycerin|sodium chloride)\b/,"Émulsifiant, texture",0,"Ingrédient de texture courant : compatible.");
+  C(/\b(glyceryl stearate|cetyl alcohol|cetearyl alcohol|stearyl alcohol|xanthan gum|carbomer|sodium stearoyl glutamate|lecithin|caprylic capric triglyceride|coco caprylate|dimethicone|butylene glycol|propanediol|pentylene glycol|ethylhexylglycerin|sodium chloride)\b/,"Émulsifiant, texture",0,"Ingrédient de texture courant : compatible.");
   C(/\b(sodium benzoate|potassium sorbate|benzoic acid|sorbic acid|dehydroacetic acid|sodium hydroxide|citric acid|sodium citrate|lactic acid|tetrasodium glutamate diacetate|disodium edta|tocopherol|tocopheryl acetate|ascorbic acid|ascorbyl glucoside|sodium ascorbyl phosphate|azelaic acid)\b/,"Conservateur ou actif courant",0,"Compatible aux doses cosmétiques courantes.");
   C(/\b(coco glucoside|decyl glucoside|lauryl glucoside|cocamidopropyl betaine|sodium cocoyl isethionate|disodium cocoyl glutamate|sodium cocoamphoacetate)\b/,"Tensioactif doux",0,"Lavant doux : compatible.");
   C(/\b(ci ?7\d{4}|iron oxides?|mica)\b/,"Pigment minéral",0,"Pigment minéral : compatible.");
@@ -438,11 +468,11 @@ header{padding-top:6px}
   C(/\b(ethylhexyl palmitate|isopropyl myristate|isopropyl palmitate|ethylhexyl stearate|isononyl isononanoate|c12 15 alkyl benzoate|cetyl palmitate|cetyl esters|octyldodecanol|hydrogenated polyisobutene|squalene|polyisobutene|dicaprylyl carbonate|dicaprylyl ether|coco nucifera)\b/,"Émollient",0,"Corps gras de texture : compatible.");
   C(/\b(stearic acid|palmitic acid|behenyl alcohol|myristyl alcohol|oleic acid|linoleic acid|cera alba|beeswax|candelilla \w+|copernicia cerifera|carnauba|cera carnauba|synthetic wax|hydrogenated vegetable oil|hydrogenated castor oil)\b/,"Cire ou acide gras",0,"Ingrédient de texture : compatible.");
   C(/\b(propylene glycol|glycol|1 2 hexanediol|caprylyl glycol|phenethyl alcohol|chlorphenesin|sorbitol|trehalose|xylitol|sodium pca|pca|inulin|fructose|glucose|sucrose|honey|mel)\b/,"Humectant, sucre",0,"Compatible aux doses cosmétiques.");
-  C(/\b(polysorbate \d+|peg ?-? ?\d+ \w+|ppg ?-? ?\d+ \w+|steareth ?-? ?\d+|ceteareth ?-? ?\d+|laureth ?-? ?\d+|oleth ?-? ?\d+|ceteth ?-? ?\d+|glyceryl \w+|sorbitan \w+)\b/,"Émulsifiant éthoxylé",0,"Courant en cosmétique : compatible.");
+  C(/\b(polysorbate \d+)\b/,"Émulsifiant éthoxylé",0,"Courant en cosmétique : compatible.");
   C(/\b(amodimethicone|phenyl trimethicone|dimethiconol|cyclomethicone free|trimethylsiloxysilicate|polysilicone ?-? ?\d+|silica|dimethicone crosspolymer|vinyl dimethicone|hydrated silica)\b/,"Silicone ou silice",0,"Compatible (hors silicones cycliques D4/D5, signalés à part).");
   C(/\b(kaolin|bentonite|montmorillonite|calcium carbonate|magnesium stearate|zinc stearate|magnesium carbonate|sodium bicarbonate|tapioca starch|zea mays|oryza sativa|avena sativa|cellulose|hydroxyethylcellulose|sclerotium gum|guar gum|cellulose gum|acrylates copolymer|sodium polyacrylate|polyacrylate crosspolymer ?-? ?\d*)\b/,"Poudre, texture",0,"Ingrédient de texture : compatible.");
   C(/\b(calendula officinalis|chamomilla recutita|matricaria|bisabolol|centella asiatica|madecassoside|hamamelis virginiana|glycyrrhiza glabra|camellia sinensis|cucumis sativus|chrysanthellum|rosa damascena|rosa centifolia|hibiscus|lonicera|oenothera biennis|borago officinalis|vaccinium|malus domestica|fragaria|prunus \w+|citrus \w+ (juice|fruit)|chlorella|spirulina|algae|laminaria|fucus)\b/,"Extrait de plante doux",0,"Extrait courant en soin : compatible. Attention aux allergies.");
-  C(/\b(palmitoyl \w+|acetyl hexapeptide ?-? ?\d*|copper tripeptide ?-? ?\d*|collagen|hydrolyzed \w+|elastin|ectoin|adenosine|resveratrol|coenzyme q10|ubiquinone|glutathione|sodium acetylated hyaluronate|hydrolyzed hyaluronic acid|biotin|folic acid|vitamin [bcde]\d*|vitamin b5|vitamin e|pyridoxine|retinyl)\b/,"Actif doux, peptide",0,"Actif courant sans risque connu pendant la grossesse (hors rétinol, signalé à part).");
+  C(/\b(acetyl hexapeptide ?-? ?\d*|copper tripeptide ?-? ?\d*|collagen|elastin|ectoin|adenosine|resveratrol|coenzyme q10|ubiquinone|glutathione|sodium acetylated hyaluronate|hydrolyzed hyaluronic acid|biotin|folic acid|vitamin [bcde]\d*|vitamin b5|vitamin e|pyridoxine|retinyl)\b/,"Actif doux, peptide",0,"Actif courant sans risque connu pendant la grossesse (hors rétinol, signalé à part).");
   C(/\b(sodium fluoride|calcium glycerophosphate|hydroxyapatite|xylitol|sorbitol|sodium monofluorophosphate|stannous fluoride|menthol free)\b/,"Dentifrice courant",0,"Ingrédient de dentifrice courant : compatible.");
 
   /* --- 3e complément : couverture élargie --- */
@@ -457,17 +487,17 @@ header{padding-top:6px}
   C(/\b(hydroxyisohexyl 3 cyclohexene carboxaldehyde|hicc|lyral|alpha isomethyl ionone|farnesol|methyl 2 octynoate|anise alcohol|cinnamyl alcohol|isoeugenol)\b/,"Allergène de parfum",1,"Peut être allergisant. À limiter si votre peau est sensible.");
   C(/\b(sodium saccharin|saccharin|sucralose|aspartame|acesulfame k|stevia|rebaudioside \w*|erythritol|mannitol|maltitol|zinc citrate|calcium pyrophosphate|tetrasodium pyrophosphate|sodium hexametaphosphate|potassium nitrate|sodium bicarbonate|calcium phosphate|dicalcium phosphate)\b/,"Dentifrice courant",0,"Ingrédient de dentifrice courant : compatible.");
   C(/\b(caprylhydroxamic acid|sodium levulinate|sodium anisate|glyceryl caprylate|glyceryl undecylenate|phenylpropanol|methylpropanediol|dipropylene glycol|hydroxyacetophenone|sodium dehydroacetate|tropolone|undecylenic acid|p anisic acid|levulinic acid|sodium phytate|phytic acid|sodium gluconate|trisodium ethylenediamine disuccinate|triethyl citrate|potassium hydroxide|sodium carbonate|aminomethyl propanol|tromethamine|potassium chloride|magnesium sulfate|sodium sulfate|zinc sulfate|zinc pca|magnesium chloride|sodium lactate|calcium chloride|disodium phosphate|sodium phosphate|potassium phosphate|sodium acetate|acetic acid|malic acid|tartaric acid|succinic acid|gluconolactone|ascorbyl palmitate|tetrahexyldecyl ascorbate|magnesium ascorbyl phosphate|ethyl ascorbyl ether)\b/,"Conservateur ou actif courant",0,"Compatible aux doses cosmétiques courantes.");
-  C(/\b(acrylates\/c10 30 alkyl acrylate crosspolymer|acrylates\/\w+ \w+|hydroxypropyl methylcellulose|hydroxypropylcellulose|carboxymethylcellulose|methylcellulose|gellan gum|pullulan|agar|carrageenan|sodium alginate|alginate|sodium polyacryloyldimethyl taurate|ammonium acryloyldimethyltaurate\/\w+ \w+|pvp|pvp\/va copolymer|vp\/va copolymer|vp\/eicosene copolymer|polyvinyl alcohol|polyvinylpyrrolidone|hydroxypropyl guar|pectin|chitosan|polyquaternium ?-? ?\d+|quaternium ?-? ?(?!15\b)\d+|behentrimonium \w+|cetrimonium chloride|stearamidopropyl dimethylamine|guar hydroxypropyltrimonium chloride|polyacrylamide|c13 14 isoparaffin|laureth ?-? ?7|stearalkonium hectorite|disteardimonium hectorite|nylon ?-? ?\d+|polymethyl methacrylate|polyethylene|polybutene|boron nitride|synthetic fluorphlogopite|calcium aluminum borosilicate|lauroyl lysine|bismuth oxychloride|tin oxide|aluminum (hydroxide|oxide|starch octenylsuccinate|stearate|silicate|dimyristate|distearate)|aluminium (hydroxide|oxide|stearate)|ultramarines|ferric ferrocyanide|ferric ammonium ferrocyanide|chromium oxide greens|silver|gold|colloidal gold|magnesium aluminum silicate|sodium magnesium silicate|lithium magnesium sodium silicate|laponite)\b/,"Poudre, texture",0,"Ingrédient de texture ou de maquillage courant : compatible.");
-  C(/\b(isododecane|isohexadecane|isoparaffin|hydrogenated polydecene|hydrogenated polyisobutene|polydecene|squalane|hydrocarbon|tribehenin|glyceryl behenate|behenyl behenate|triglyceride|tricaprylin|triheptanoin|caprylic capric triglyceride|isostearyl isostearate|pentaerythrityl tetraisostearate|octyldodecyl \w+|propylheptyl caprylate|coco caprylate\/caprate|heptyl undecylenate|decyl oleate|isoamyl laurate|diisopropyl adipate|dibutyl adipate|bis diglyceryl polyacyladipate ?-? ?\d|ethylhexyl cocoate|(?:\w+ )?(?:isostearate|stearate|palmitate|laurate|caprylate|caprate|myristate|oleate|ethylhexanoate|dibehenate|triisostearate|tetraisostearate|cocoate|behenate|dimer dilinoleate|dilinoleate|linoleate|lactate|succinate|adipate|sebacate|neopentanoate|pelargonate|isononanoate|undecylenate|olivate|trioleate))\b/,"Émollient",0,"Corps gras de texture : compatible.");
-  C(/\b(\w+ (?:seed|kernel|nut|fruit|germ|bran|pulp|leaf|flower|bud) oil|\w+ butter|macadamia \w+|oenothera \w+|camellia \w+|sesamum indicum|linum usitatissimum|hippophae rhamnoides|calophyllum inophyllum|mangifera indica|euterpe oleracea|moringa \w+|elaeis guineensis|brassica \w+|glycine soja|carthamus tinctorius|limnanthes alba|triticum vulgare|prunus armeniaca|prunus persica|rosa rubiginosa|vitis vinifera|rubus idaeus|ribes nigrum|punica granatum|cucurbita pepo|sclerocarya birrea|ximenia americana|adansonia digitata|schinziophyton rautanenii|lippia \w+|tamanu|hydrogenated \w+|\w+ wax|\w+ oil)\b/,"Huile ou beurre végétal",0,"Corps gras végétal : compatible. Attention aux allergies connues (fruits à coque, soja, blé).");
-  C(/\b(sodium \w+ (?:lactylate|glutamate|isethionate|sarcosinate|taurate|glycinate|sulfosuccinate)|disodium \w+ (?:sulfosuccinate|glutamate)|cocamide \w+|lauryl betaine|coco betaine|capryl\w* \w+ glucoside|caprylyl\/capryl glucoside|sodium cocoyl \w+|sodium coco \w+|potassium cocoate|sodium cocoate|sodium palmate|sodium olivate|sodium tallowate|sodium cocoate|sodium \w+ ate)\b/,"Tensioactif doux",0,"Lavant courant, bien toléré à faible dose.");
-  C(/\b(\w+ (?:leaf|flower|root|seed|fruit|bark|stem|peel|bud|herb|aerial parts?) (?:extract|water|juice|powder|ferment filtrate|ferment|cell culture)|\w+ extract|\w+ ferment filtrate|\w+ ferment lysate|lactobacillus \w*|saccharomyces \w+|bifida \w+|galactomyces \w+|lactococcus \w+|snail secretion filtrate|propolis \w*|royal jelly|beta glucan|cholesterol|phytosphingosine|sphingolipids?|sodium hyaluronate crosspolymer|polyglutamic acid|tremella \w+|glycine|arginine|serine|proline|alanine|lysine|amino acids?|ectoin|trehalose)\b/,"Extrait de plante doux",0,"Extrait ou actif courant en soin : compatible, sauf allergie. Quelques plantes sont déconseillées (signalées à part).");
-  C(/\b(ci ?\d{5}|fd ?& ?c \w+ ?\d*|d ?& ?c \w+ ?\d*|red \d+|yellow \d+|blue \d+|green \d+|carmine|chlorophyllin|beta carotene|annatto|bixa orellana|curcuma longa|caramel|lycopene|lutein)\b/,"Colorant",0,"Colorant de maquillage ou de soin : compatible aux doses usuelles. Certains peuvent allergiser.");
+  C(/\b(acrylates\/c10 30 alkyl acrylate crosspolymer|hydroxypropyl methylcellulose|hydroxypropylcellulose|carboxymethylcellulose|methylcellulose|gellan gum|pullulan|agar|carrageenan|sodium alginate|alginate|sodium polyacryloyldimethyl taurate|pvp|pvp\/va copolymer|vp\/va copolymer|vp\/eicosene copolymer|polyvinyl alcohol|polyvinylpyrrolidone|hydroxypropyl guar|pectin|chitosan|cetrimonium chloride|stearamidopropyl dimethylamine|guar hydroxypropyltrimonium chloride|polyacrylamide|c13 14 isoparaffin|laureth ?-? ?7|stearalkonium hectorite|disteardimonium hectorite|polymethyl methacrylate|polyethylene|polybutene|boron nitride|synthetic fluorphlogopite|calcium aluminum borosilicate|lauroyl lysine|bismuth oxychloride|tin oxide|aluminum (hydroxide|oxide|starch octenylsuccinate|stearate|silicate|dimyristate|distearate)|aluminium (hydroxide|oxide|stearate)|ultramarines|ferric ferrocyanide|ferric ammonium ferrocyanide|chromium oxide greens|silver|gold|colloidal gold|magnesium aluminum silicate|sodium magnesium silicate|lithium magnesium sodium silicate|laponite)\b/,"Poudre, texture",0,"Ingrédient de texture ou de maquillage courant : compatible.");
+  C(/\b(isododecane|isohexadecane|isoparaffin|hydrogenated polydecene|hydrogenated polyisobutene|polydecene|squalane|hydrocarbon|tribehenin|glyceryl behenate|behenyl behenate|triglyceride|tricaprylin|triheptanoin|caprylic capric triglyceride|isostearyl isostearate|pentaerythrityl tetraisostearate|propylheptyl caprylate|coco caprylate\/caprate|heptyl undecylenate|decyl oleate|isoamyl laurate|diisopropyl adipate|dibutyl adipate|bis diglyceryl polyacyladipate ?-? ?\d|ethylhexyl cocoate)\b/,"Émollient",0,"Corps gras de texture : compatible.");
+  C(/\b(macadamia \w+|oenothera \w+|camellia \w+|sesamum indicum|linum usitatissimum|hippophae rhamnoides|calophyllum inophyllum|mangifera indica|euterpe oleracea|moringa \w+|elaeis guineensis|brassica \w+|glycine soja|carthamus tinctorius|limnanthes alba|triticum vulgare|prunus armeniaca|prunus persica|rosa rubiginosa|vitis vinifera|rubus idaeus|ribes nigrum|punica granatum|cucurbita pepo|sclerocarya birrea|ximenia americana|adansonia digitata|schinziophyton rautanenii|tamanu)\b/,"Huile ou beurre végétal",0,"Corps gras végétal : compatible. Attention aux allergies connues (fruits à coque, soja, blé).");
+  C(/\b(lauryl betaine|coco betaine|caprylyl\/capryl glucoside|potassium cocoate|sodium cocoate|sodium palmate|sodium olivate|sodium tallowate|sodium cocoate)\b/,"Tensioactif doux",0,"Lavant courant, bien toléré à faible dose.");
+  C(/\b(snail secretion filtrate|royal jelly|beta glucan|cholesterol|phytosphingosine|sphingolipids?|sodium hyaluronate crosspolymer|polyglutamic acid|glycine|arginine|serine|proline|alanine|lysine|amino acids?|ectoin|trehalose)\b/,"Extrait de plante doux",0,"Extrait ou actif courant en soin : compatible, sauf allergie. Quelques plantes sont déconseillées (signalées à part).");
+  C(/\b(carmine|chlorophyllin|beta carotene|annatto|bixa orellana|curcuma longa|caramel|lycopene|lutein)\b/,"Colorant",0,"Colorant de maquillage ou de soin : compatible aux doses usuelles. Certains peuvent allergiser.");
   C(/\b(diethylamino hydroxybenzoyl hexyl benzoate|uvinul \w+|isoamyl p methoxycinnamate|amiloxate|polysilicone ?-? ?15|ethylhexyl triazone|diethylhexyl butamido triazone|bemotrizinol|methoxycinnamate)\b/,"Filtre UV récent",1,"Moins étudié que les filtres minéraux. Par précaution, préférez un solaire minéral.");
 
   C(/\b(boric acid|acide borique|borax|sodium borate|disodium tetraborate|sodium tetraborate)\b/,"Borate, acide borique",1,"Substance classée toxique pour la reproduction à forte dose, limitée en cosmétique : évitez les produits qui en contiennent.");
   C(/\b(flavou?r|aroma|arome|natural flavou?r)\b/,"Arôme",1,"Composition non détaillée (dentifrice, baume à lèvres) : peut contenir des allergènes ou de la menthe forte. Prudence si ingérée.");
-  C(/\b(polyglyceryl ?-? ?\d+ ?-? ?\w+|polyricinoleate|alumina|\w+ic acid|\w+ate acid|ferulic acid|lauric acid|isostearic acid|caprylic acid|capric acid)\b/,"Conservateur ou actif courant",0,"Acide ou composé courant en cosmétique : compatible aux doses usuelles.");
+  C(/\b(polyricinoleate|alumina|ferulic acid|lauric acid|isostearic acid|caprylic acid|capric acid)\b/,"Conservateur ou actif courant",0,"Acide ou composé courant en cosmétique : compatible aux doses usuelles.");
 
   C(/\b(tea tree|peppermint|spearmint|lavender|rosemary|eucalyptus|clove|ylang ylang|cedarwood|patchouli|geranium|thyme|oregano|cinnamon|basil|juniper|cypress|pine|sandalwood|clary sage|jasmine|frankincense|myrrh|vetiver|lemongrass|citronella|wintergreen|rose otto|bay|anise|star anise|nutmeg|ginger|turmeric|cardamom|coriander|cumin|lavandin|palmarosa|niaouli|ravintsara|helichrysum|immortelle|rosewood|petitgrain) (essential )?oil\b/,"Plante aromatique, peut être une huile essentielle",1,"Huile essentielle : déconseillée par précaution, surtout au 1er trimestre.");
 
@@ -476,16 +506,38 @@ header{padding-top:6px}
   C(/\b(symphytum \w+|comfrey|aesculus hippocastanum|horse chestnut|ruscus aculeatus|withania somnifera|ashwagandha|rhodiola \w+|cinchona \w+|arnica montana|arnica|aristolochia \w+|senna|cassia angustifolia|rheum \w+|aloe ferox|rubia tinctorum|lawsonia inermis|henna|indigofera tinctoria|eleutherococcus \w+|schisandra \w+|passiflora incarnata|valeriana \w+|piper methysticum|kava|nigella sativa|borago officinalis oil|polygala \w+)\b/,"Plante à usage prudent",1,"Plante déconseillée ou peu étudiée pendant la grossesse. Évitez par précaution (le henné naturel est jugé peu risqué, le « henné noir » contient souvent du PPD).");
   C(/^(alcool|alcool denature|alcool a brule)$/,"Alcool dénaturé",1,"Dessèche et irrite la peau. Pas de risque démontré par application, à limiter.");
   C(/\b(eau|eau thermale|eau florale|eau de rose|hydrolat \w+|aqua thermale)\b/,"Eau",0,"Sans souci.");
-  C(/\b(glycerine|glycerol vegetal|acide hyaluronique|beurre de \w+|huile (de |d )?(amande douce|olive|argan|jojoba|coco|noix de coco|tournesol|avocat|rose musquee|macadamia|sesame|germe de ble|pepins? de raisin|nigelle|calendula|carthame|ricin|abricot|noyau|onagre|bourrache|chanvre|karite)|cire d abeille|miel|aloe vera|vitamine [abcde]\d*|panthenol|allantoine|ceramides?|squalane|urée|uree|acide lactique|acide citrique|acide ascorbique|extrait de \w+|oxyde de zinc|dioxyde de titane|talc|kaolin|argile \w*|avoine|calendula|camomille|beurre de karite)\b/,"Ingrédient courant (nom français)",0,"Ingrédient courant en soin : compatible, sauf allergie.");
-  C(/\b(cyclodextrin|alpha cyclodextrin|beta cyclodextrin|gamma cyclodextrin|alpha glucan oligosaccharide|sodium cocoyl apple amino acids|\w+ glucoside|\w+ betaine|\w+ amphoacetate|\w+ amphodiacetate|\w+ sultaine|\w+ taurate|\w+ sulfosuccinate|disodium \w+ sulfosuccinate)\b/,"Tensioactif doux",0,"Lavant courant, bien toléré à faible dose.");
+  C(/\b(glycerine|glycerol vegetal|acide hyaluronique|huile (de |d )?(amande douce|olive|argan|jojoba|coco|noix de coco|tournesol|avocat|rose musquee|macadamia|sesame|germe de ble|pepins? de raisin|nigelle|calendula|carthame|ricin|abricot|noyau|onagre|bourrache|chanvre|karite)|cire d abeille|miel|aloe vera|vitamine [abcde]\d*|panthenol|allantoine|ceramides?|squalane|urée|uree|acide lactique|acide citrique|acide ascorbique|oxyde de zinc|dioxyde de titane|talc|kaolin|avoine|calendula|camomille|beurre de karite)\b/,"Ingrédient courant (nom français)",0,"Ingrédient courant en soin : compatible, sauf allergie.");
+  C(/\b(cyclodextrin|alpha cyclodextrin|beta cyclodextrin|gamma cyclodextrin|alpha glucan oligosaccharide|sodium cocoyl apple amino acids)\b/,"Tensioactif doux",0,"Lavant courant, bien toléré à faible dose.");
   C(/\b(carica papaya|ananas \w+|musa \w+|passiflora edulis|malva sylvestris|tilia \w+|equisetum \w+|urtica dioica|taraxacum \w+|arctium lappa|echinacea \w+|avena \w+|bambusa \w+|betula \w+|salix \w+|crithmum maritimum|chondrus crispus|ulva lactuca|sargassum \w+|porphyra \w+|ascophyllum nodosum|macrocystis \w+|lithothamnium \w+|zea mays \w+|cocos nucifera \w+|oryza \w+|hordeum \w+|secale \w+|triticum \w+|linum \w+|cannabis sativa seed oil|helianthus \w+|sesamum \w+|ocimum basilicum extract|cucumis melo|prunus domestica|pyrus \w+|citrus \w+ (peel )?extract|paullinia sorbilis)\b/,"Extrait de plante doux",0,"Extrait courant en soin : compatible, sauf allergie.");
-  C(/\b(sodium cocoamphoacetate|sodium cocoyl glutamate|lauryl glucoside|coco glucoside|decyl glucoside|sodium stearate|sodium palmitate|sodium laurate|sodium myristate|sodium oleate|sodium ricinoleate|sodium hydrogenated tallowate|saponified \w+ oil|glycerin soap|sodium olivate|sodium palm kernelate|sodium shea butterate|sodium castorate)\b/,"Savon doux",0,"Savon traditionnel : nettoie, un peu desséchant pour les peaux sèches. Compatible.");
+  C(/\b(sodium cocoamphoacetate|sodium cocoyl glutamate|lauryl glucoside|coco glucoside|decyl glucoside|sodium stearate|sodium palmitate|sodium laurate|sodium myristate|sodium oleate|sodium ricinoleate|sodium hydrogenated tallowate|saponified glycerin soap|sodium olivate|sodium palm kernelate|sodium shea butterate|sodium castorate)\b/,"Savon doux",0,"Savon traditionnel : nettoie, un peu desséchant pour les peaux sèches. Compatible.");
   C(/\b(wipes?|lingettes?|microfibre|cotton|coton|gossypium \w+|viscose|rayon|polyester|polypropylene|nonwoven)\b/,"Support (lingette, coton)",0,"Matériau du support : sans souci.");
 
   C(/\b(diamine|toluene ?-? ?2 ?[,_]? ?5 ?-? ?diamine|2 ?-? ?methylresorcinol|4 ?-? ?amino ?-? ?2 ?-? ?hydroxytoluene)\b/,"Colorant capillaire",1,"Colorants d'oxydation : allergies possibles. Avis divers sur la grossesse, souvent déconseillés au 1er trimestre.");
-  C(/\b(sodium sulfite|sodium metabisulfite|sodium bisulfite|potassium metabisulfite|sodium thiosulfate|sodium persulfate free|methicone|polymethylsilsesquioxane|\w*amphoacetate|\w*amphodiacetate|\w*amphopropionate|disodium \w*amphodipropionate)\b/,"Conservateur ou actif courant",0,"Ingrédient courant en cosmétique : compatible aux doses usuelles.");
+  C(/\b(sodium sulfite|sodium metabisulfite|sodium bisulfite|potassium metabisulfite|sodium thiosulfate|sodium persulfate free|methicone|polymethylsilsesquioxane)\b/,"Conservateur ou actif courant",0,"Ingrédient courant en cosmétique : compatible aux doses usuelles.");
 
-  var DBC=DB;DB=DBF;
+  
+  function G(re,name){E(re,name,0,1,"",{generic:true})}
+  G(/\b(acrylates\/\w+ \w+|ammonium acryloyldimethyltaurate\/\w+ \w+|polyquaternium ?-? ?\d+|quaternium ?-? ?(?!15\b)\d+|behentrimonium \w+|nylon ?-? ?\d+)\b/,"Texture, polymère");
+  G(/\b((?:\w+ )?(?:isostearate|stearate|palmitate|laurate|caprylate|caprate|myristate|oleate|ethylhexanoate|dibehenate|triisostearate|tetraisostearate|cocoate|behenate|dimer dilinoleate|dilinoleate|linoleate|lactate|succinate|adipate|sebacate|neopentanoate|pelargonate|isononanoate|undecylenate|olivate|trioleate)|octyldodecyl \w+)\b/,"Ester gras");
+  G(/\b(\w+ (?:seed|kernel|nut|fruit|germ|bran|pulp|leaf|flower|bud) oil|\w+ butter|hydrogenated \w+|\w+ wax|\w+ oil|lippia \w+)\b/,"Huile, beurre ou cire");
+  G(/\b(sodium \w+ (?:lactylate|glutamate|isethionate|sarcosinate|taurate|glycinate|sulfosuccinate)|disodium \w+ (?:sulfosuccinate|glutamate)|cocamide \w+|capryl\w* \w+ glucoside|sodium cocoyl \w+|sodium coco \w+|sodium \w+ ate|\w+ glucoside|\w+ betaine|\w+ amphoacetate|\w+ amphodiacetate|\w+ sultaine|\w+ taurate|\w+ sulfosuccinate|disodium \w+ sulfosuccinate|\w*amphoacetate|\w*amphodiacetate|\w*amphopropionate|disodium \w*amphodipropionate)\b/,"Tensioactif");
+  G(/\b(\w+ (?:leaf|flower|root|seed|fruit|bark|stem|peel|bud|herb|aerial parts?) (?:extract|water|juice|powder|ferment filtrate|ferment|cell culture)|\w+ extract|\w+ ferment filtrate|\w+ ferment lysate|lactobacillus \w*|saccharomyces \w+|bifida \w+|galactomyces \w+|lactococcus \w+|propolis \w*|tremella \w+|extrait de \w+|argile \w*|beurre de \w+)\b/,"Extrait de plante ou ferment");
+  G(/\b(ci ?\d{5}|fd ?& ?c \w+ ?\d*|d ?& ?c \w+ ?\d*|red \d+|yellow \d+|blue \d+|green \d+)\b/,"Colorant");
+  G(/\b(\w+ic acid|\w+ate acid|polyglyceryl ?-? ?\d+ ?-? ?\w+)\b/,"Acide, composé courant");
+  G(/\b(ceramide \w+|polyglyceryl \d+ \w+|sorbitan \w+|peg ?-? ?\d+ \w+|ppg ?-? ?\d+ \w+|steareth ?-? ?\d+|ceteareth ?-? ?\d+|laureth ?-? ?\d+|oleth ?-? ?\d+|ceteth ?-? ?\d+|glyceryl \w+)\b/,"Émulsifiant, éthoxylé");
+  G(/\b(hydrolyzed \w+|palmitoyl \w+)\b/,"Peptide, protéine hydrolysée");
+
+  /* --- ingrédients très courants, nommés (non génériques) --- */
+  C(/\b(cetearyl olivate|sorbitan (stearate|oleate|olivate|sesquioleate|isostearate|laurate|palmitate)|cetyl ricinoleate|myristyl myristate|glyceryl (stearate|oleate|laurate|caprylate|behenate|cocoate|isostearate|myristate|palmitate|undecylenate)( se| citrate)?|stearyl heptanoate|cetearyl ethylhexanoate|ethylhexyl hydroxystearate|isocetyl stearate|isopropyl isostearate|caprylyl caprylate|diisopropyl adipate|dibutyl adipate|isostearyl isostearate|euphorbia cerifera cera|oryza sativa bran wax|helianthus annuus seed wax|rhus verniciflua peel wax)\b/,"Émollient",0,"Corps gras de texture : compatible.");
+  C(/\b(peg ?-? ?(100|40|20|8|30|10|7|12|32|4|6) (stearate|hydrogenated castor oil|dimethicone|cocoate|glyceryl \w+)|ceteareth ?-? ?(20|12|25|6|30)|steareth ?-? ?(2|20|21)|laureth ?-? ?(4|7|23)|polysorbate ?-? ?\d+)\b/,"Émulsifiant éthoxylé",0,"Courant en cosmétique : compatible.");
+  C(/\b(disodium cocoamphodiacetate|disodium cocoamphodipropionate|sodium lauroamphoacetate|cocamidopropyl hydroxysultaine|sodium lauryl glucose carboxylate|sodium methyl cocoyl taurate|potassium cocoyl glycinate|sodium cocoyl alaninate|sodium lauroyl lactylate|coco betaine|sodium cocoyl glutamate|disodium cocoyl glutamate|sodium lauroyl methyl isethionate|sodium cocoamphoacetate)\b/,"Tensioactif doux",0,"Lavant doux : compatible.");
+  C(/\b(polyquaternium ?-? ?(7|10|11|39|67|37)|behentrimonium (chloride|methosulfate)|cetrimonium chloride|ammonium acryloyldimethyltaurate\/vp copolymer|hydroxyethyl acrylate\/sodium acryloyldimethyl taurate copolymer|sodium acrylates copolymer|polyacrylate crosspolymer ?-? ?6|polyacrylate ?-? ?13|sodium carbomer|hydroxypropyl starch phosphate|maltodextrin|dextrin|silica dimethyl silylate|ethylhexyl isononanoate|acrylates copolymer|acrylates\/c10 30 alkyl acrylate crosspolymer|nylon ?-? ?12|polyquaternium)\b/,"Poudre, texture",0,"Ingrédient de texture courant : compatible.");
+  C(/\b(palmitoyl tripeptide ?-? ?\d+|palmitoyl tetrapeptide ?-? ?\d+|palmitoyl pentapeptide ?-? ?\d+|acetyl hexapeptide ?-? ?\d+|copper tripeptide ?-? ?\d+|hydrolyzed (rice|wheat|soy|vegetable|oat|silk|keratin|jojoba|collagen|elastin|corn) \w*|hydrolyzed hyaluronic acid)\b/,"Actif doux, peptide",0,"Actif courant sans risque connu pendant la grossesse. Les protéines de blé ou de soja peuvent allergiser.");
+  C(/\b(ci ?(19140|42090|15850|15985|16035|45410|75470|14700|17200|42051|61570|60730|47005|15510|73360|15880|12085|45380|12490|77163|77742|77288|77289|77510|77400|77480))\b/,"Colorant",0,"Colorant de maquillage ou de soin courant : compatible aux doses usuelles. Certains peuvent allergiser.");
+  C(/\b(myristic acid|behenic acid|linolenic acid|lipoic acid|ellagic acid|glutamic acid|pantothenic acid|gluconic acid|stearic acid|caproic acid|oleic acid|arachidic acid|erucic acid|palmitic acid)\b/,"Conservateur ou actif courant",0,"Acide courant en cosmétique : compatible aux doses usuelles.");
+  C(/\b(zingiber officinale (root )?(extract)?|curcuma longa (root )?(extract)?|gossypium \w+|cucumis sativus \w+|aloe barbadensis (leaf )?(juice|extract|gel)|camellia sinensis (leaf )?(extract)?|vitis vinifera (leaf|fruit|seed) extract)\b/,"Extrait de plante doux",0,"Extrait courant en soin : compatible, sauf allergie.");
+  C(/\b(salix \w+( \w+)?|willow bark( extract)?|spiraea ulmaria|filipendula ulmaria|meadowsweet|gaultheria procumbens)\b/,"Plante riche en dérivés salicylés",1,"Source naturelle de dérivés de l'aspirine : à éviter par précaution sur grandes surfaces ou en usage répété.");
+var DBC=DB;DB=DBF;
   var MODE="food";
 
   function norm(s){
@@ -507,9 +559,9 @@ header{padding-top:6px}
     var past=/pasteuris/.test(all),seen={},items=[];
     tokens(text).forEach(function(tok){
       var n=norm(tok),hit=null;
-      var hp=-1;for(var i=0;i<DB.length;i++){var d=DB[i];if(d.re.test(n)){var pp=(d.needPast&&past)?0:d.preg;if(pp>hp){hit=d;hp=pp}}}
+      var hp=-1,gen=null;for(var i=0;i<DB.length;i++){var d=DB[i];if(d.re.test(n)){if(d.generic){if(!gen)gen=d;continue}var pp=(d.needPast&&past)?0:d.preg;if(pp>hp){hit=d;hp=pp}}}
       var key=hit?(MODE==="cos"?hit.name:hit.name+"|"+n):n;if(seen[key])return;seen[key]=1;
-      if(!hit){items.push({tok:tok,known:false});return}
+      if(!hit){items.push({tok:tok,known:false,guess:gen?gen.name:""});return}
       var preg=hit.preg,note=hit.note;
       if(hit.needPast&&past){preg=0;note="Pasteurisé d'après le texte : compatible. Retirez la croûte des pâtes molles."}
       if(hit.steril&&/sterilis|appertis|en conserve/.test(all)){preg=1;note="Conserve stérilisée : acceptable, à consommer vite une fois ouverte."}
@@ -619,6 +671,8 @@ header{padding-top:6px}
   BEN["Savon doux"]="Nettoie en douceur. Un savon traditionnel convient aux peaux normales.";
   BEN["Support (lingette, coton)"]="Support du produit, sans action sur la peau.";
 
+  CONS["Plante riche en dérivés salicylés"]="Parent de l'aspirine : risque pour le fœtus surtout à forte dose ou sur grande surface. En cosmétique, risque faible.";
+
   function ingCard(it){
     var c=el("div","ing "+(it.known?"p"+it.preg:"pn")),top=el("div","top"),b=el("b",null,it.known?it.name:it.tok);
     top.appendChild(b);
@@ -629,7 +683,7 @@ header{padding-top:6px}
     if(it.known){c.appendChild(el("div","note",it.note))}
     if(it.known&&it.preg===0&&MODE==="cos"&&BEN[it.name]){var bn=el("div","cons ben");bn.appendChild(el("b",null,"Bienfaits : "));bn.appendChild(document.createTextNode(BEN[it.name]));c.appendChild(bn)}
     if(it.known&&it.preg>0&&MODE==="cos"&&CONS[it.name]){var cs=el("div","cons");cs.appendChild(el("b",null,"Conséquences possibles : "));cs.appendChild(document.createTextNode(CONS[it.name]));c.appendChild(cs)}
-    else c.appendChild(el("div","note","Absent de la base. Vérifiez-le vous-même."));
+    else c.appendChild(el("div","note",it.guess?"Absent de la base. Ressemble à : "+it.guess+" (non vérifié). Vérifiez-le vous-même.":"Absent de la base. Vérifiez-le vous-même."));
     return c;
   }
 
@@ -691,8 +745,9 @@ header{padding-top:6px}
     var avoid=known.filter(function(i){return i.preg===2}).length,care=known.filter(function(i){return i.preg===1}).length;
     if(worst===2){v.className="verdict v-red";ico.textContent="✕";h.textContent="À éviter";p.textContent=avoid+" point(s) d'alerte important(s) pour la grossesse."}
     else if(worst===1){v.className="verdict v-amber";ico.textContent="!";h.textContent="Prudence";p.textContent=care+" point(s) à vérifier ou à limiter."}
-    else if(MODE==="cos"&&known.length*2<items.length){v.className="verdict v-grey";ico.textContent="?";h.textContent="Analyse partielle";p.textContent="Seuls "+known.length+" ingrédient(s) sur "+items.length+" sont dans la base : aucun à éviter parmi eux. Vérifiez les autres."}
-    else{v.className="verdict v-green";ico.textContent="✓";h.textContent="Aucun point d'alerte trouvé";p.textContent=unknown?unknown+" ingrédient(s) non référencé(s), à vérifier vous-même.":"Tous les ingrédients ont été reconnus."}
+    else if(unknown>0){v.className="verdict v-grey";ico.textContent="?";h.textContent="Analyse incomplète";p.textContent=(known.length?"Aucune alerte parmi les "+known.length+" ingrédient(s) reconnu(s), mais ":"")+(unknown>1?unknown+" ne sont pas dans la base":"1 n'est pas dans la base")+". Ce n'est pas un feu vert : vérifiez-"+(unknown>1?"les":"le")+"."}
+    else{v.className="verdict v-green";ico.textContent="✓";h.textContent="Aucun point d'alerte trouvé";p.textContent="Tous les ingrédients sont dans la base."}
+    if(unknown>0&&worst>0)p.textContent+=" "+unknown+" ingrédient(s) non référencé(s) : à vérifier vous-même.";
     box.appendChild(h);box.appendChild(p);v.appendChild(ico);v.appendChild(box);resultEl.appendChild(v);
     if(/\[illisible\]/i.test(text))resultEl.appendChild(el("div","hint","Des mots n'ont pas pu être lus : l'analyse est incomplète."));
     if(!isSample)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"})},50);
@@ -710,9 +765,10 @@ header{padding-top:6px}
     var flagged=items.filter(function(i){return i.known&&(i.preg>0||(MODE==="food"&&i.health===0))}).sort(function(x,y){return y.preg-x.preg||x.health-y.health});
     var rest=items.filter(function(i){return flagged.indexOf(i)<0});
     if(flagged.length){resultEl.appendChild(el("div","sec","À surveiller"));flagged.forEach(function(i){resultEl.appendChild(ingCard(i))})}
-    var restC=MODE==="cos"?rest.filter(function(i){return i.known}):rest;
+    var restC=rest.filter(function(i){return i.known});
     if(restC.length){var dt=document.createElement("details");dt.open=!flagged.length;var sm=el("summary","sec","Autres ingrédients ("+restC.length+")");dt.appendChild(sm);var inner=el("div","list");restC.forEach(function(i){inner.appendChild(ingCard(i))});dt.appendChild(inner);resultEl.appendChild(dt)}
-    if(MODE==="cos"){var unk=rest.filter(function(i){return !i.known});if(unk.length)resultEl.appendChild(el("div","hint","Non référencés ("+unk.length+") : "+unk.slice(0,40).map(function(i){return i.tok}).join(", ")))}
+    var unk=rest.filter(function(i){return !i.known});
+    if(unk.length){var d2=document.createElement("details");d2.open=true;d2.appendChild(el("summary","sec","Non référencés ("+unk.length+")"));var in2=el("div","list");unk.forEach(function(i){in2.appendChild(ingCard(i))});d2.appendChild(in2);resultEl.appendChild(d2)}
   }
 
   $("go").addEventListener("click",function(){extra=null;render($("txt").value,false)});
@@ -721,13 +777,22 @@ header{padding-top:6px}
 
   /* onglets */
   function tab(n){
-    ["A","C","S"].forEach(function(k){$("tab"+k).setAttribute("aria-selected",k===n);$("view"+k).hidden=k!==n});
+    ["A","C","S","B","R","P"].forEach(function(k){$("tab"+k).setAttribute("aria-selected",k===n);$("view"+k).hidden=k!==n});
+    document.querySelector("header").hidden=(n==="B"||n==="R"||n==="P");
+    if(n!=="P")ctStop();
+    if(n!=="B")babyStop();
     if(n==="S")renderS();
+    if(n==="B")buildBaby();
+    if(n==="R")buildRdv();
+    if(n==="P")buildPlus();
     window.scrollTo(0,0);
   }
   $("tabA").addEventListener("click",function(){tab("A")});
   $("tabC").addEventListener("click",function(){tab("C")});
   $("tabS").addEventListener("click",function(){tab("S")});
+  $("tabB").addEventListener("click",function(){tab("B")});
+  $("tabR").addEventListener("click",function(){tab("R")});
+  $("tabP").addEventListener("click",function(){tab("P")});
 
   /* catalogue */
   var filt="all";
@@ -742,6 +807,7 @@ header{padding-top:6px}
     Array.prototype.forEach.call($("filters").children,function(b){b.style.background=b.dataset.f===filt?"var(--grey-bg)":"";b.style.color=b.dataset.f===filt?"var(--ink)":""});
     var n=0;
     DB.forEach(function(d){
+      if(d.generic)return;
       if(filt==="2"&&d.preg!==2)return; if(filt==="1"&&d.preg!==1)return;
       if(filt==="ok"&&d.preg!==0)return; if(filt==="good"&&d.health!==2)return; if(filt==="bad"&&d.health!==0)return;
       if(q&&norm(d.name+" "+d.note).indexOf(q)<0&&!d.re.test(q))return;
@@ -1122,6 +1188,288 @@ header{padding-top:6px}
   $("modeF").addEventListener("click",function(){setMode("food")});
   $("modeC").addEventListener("click",function(){setMode("cos")});
   setMode(sget("gs.mode","cos")==="food"?"food":"cos");
+
+  /* ===== Bébé : simulateur 3D par semaine ===== */
+  var BW=[8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40];
+  var BL=[1.6,2.3,3.1,4.1,5.4,7.4,8.7,10.1,11.6,13,14.2,15.3,25.6,26.7,27.8,28.9,30,34.6,35.6,36.6,37.6,38.6,39.9,41.1,42.4,43.7,45,46.2,47.4,48.6,49.8,50.7,51.2];
+  var BG=[1,2,4,7,14,23,43,70,100,140,190,240,300,360,430,501,600,660,760,875,1005,1153,1319,1502,1702,1918,2146,2383,2622,2859,3083,3288,3462];
+  var BF={8:"une framboise",12:"un citron vert",16:"un avocat",20:"une banane",24:"un épi de maïs",28:"une aubergine",32:"un chou",36:"une laitue",40:"une petite pastèque"};
+  var BM={8:"Les organes principaux se mettent en place. Les doigts commencent à se dessiner.",12:"Les organes sont formés. Les doigts sont séparés et les premiers réflexes apparaissent.",16:"Le bébé bouge beaucoup et s'étire. Le sexe peut être visible à l'échographie.",20:"Le bébé entend les bruits. Vous pouvez sentir ses mouvements.",24:"Les poumons se préparent. Le bébé réagit aux sons et à la lumière.",28:"Les yeux s'ouvrent. Le cerveau se développe vite.",32:"Les os durcissent. Le bébé prend du poids rapidement.",36:"Les poumons sont presque mûrs. Le bébé se place souvent tête en bas.",40:"Le bébé est à terme et prêt à naître. En France, le terme est prévu à 41 SA."};
+  function lerp(arr,w){var x=Math.max(8,Math.min(40,w)),i=Math.min(31,Math.floor(x-8)),f=x-8-i;return arr[i]+(arr[i+1]-arr[i])*f}
+  function nearest(map,w){var k=8;Object.keys(map).forEach(function(n){if(+n<=w)k=+n});return map[k]}
+  var bb={week:20,ang:-0.5,tilt:0.25,drag:false,lx:0,raf:0,timer:0,play:false,built:false,cv:null};
+  function babyPts(w){
+    var t=Math.max(0,Math.min(1,(w-8)/32)),hr=0.30-0.12*t,br=0.12+0.14*t,L=Math.min(1,0.2+(w-8)/9),lr=0.05+0.04*t,P=[];
+    function add(x,y,z,r,h){P.push({x:x,y:y,z:z,r:r,h:h||0})}
+    function chain(pts,z,r,re){for(var k=0;k<pts.length-1;k++)for(var j=0;j<4;j++){var f=j/4;add(pts[k][0]+(pts[k+1][0]-pts[k][0])*f,pts[k][1]+(pts[k+1][1]-pts[k][1])*f,z,r)}var e=pts[pts.length-1];add(e[0],e[1],z,re||r*1.35)}
+    var tw=0.55+0.45*t;
+    [[0.02,0.2,0.85],[-0.1,0.06,1.0],[-0.16,-0.1,1.1],[-0.16,-0.26,1.05],[-0.08,-0.38,0.9]].forEach(function(q){add(q[0]*tw/0.8,q[1],0,br*q[2])});
+    add(0.1,0.26+hr*0.8,0,hr,1);
+    [-1,1].forEach(function(sg){
+      chain([[-0.04,0.11],[0.04+0.07*L,0.11-0.14*L],[0.04+0.19*L,0.11+0.02*L]],sg*br*0.85,lr);
+      chain([[-0.12,-0.3],[-0.12+0.26*L,-0.3+0.18*L],[-0.12+0.14*L,-0.3-0.08*L]],sg*br*0.5,lr*1.15,lr*1.6);
+    });
+    return P;
+  }
+  function babyDraw(){
+    var cv=bb.cv;if(!cv)return;var c=cv.getContext("2d"),W=cv.width,H=cv.height;
+    c.clearRect(0,0,W,H);
+    var ca=Math.cos(bb.ang),sa=Math.sin(bb.ang),cb=Math.cos(bb.tilt),sb=Math.sin(bb.tilt),sc=W*0.46,cx=W/2,cy=H/2;
+    function T(x,y,z){x-=0.08;y-=0.1;var x1=x*ca+z*sa,z1=-x*sa+z*ca,y2=y*cb-z1*sb,z2=y*sb+z1*cb,k=3/(3-z2);return {x:cx+x1*sc*k,y:cy-y2*sc*k,k:k,z:z2}}
+    var raw=babyPts(bb.week),pts=raw.map(function(p){var q=T(p.x,p.y,p.z);q.r=p.r*sc*q.k;q.h=p.h;q.hr=p.r;q.ox=p.x;q.oy=p.y;q.oz=p.z;return q}).sort(function(a,b){return a.z-b.z});
+    pts.forEach(function(p){
+      var g=c.createRadialGradient(p.x-p.r*0.35,p.y-p.r*0.4,p.r*0.1,p.x,p.y,p.r);
+      g.addColorStop(0,"rgb(255,228,215)");g.addColorStop(0.6,"rgb(241,176,158)");g.addColorStop(1,"rgb(218,142,128)");
+      c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,p.r,0,6.2832);c.fill();
+      if(p.h){
+        var hr=p.hr,e1=T(p.ox+hr*0.78,p.oy+hr*0.18,p.oz+hr*0.36),e2=T(p.ox+hr*0.78,p.oy+hr*0.18,p.oz-hr*0.36),ns=T(p.ox+hr*1.0,p.oy-0.05*hr,p.oz),mo=T(p.ox+hr*0.9,p.oy-hr*0.38,p.oz);
+        c.strokeStyle="rgba(120,60,55,.85)";c.lineWidth=Math.max(1.5,p.r*0.04);c.lineCap="round";
+        [e1,e2].forEach(function(e){if(e.z>p.z){c.beginPath();c.arc(e.x,e.y+p.r*0.02,p.r*0.12,0.15*Math.PI,0.85*Math.PI);c.stroke()}});
+        if(ns.z>p.z){c.fillStyle="rgba(200,120,108,.9)";c.beginPath();c.arc(ns.x,ns.y,p.r*0.07,0,6.2832);c.fill()}
+        if(mo.z>p.z){c.beginPath();c.arc(mo.x,mo.y-p.r*0.03,p.r*0.1,0.2*Math.PI,0.8*Math.PI);c.stroke()}
+      }
+    });
+  }
+  function babyLoop(){
+    bb.raf=0;
+    if(!bb.cv||$("viewB").hidden)return;
+    if(!bb.drag&&!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches))bb.ang+=0.012;
+    babyDraw();
+    if(typeof requestAnimationFrame==="function")bb.raf=requestAnimationFrame(babyLoop);
+  }
+  function babyStop(){if(!bb)return;if(bb.raf&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(bb.raf);bb.raf=0;if(bb.timer){clearInterval(bb.timer);bb.timer=0;bb.play=false;if($("bplay"))$("bplay").textContent="▶ Lecture"}}
+  function babyInfo(){
+    var w=bb.week,len=lerp(BL,w),wg=lerp(BG,w),wk=Math.round(w);
+    $("bwk").textContent="Semaine "+wk+" SA";
+    $("brange").value=String(Math.round(w*4)/4);
+    $("blen").textContent=(len<10?len.toFixed(1):Math.round(len*10)/10)+" cm";
+    $("bwg").textContent=wg>=1000?(Math.round(wg/10)/100)+" kg":Math.round(wg)+" g";
+    $("bfr").textContent=nearest(BF,wk);
+    $("bms").textContent=nearest(BM,wk);
+    $("btri").textContent=wk<=14?"1er trimestre":wk<=28?"2e trimestre":"3e trimestre";
+    $("bbar").style.width=Math.round(100*len/51.2)+"%";
+  }
+  function buildBaby(){
+    var v=$("viewB");
+    if(!bb.built){
+      bb.built=true;
+      var pr=sget("gs.profile",null);if(pr&&pr.sa>=8&&pr.sa<=40)bb.week=pr.sa;
+      v.appendChild(el("h2",null,"Mon bébé semaine par semaine"));
+      var w=el("div","bwrap"),cv=document.createElement("canvas");cv.width=640;cv.height=640;cv.setAttribute("role","img");cv.setAttribute("aria-label","Bébé en 3D, tournez-le avec le doigt");w.appendChild(cv);v.appendChild(w);bb.cv=cv;
+      cv.addEventListener("pointerdown",function(e){bb.drag=true;bb.lx=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+      cv.addEventListener("pointermove",function(e){if(bb.drag){bb.ang+=(e.clientX-bb.lx)*0.012;bb.lx=e.clientX;babyDraw()}});
+      ["pointerup","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){bb.drag=false})});
+      v.appendChild(el("p","hint","Faites glisser le doigt pour tourner le bébé. Le dessin n'est pas à l'échelle réelle."));
+      var wl=el("h2");wl.id="bwk";v.appendChild(wl);
+      var row=el("div","wk"),m=el("button",null,"−"),pl=el("button",null,"+"),r=document.createElement("input");
+      m.type=pl.type="button";m.setAttribute("aria-label","Une semaine de moins");pl.setAttribute("aria-label","Une semaine de plus");
+      r.type="range";r.id="brange";r.min="8";r.max="40";r.step="0.25";r.setAttribute("aria-label","Semaine d'aménorrhée");
+      row.appendChild(m);row.appendChild(r);row.appendChild(pl);v.appendChild(row);
+      m.addEventListener("click",function(){babyStop();bb.week=Math.max(8,Math.round(bb.week)-1);babyInfo();babyDraw()});
+      pl.addEventListener("click",function(){babyStop();bb.week=Math.min(40,Math.round(bb.week)+1);babyInfo();babyDraw()});
+      r.addEventListener("input",function(){babyStop();bb.week=parseFloat(r.value);babyInfo();babyDraw()});
+      var pb=el("button","primary","▶ Lecture");pb.id="bplay";pb.type="button";
+      pb.addEventListener("click",function(){
+        if(bb.play){babyStop();return}
+        if(bb.week>=39.9)bb.week=8;
+        bb.play=true;pb.textContent="❚❚ Pause";
+        bb.timer=setInterval(function(){bb.week=Math.min(40,bb.week+0.12);babyInfo();if(bb.week>=40)babyStop()},120);
+      });
+      v.appendChild(pb);
+      var t=el("div","btiles"),a=el("div"),b=el("div"),f=el("div");
+      [[a,"blen","Taille"],[b,"bwg","Poids"],[f,"btri","Période"]].forEach(function(x){var bt=el("b");bt.id=x[1];x[0].appendChild(bt);x[0].appendChild(el("span",null,x[2]));t.appendChild(x[0])});
+      v.appendChild(t);
+      var s1=el("div","bar2"),i1=document.createElement("i");i1.id="bbar";s1.appendChild(i1);v.appendChild(s1);
+      v.appendChild(el("div","hint","Taille par rapport à la fin de grossesse (51 cm)."));
+      var info=el("div","scard"),l1=el("div"),bf=el("b");bf.id="bfr";l1.appendChild(document.createTextNode("À peu près la taille de "));l1.appendChild(bf);info.appendChild(l1);
+      var ms=el("div");ms.id="bms";info.appendChild(ms);v.appendChild(info);
+      v.appendChild(el("div","hint","Moyennes indicatives (de 8 à 40 SA) : chaque bébé grandit à son rythme. Seule l'échographie et votre suivi médical font référence. Avant 20 SA la taille est mesurée tête-fesses, ensuite tête-pieds, d'où le saut."));
+    }
+    babyInfo();babyDraw();
+    if(typeof requestAnimationFrame==="function"&&!bb.raf)bb.raf=requestAnimationFrame(babyLoop);
+  }
+
+  /* ===== RDV : calendrier des rendez-vous à prendre ===== */
+  var RDV=[
+    {id:"decl",t:"Déclaration de grossesse et 1er examen prénatal",a:5,b:15,n:"À faire avant la fin du 3e mois, chez un médecin ou une sage-femme. Pensez à l'Assurance maladie et à la CAF.",o:1},
+    {id:"epp",t:"Entretien prénatal précoce",a:6,b:18,n:"Obligatoire, avec une sage-femme ou un médecin, seule ou en couple. Plutôt au 1er trimestre.",o:1},
+    {id:"mat",t:"Choisir et s'inscrire à la maternité",a:6,b:20,n:"Inscrivez-vous tôt : les places peuvent manquer."},
+    {id:"e1",t:"Échographie du 1er trimestre",a:11,b:14,n:"Datation et mesure de la clarté nucale, entre 11 SA et 13 SA + 6 jours."},
+    {id:"t21",t:"Dépistage de la trisomie 21 (prise de sang, si vous le souhaitez)",a:11,b:18,n:"Proposé à toutes les femmes, à décider avec votre professionnel."},
+    {id:"c2",t:"Consultation prénatale du 4e mois",a:16,b:19,n:"Une consultation par mois jusqu'à l'accouchement (7 au total).",o:1},
+    {id:"dent",t:"Examen bucco-dentaire",a:16,b:40,n:"Proposé à partir du 4e mois et pris en charge."},
+    {id:"c3",t:"Consultation prénatale du 5e mois",a:20,b:24,n:"",o:1},
+    {id:"e2",t:"Échographie du 2e trimestre (morphologique)",a:20,b:25,n:"Idéalement vers 22 SA."},
+    {id:"coq",t:"Vaccin contre la coqueluche",a:20,b:36,n:"Recommandé à chaque grossesse, de préférence entre 20 et 36 SA.",o:1},
+    {id:"hgpo",t:"Test de diabète gestationnel",a:24,b:28,n:"Si vous avez des facteurs de risque, sur prescription."},
+    {id:"c4",t:"Consultation prénatale du 6e mois",a:25,b:28,n:"",o:1},
+    {id:"prep",t:"Séances de préparation à la naissance (8 prises en charge)",a:25,b:36,n:"À réserver à l'avance, les créneaux se remplissent vite.",o:1},
+    {id:"rai",t:"Prise de sang du 6e mois",a:25,b:28,n:"Recherche d'anticorps ; injection d'anti-D si votre groupe est rhésus négatif."},
+    {id:"c5",t:"Consultation prénatale du 7e mois",a:29,b:32,n:"",o:1},
+    {id:"e3",t:"Échographie du 3e trimestre",a:30,b:35,n:"Idéalement vers 32 SA."},
+    {id:"vrs",t:"Vaccin contre le VRS (bronchiolite)",a:32,b:36,n:"Entre septembre et janvier. Autre option : anticorps donné au bébé à la naissance.",o:1},
+    {id:"c6",t:"Consultation prénatale du 8e mois",a:33,b:36,n:"",o:1},
+    {id:"ane",t:"Consultation d'anesthésie",a:33,b:36,n:"Au plus tard au 8e mois."},
+    {id:"sgb",t:"Prélèvement vaginal (streptocoque B)",a:35,b:38,n:""},
+    {id:"c7",t:"Consultation prénatale du 9e mois",a:37,b:41,n:"",o:1}
+  ];
+  function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
+  function fd(d){return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}
+  function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  function buildRdv(){
+    var v=$("viewR");v.textContent="";
+    v.appendChild(el("h2",null,"Rendez-vous à prendre"));
+    var ddr=sget("gs.ddr",""),pr=sget("gs.profile",null),done=sget("gs.rdv",{})||{};
+    var f=el("div","scard"),lb=el("label",null,"Date de vos dernières règles (début des semaines d'aménorrhée)"),inp=document.createElement("input");
+    inp.type="date";inp.id="ddr";lb.htmlFor="ddr";
+    if(ddr)inp.value=ddr;
+    f.appendChild(lb);f.appendChild(inp);
+    var msg=el("div","hint");f.appendChild(msg);
+    if(!ddr&&pr&&pr.sa>=1){var bt=el("button",null,"Utiliser mon profil ("+pr.sa+" SA)");bt.type="button";bt.addEventListener("click",function(){sset("gs.ddr",iso(addDays(new Date(),-7*pr.sa)));buildRdv()});f.appendChild(bt)}
+    inp.addEventListener("change",function(){sset("gs.ddr",inp.value);buildRdv()});
+    v.appendChild(f);
+    if(!ddr){msg.textContent="Indiquez cette date pour voir les périodes de chaque rendez-vous. Sinon, utilisez les semaines d'aménorrhée (SA) indiquées.";return}
+    var st=new Date(ddr+"T12:00:00");
+    if(isNaN(st.getTime())){msg.textContent="Date non valide.";return}
+    var now=new Date(),sa=Math.floor((now.getTime()-st.getTime())/604800000),term=addDays(st,287);
+    if(sa<0||sa>45){msg.textContent="Cette date ne correspond pas à une grossesse en cours. Vérifiez-la.";return}
+    msg.textContent="Vous êtes à "+sa+" SA. Terme prévu autour du "+fd(term)+" (41 SA), à confirmer par votre échographie de datation.";
+    var groups=[["À prendre maintenant",[]],["À venir",[]],["Passés",[]]];
+    RDV.slice().sort(function(x,y){return x.a-y.a||x.b-y.b}).forEach(function(r){
+      var ok=!!done[r.id],g=ok?2:(sa>r.b?2:(sa>=r.a-2?0:1));
+      var late=!ok&&sa>r.b,cls="rdv"+(ok?" done":late?" late":sa>=r.a&&sa<=r.b?" now":sa>=r.a-2?" soon":"");
+      var d=el("div",cls),c=document.createElement("input");c.type="checkbox";c.checked=ok;c.setAttribute("aria-label","Fait : "+r.t);
+      c.addEventListener("change",function(){var o=sget("gs.rdv",{})||{};if(c.checked)o[r.id]=1;else delete o[r.id];sset("gs.rdv",o);buildRdv()});
+      var t=el("div","t");t.appendChild(el("b",null,r.t));
+      t.appendChild(el("div","d","Du "+fd(addDays(st,r.a*7))+" au "+fd(addDays(st,r.b*7+6))+" ("+r.a+" à "+r.b+" SA)"+(late?" · dépassé, à voir avec votre professionnel":"")));
+      if(r.n)t.appendChild(el("div","n",r.n));
+      t.appendChild(el("div","src",r.o?"Source : recommandations officielles":"Repère courant, à confirmer avec votre professionnel"));
+      d.appendChild(c);d.appendChild(t);groups[g][1].push(d);
+    });
+    groups.forEach(function(g){if(!g[1].length)return;v.appendChild(el("div","sec",g[0]+" ("+g[1].length+")"));var l=el("div","list");g[1].forEach(function(d){l.appendChild(d)});v.appendChild(l)});
+    v.appendChild(el("div","sec","Après la naissance"));
+    var pn=el("div","rdv"),pt=el("div","t");pt.appendChild(el("b",null,"Entretien postnatal précoce"));pt.appendChild(el("div","d","Entre la 4e et la 8e semaine après l'accouchement, soit du "+fd(addDays(term,28))+" au "+fd(addDays(term,56))+" si vous accouchez au terme"));pt.appendChild(el("div","src","Source : recommandations officielles"));pn.appendChild(pt);v.appendChild(pn);
+    v.appendChild(el("div","hint","Les vaccins contre la grippe et le Covid-19 sont recommandés pendant la campagne d'automne, quel que soit le trimestre. Ce calendrier est indicatif : votre médecin ou votre sage-femme fixe le vôtre, qui peut différer."));
+  }
+
+  /* ===== Plus : sac de maternité, contractions, sommeil, nausées ===== */
+  var BAG=[
+    ["Documents",["Carte Vitale et attestation","Carte de mutuelle","Pièce d'identité","Carte de groupe sanguin et résultats d'analyses","Dossier médical, échographies, carnet de maternité","Livret de famille","Plan de naissance (si vous en avez un)"]],
+    ["Pour vous",["Chemises de nuit ou pyjamas ouvrant devant","Robe de chambre et chaussons","Trousse de toilette, serviettes de toilette","Serviettes hygiéniques spécial maternité","Culottes jetables ou en filet","Soutiens-gorge d'allaitement et coussinets","Vêtements amples pour la sortie","Chargeur de téléphone, collations, brumisateur"]],
+    ["Pour bébé",["Bodies à manches longues (taille naissance, x4)","Pyjamas ou grenouillères (x3)","Bonnet, chaussettes ou chaussons","Gilet ou gigoteuse","Tenue de sortie","Couches taille nouveau-né","Siège auto adapté (obligatoire pour rentrer en voiture)"]],
+    ["Pour l'accompagnant",["Vêtements de rechange et de quoi se restaurer","Appareil photo et chargeurs","Coordonnées des proches à prévenir"]]
+  ];
+  function pfmt(ms){var t=Math.max(0,Math.round(ms/1000)),m=Math.floor(t/60),r=t%60;return m+":"+("0"+r).slice(-2)}
+  var CT={cur:0,timer:0,list:null};
+  function ctList(){if(!CT.list){var l=sget("gs.contr",[]);CT.list=Array.isArray(l)?l:[]}return CT.list}
+  function ctStop(){if(CT&&CT.timer){clearInterval(CT.timer);CT.timer=0}}
+  function plusBox(name){var b=$("pbody");b.textContent="";["pb0","pb1","pb2","pb3"].forEach(function(id){$(id).setAttribute("aria-pressed",id===name)});return b}
+  function buildPlus(){
+    var v=$("viewP");
+    if(!$("pbody")){
+      v.appendChild(el("h2",null,"Plus"));
+      var row=el("div","row chips");
+      [["pb0","Sac maternité",plusBag],["pb1","Contractions",plusCt],["pb2","Sommeil",plusSleep],["pb3","Nausées",plusNausea]].forEach(function(x){var b=el("button",null,x[1]);b.type="button";b.id=x[0];b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){ctStop();x[2]()});row.appendChild(b)});
+      v.appendChild(row);var body=el("div","list");body.id="pbody";v.appendChild(body);
+      plusBag();
+    }
+  }
+  function plusBag(){
+    var b=plusBox("pb0"),done=sget("gs.bag",{})||{},tot=0,ok=0;
+    BAG.forEach(function(g){g[1].forEach(function(i){tot++;if(done[i])ok++})});
+    var h=el("div","scard"),pr=el("b",null,ok+" / "+tot+" éléments prêts"),br=el("div","bar2"),bi=document.createElement("i");bi.style.width=Math.round(100*ok/tot)+"%";br.appendChild(bi);h.appendChild(pr);h.appendChild(br);
+    h.appendChild(el("div","hint","À préparer vers 32 à 35 SA. Vérifiez la liste de votre maternité : elle fournit parfois les couches et les produits de toilette de bébé."));
+    b.appendChild(h);
+    BAG.forEach(function(g){
+      b.appendChild(el("div","sec",g[0]));var l=el("div","list");
+      g[1].forEach(function(i){
+        var d=el("div","rdv"+(done[i]?" done":"")),c=document.createElement("input");c.type="checkbox";c.checked=!!done[i];c.setAttribute("aria-label",i);
+        c.addEventListener("change",function(){var o=sget("gs.bag",{})||{};if(c.checked)o[i]=1;else delete o[i];sset("gs.bag",o);plusBag()});
+        var t=el("div","t");t.appendChild(el("b",null,i));d.appendChild(c);d.appendChild(t);l.appendChild(d);
+      });
+      b.appendChild(l);
+    });
+  }
+  function plusCt(){
+    var b=plusBox("pb1");
+    var al=el("div","limits");al.appendChild(el("strong",null,"Appelez la maternité ou le 15 sans attendre "));al.appendChild(document.createTextNode("en cas de perte des eaux, de saignements, de baisse des mouvements du bébé, de douleur très forte et continue, ou si les contractions sont régulières avant 37 SA."));b.appendChild(al);
+    var card=el("div","scard"),big=el("div","stop"),clk=el("b",null,"0:00");clk.id="ctclk";big.appendChild(clk);card.appendChild(big);
+    var bt=el("button","primary",CT.cur?"Fin de la contraction":"Début de la contraction");bt.type="button";bt.id="ctbtn";card.appendChild(bt);
+    var st=el("div");st.id="ctst";card.appendChild(st);
+    var ls=el("div","list");ls.id="ctls";card.appendChild(ls);
+    var cl=el("button",null,"Effacer l'historique");cl.type="button";card.appendChild(cl);
+    b.appendChild(card);
+    b.appendChild(el("div","hint","Touchez au début de chaque contraction, puis à sa fin. Règle courante dite « 5-1-1 » : contractions toutes les 5 minutes, d'environ 1 minute, depuis 1 heure. Suivez d'abord les consignes de votre maternité. Les contractions irrégulières qui s'arrêtent au repos sont souvent des contractions d'entraînement."));
+    function draw(){
+      var l=ctList(),now=Date.now(),recent=l.filter(function(c){return now-c.s<3600000});
+      var s1="";
+      if(recent.length>=2){
+        var iv=[];for(var i=1;i<recent.length;i++)iv.push(recent[i].s-recent[i-1].s);
+        var ai=iv.reduce(function(a,x){return a+x},0)/iv.length,ad=recent.reduce(function(a,c){return a+c.d},0)/recent.length;
+        s1=recent.length+" contractions sur la dernière heure. Intervalle moyen "+pfmt(ai)+", durée moyenne "+Math.round(ad/1000)+" s.";
+        if(recent.length>=10&&ai<=6*60000&&ad>=45000&&recent[0].s<=now-3000000)s1+=" Vous atteignez le repère 5-1-1 : appelez votre maternité.";
+        else if(recent.length>=3&&ai<=10*60000)s1+=" Contractions rapprochées : continuez à surveiller et appelez la maternité si elles se régularisent.";
+      } else s1="Pas encore assez de contractions pour calculer un rythme.";
+      st.textContent=s1;
+      ls.textContent="";
+      l.slice(-8).reverse().forEach(function(c,k,arr){
+        var idx=l.length-1-k,prev=idx>0?l[idx-1]:null;
+        var d=el("div","rdv"),t=el("div","t");
+        t.appendChild(el("b",null,new Date(c.s).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+" · "+Math.round(c.d/1000)+" s"));
+        t.appendChild(el("div","d",prev?"Intervalle depuis la précédente : "+pfmt(c.s-prev.s):"Première contraction"));
+        d.appendChild(t);ls.appendChild(d);
+      });
+    }
+    function tick(){clk.textContent=CT.cur?pfmt(Date.now()-CT.cur):"0:00"}
+    bt.addEventListener("click",function(){
+      if(!CT.cur){CT.cur=Date.now();bt.textContent="Fin de la contraction";ctStop();CT.timer=setInterval(tick,500)}
+      else{var l=ctList();l.push({s:CT.cur,d:Date.now()-CT.cur});if(l.length>100)l.shift();sset("gs.contr",l);CT.cur=0;ctStop();bt.textContent="Début de la contraction";tick()}
+      draw();
+    });
+    cl.addEventListener("click",function(){CT.list=[];sset("gs.contr",[]);draw()});
+    if(CT.cur){ctStop();CT.timer=setInterval(tick,500)}
+    tick();draw();
+  }
+  function bullets(arr){var u=el("ul");arr.forEach(function(x){u.appendChild(el("li",null,x))});return u}
+  function plusSleep(){
+    var b=plusBox("pb2"),c=el("div","scard");
+    c.appendChild(el("b",null,"Conseils pour mieux dormir"));
+    c.appendChild(bullets([
+      "Dormez sur le côté, avec un oreiller entre les genoux. Dès le 3e trimestre, évitez de dormir à plat dos.",
+      "Un coussin de grossesse ou d'allaitement soutient le ventre et le dos.",
+      "Dînez léger, 2 à 3 heures avant le coucher, pour limiter les remontées acides. Surélevez la tête avec un oreiller.",
+      "Buvez surtout dans la journée et moins le soir, pour moins vous lever la nuit.",
+      "Limitez la caféine, surtout après midi (moins de 200 mg par jour pendant la grossesse).",
+      "Gardez la chambre fraîche (environ 18 °C), sombre et calme. Évitez les écrans l'heure avant le coucher.",
+      "Gardez des horaires réguliers. Une sieste de 20 à 30 minutes aide, sans retarder le coucher.",
+      "Une douche tiède, des étirements doux ou une respiration lente avant de dormir détendent.",
+      "Jambes lourdes ou crampes : surélevez les jambes dans la journée, étirez les mollets, marchez un peu.",
+      "N'achetez pas de tisane, de complément ou de somnifère sans l'avis de votre médecin ou sage-femme."
+    ]));
+    b.appendChild(c);
+    var n=el("div","limits");n.appendChild(el("strong",null,"Parlez-en à votre professionnel "));n.appendChild(document.createTextNode("si l'insomnie dure, en cas de ronflements forts avec pauses respiratoires, de jambes qui bougent sans arrêt, de brûlures d'estomac intenses ou d'une humeur très basse. Maux de tête forts, troubles de la vue ou gonflement brutal : consultez rapidement."));b.appendChild(n);
+    b.appendChild(el("div","hint","Conseils généraux, pas un avis médical."));
+  }
+  function plusNausea(){
+    var b=plusBox("pb3");
+    var R=[
+      {t:"Infusion gingembre et citron",i:["1 tasse d'eau chaude (25 cl)","1 rondelle fine de gingembre frais (2 à 3 g)","1 c. à café de jus de citron","1 c. à café de miel (facultatif)"],s:["Versez l'eau chaude sur le gingembre.","Laissez infuser 10 minutes, ajoutez le citron et le miel.","Buvez tiède, par petites gorgées."],n:"Pas plus de 2 tasses par jour. Demandez conseil si vous prenez un traitement anticoagulant ou avez des saignements."},
+      {t:"Eau pétillante glacée au citron",i:["25 cl d'eau gazeuse bien froide","2 rondelles de citron","Quelques glaçons"],s:["Mettez les glaçons et le citron dans un verre.","Versez l'eau gazeuse et buvez à la paille, lentement."],n:"Le froid a moins d'odeur que le chaud, ce qui aide en cas de nausées."},
+      {t:"Soupe de riz au bouillon",i:["50 g de riz blanc","1 carotte","40 cl de bouillon de légumes léger","Sel en petite quantité"],s:["Faites cuire le riz et la carotte coupée dans le bouillon pendant 15 à 20 minutes.","Mixez si la texture vous gêne.","Mangez tiède, en 2 ou 3 petites portions."],n:"Doux pour l'estomac, peu gras, peu odorant."},
+      {t:"Smoothie banane et pomme",i:["1 banane","100 g de compote de pomme sans sucre ajouté","100 g de yaourt nature pasteurisé","Quelques glaçons"],s:["Mixez tous les ingrédients jusqu'à obtenir une texture lisse.","Buvez frais, en plusieurs fois."],n:"Utilisez un yaourt pasteurisé (produit du commerce)."}
+    ];
+    var tip=el("div","scard");tip.appendChild(el("b",null,"Astuces qui aident souvent"));
+    tip.appendChild(bullets(["Mangez un peu toutes les 2 à 3 heures plutôt que de gros repas.","Grignotez une biscotte ou un biscuit sec avant de vous lever.","Buvez entre les repas, par petites gorgées.","Préférez les plats froids ou tièdes, moins odorants. Aérez la cuisine.","Évitez les aliments gras, frits ou très épicés.","Rappel : évitez les aliments à risque pendant la grossesse (voir l'onglet Analyser)."]));
+    b.appendChild(tip);
+    R.forEach(function(r){
+      var c=el("div","scard");c.appendChild(el("b",null,r.t));
+      c.appendChild(el("div","sec","Ingrédients"));c.appendChild(bullets(r.i));
+      c.appendChild(el("div","sec","Préparation"));var ol=document.createElement("ol");r.s.forEach(function(x){ol.appendChild(el("li",null,x))});c.appendChild(ol);
+      c.appendChild(el("div","hint",r.n));b.appendChild(c);
+    });
+    var n=el("div","limits");n.appendChild(el("strong",null,"Consultez "));n.appendChild(document.createTextNode("si vous vomissez sans pouvoir boire ou manger pendant 24 heures, si vous perdez du poids, si vos urines sont rares et foncées, ou si vous avez des vertiges. Vitamine B6 ou médicament contre les nausées : uniquement sur avis médical."));b.appendChild(n);
+    b.appendChild(el("div","hint","Idées générales, pas un traitement. Chaque grossesse est différente."));
+  }
 
   drawCat();
 })();
