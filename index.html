@@ -1204,70 +1204,6 @@ var DBC=DB;DB=DBF;
   function lerp(arr,w){var x=Math.max(8,Math.min(40,w)),i=Math.min(31,Math.floor(x-8)),f=x-8-i;return arr[i]+(arr[i+1]-arr[i])*f}
   function nearest(map,w){var k=8;Object.keys(map).forEach(function(n){if(+n<=w)k=+n});return map[k]}
   var bb={week:20,ang:-0.5,tilt:0.25,drag:false,lx:0,raf:0,timer:0,play:false,built:false,cv:null};
-  function babyPts(w){
-    var t=Math.max(0,Math.min(1,(w-8)/32)),hr=0.30-0.12*t,br=0.12+0.14*t,L=Math.min(1,0.2+(w-8)/9),lr=0.05+0.04*t,P=[];
-    function add(x,y,z,r,h){P.push({x:x,y:y,z:z,r:r,h:h||0})}
-    function chain(pts,z,r,re){for(var k=0;k<pts.length-1;k++)for(var j=0;j<4;j++){var f=j/4;add(pts[k][0]+(pts[k+1][0]-pts[k][0])*f,pts[k][1]+(pts[k+1][1]-pts[k][1])*f,z,r)}var e=pts[pts.length-1];add(e[0],e[1],z,re||r*1.35)}
-    var tw=0.55+0.45*t;
-    [[0.02,0.2,0.85],[-0.1,0.06,1.0],[-0.16,-0.1,1.1],[-0.16,-0.26,1.05],[-0.08,-0.38,0.9]].forEach(function(q){add(q[0]*tw/0.8,q[1],0,br*q[2])});
-    add(0.1,0.26+hr*0.8,0,hr,1);
-    [-1,1].forEach(function(sg){
-      chain([[-0.04,0.11],[0.04+0.07*L,0.11-0.14*L],[0.04+0.19*L,0.11+0.02*L]],sg*br*0.85,lr);
-      chain([[-0.12,-0.3],[-0.12+0.26*L,-0.3+0.18*L],[-0.12+0.14*L,-0.3-0.08*L]],sg*br*0.5,lr*1.15,lr*1.6);
-    });
-    return P;
-  }
-  function babyDraw(){
-    var cv=bb.cv;if(!cv)return;if(bb.gl){babyDrawGL();return}var c=cv.getContext("2d"),W=cv.width,H=cv.height;
-    c.clearRect(0,0,W,H);
-    var ca=Math.cos(bb.ang),sa=Math.sin(bb.ang),cb=Math.cos(bb.tilt),sb=Math.sin(bb.tilt),sc=W*0.46,cx=W/2,cy=H/2;
-    function T(x,y,z){x-=0.08;y-=0.1;var x1=x*ca+z*sa,z1=-x*sa+z*ca,y2=y*cb-z1*sb,z2=y*sb+z1*cb,k=3/(3-z2);return {x:cx+x1*sc*k,y:cy-y2*sc*k,k:k,z:z2}}
-    var raw=babyPts(bb.week),pts=raw.map(function(p){var q=T(p.x,p.y,p.z);q.r=p.r*sc*q.k;q.h=p.h;q.hr=p.r;q.ox=p.x;q.oy=p.y;q.oz=p.z;return q}).sort(function(a,b){return a.z-b.z});
-    pts.forEach(function(p){
-      var g=c.createRadialGradient(p.x-p.r*0.35,p.y-p.r*0.4,p.r*0.1,p.x,p.y,p.r);
-      g.addColorStop(0,"rgb(255,228,215)");g.addColorStop(0.6,"rgb(241,176,158)");g.addColorStop(1,"rgb(218,142,128)");
-      c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,p.r,0,6.2832);c.fill();
-      if(p.h){
-        var hr=p.hr,e1=T(p.ox+hr*0.78,p.oy+hr*0.18,p.oz+hr*0.36),e2=T(p.ox+hr*0.78,p.oy+hr*0.18,p.oz-hr*0.36),ns=T(p.ox+hr*1.0,p.oy-0.05*hr,p.oz),mo=T(p.ox+hr*0.9,p.oy-hr*0.38,p.oz);
-        c.strokeStyle="rgba(120,60,55,.85)";c.lineWidth=Math.max(1.5,p.r*0.04);c.lineCap="round";
-        [e1,e2].forEach(function(e){if(e.z>p.z){c.beginPath();c.arc(e.x,e.y+p.r*0.02,p.r*0.12,0.15*Math.PI,0.85*Math.PI);c.stroke()}});
-        if(ns.z>p.z){c.fillStyle="rgba(200,120,108,.9)";c.beginPath();c.arc(ns.x,ns.y,p.r*0.07,0,6.2832);c.fill()}
-        if(mo.z>p.z){c.beginPath();c.arc(mo.x,mo.y-p.r*0.03,p.r*0.1,0.2*Math.PI,0.8*Math.PI);c.stroke()}
-      }
-    });
-  }
-
-  var BFS="\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec2 uRes;\nuniform float uAng,uTilt,uTime,uHr,uBr,uL,uLr,uTw;\nfloat smin(float a,float b,float k){float h=max(k-abs(a-b),0.0)/k;return min(a,b)-h*h*k*0.25;}\nfloat smax(float a,float b,float k){return -smin(-a,-b,k);}\nfloat ell(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/r;float k0=length(q);float k1=length(q/r);return k0*(k0-1.0)/max(k1,1e-4);}\nfloat rc(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);return length(pa-ba*h)-mix(r1,r2,h);}\nfloat hash(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);\n  return mix(mix(mix(hash(i),hash(i+vec3(1.0,0.0,0.0)),f.x),mix(hash(i+vec3(0.0,1.0,0.0)),hash(i+vec3(1.0,1.0,0.0)),f.x),f.y),\n             mix(mix(hash(i+vec3(0.0,0.0,1.0)),hash(i+vec3(1.0,0.0,1.0)),f.x),mix(hash(i+vec3(0.0,1.0,1.0)),hash(i+vec3(1.0,1.0,1.0)),f.x),f.y),f.z);}\nfloat head(vec3 p){\n  float hr=uHr;vec3 hc=vec3(0.10,0.27+hr*0.75,0.0);vec3 q=p-hc;\n  float bd=length(q)-hr*1.75;if(bd>0.05)return bd;\n  float c=cos(-0.35),s=sin(-0.35);\n  q=vec3(c*q.x-s*q.y,s*q.x+c*q.y,q.z)/hr;\n  float d=ell(q,vec3(-0.06,0.05,0.0),vec3(1.0,1.05,0.92));\n  d=smin(d,ell(q,vec3(-0.5,0.1,0.0),vec3(0.55,0.8,0.8)),0.3);\n  d=smin(d,ell(q,vec3(0.5,0.35,0.0),vec3(0.5,0.45,0.7)),0.25);\n  d=smin(d,length(q-vec3(0.6,-0.3,0.52))-0.36,0.25);\n  d=smin(d,length(q-vec3(0.6,-0.3,-0.52))-0.36,0.25);\n  d=smin(d,length(q-vec3(0.55,-0.72,0.0))-0.27,0.2);\n  d=smin(d,ell(q,vec3(0.95,0.0,0.0),vec3(0.12,0.22,0.07)),0.1);\n  d=smin(d,length(q-vec3(1.04,-0.17,0.0))-0.1,0.08);\n  d=smin(d,ell(q,vec3(0.93,-0.46,0.0),vec3(0.09,0.05,0.17)),0.05);\n  d=smin(d,ell(q,vec3(0.9,-0.57,0.0),vec3(0.09,0.05,0.15)),0.05);\n  d=smin(d,length(q-vec3(0.85,0.12,0.37))-0.15,0.1);\n  d=smin(d,length(q-vec3(0.85,0.12,-0.37))-0.15,0.1);\n  d=smin(d,ell(q,vec3(0.88,0.3,0.34),vec3(0.1,0.05,0.18)),0.08);\n  d=smin(d,ell(q,vec3(0.88,0.3,-0.34),vec3(0.1,0.05,0.18)),0.08);\n  d=smin(d,ell(q,vec3(-0.1,-0.1,0.95),vec3(0.1,0.22,0.06)),0.08);\n  d=smin(d,ell(q,vec3(-0.1,-0.1,-0.95),vec3(0.1,0.22,0.06)),0.08);\n  d=smax(d,-ell(q,vec3(0.95,0.13,0.37),vec3(0.06,0.018,0.12)),0.03);\n  d=smax(d,-ell(q,vec3(0.95,0.13,-0.37),vec3(0.06,0.018,0.12)),0.03);\n  d=smax(d,-ell(q,vec3(0.99,-0.51,0.0),vec3(0.05,0.014,0.19)),0.025);\n  return d*hr;\n}\nfloat hand(vec3 p,vec3 H,float sg){\n  float s=uLr*1.5;float bd=length(p-H)-s*2.6;if(bd>0.04)return bd;\n  float d=ell(p,H,vec3(s,s*0.8,s*0.9));\n  for(int i=0;i<4;i++){float fi=float(i);vec3 b=H+vec3(s*0.55,s*0.35,(fi-1.5)*s*0.5*sg);\n    d=smin(d,rc(p,b,b+vec3(s*0.5,-s*0.4,0.0),s*0.26,s*0.22),0.03);}\n  d=smin(d,rc(p,H+vec3(s*0.3,s*0.55,-sg*s*0.6),H+vec3(s*0.8,s*0.3,-sg*s*0.6),s*0.27,s*0.22),0.03);\n  return d;\n}\nfloat foot(vec3 p,vec3 A){\n  float s=uLr;float bd=length(p-A)-s*3.4;if(bd>0.04)return bd;\n  float d=ell(p,A+vec3(s,-s*0.2,0.0),vec3(s*2.0,s*0.9,s*1.05));\n  d=smin(d,length(p-(A+vec3(-s*0.6,s*0.1,0.0)))-s*0.9,0.04);\n  for(int j=0;j<5;j++){float fj=float(j);d=smin(d,length(p-(A+vec3(s*(2.6-0.12*abs(fj-1.0)),-s*0.25,(fj-2.0)*s*0.42)))-s*(0.36-0.03*fj),0.02);}\n  return d;\n}\nfloat limbs(vec3 p,float sg,float t){\n  float br=uBr,lr=uLr,m=0.35+0.65*uL;\n  vec3 S=vec3(-0.02,0.12,sg*br*0.95);\n  vec3 E=S+vec3(0.02,-0.17,sg*br*0.2)*m;\n  vec3 H=S+vec3(0.15*m,0.0+0.012*sin(t*1.4+sg),-sg*br*0.35*m);\n  float d=rc(p,S,E,lr*1.5,lr*1.2);\n  d=smin(d,rc(p,E,H,lr*1.2,lr*0.95),0.03);\n  d=smin(d,hand(p,H,sg),0.025);\n  vec3 Hp=vec3(-0.14,-0.3,sg*br*0.6);\n  vec3 K=Hp+vec3(0.27*m,0.22*m,sg*br*0.35);\n  vec3 A=K+vec3(-0.1*m,-0.30*m+0.01*sin(t*1.2-sg),-sg*br*0.5*m);\n  float l=rc(p,Hp,K,lr*2.1,lr*1.5);\n  l=smin(l,rc(p,K,A,lr*1.5,lr*1.0),0.05);\n  l=smin(l,foot(p,A),0.03);\n  return smin(d,l,0.02);\n}\nfloat body(vec3 p){\n  float br=uBr,tx=uTw/0.8;\n  float d=rc(p,vec3(0.02*tx,0.2,0.0),vec3(-0.1*tx,0.06,0.0),br*0.8,br);\n  d=smin(d,rc(p,vec3(-0.1*tx,0.06,0.0),vec3(-0.16*tx,-0.1,0.0),br,br*1.15),0.08);\n  d=smin(d,rc(p,vec3(-0.16*tx,-0.1,0.0),vec3(-0.16*tx,-0.26,0.0),br*1.15,br*1.05),0.08);\n  d=smin(d,rc(p,vec3(-0.16*tx,-0.26,0.0),vec3(-0.08*tx,-0.38,0.0),br*1.05,br*0.85),0.08);\n  d=smin(d,length(p-vec3(-0.07*tx,-0.1,0.0))-br*1.25,0.1);\n  d=smin(d,length(p-vec3(-0.12*tx,-0.36,br*0.5))-br*0.7,0.08);\n  d=smin(d,length(p-vec3(-0.12*tx,-0.36,-br*0.5))-br*0.7,0.08);\n  d=smin(d,rc(p,vec3(0.0,0.2,0.0),vec3(0.05,0.27,0.0),br*0.6,br*0.5),0.06);\n  d=smin(d,head(p),0.06);\n  d=smin(d,limbs(p,1.0,uTime),0.05);\n  d=smin(d,limbs(p,-1.0,uTime),0.05);\n  d=smax(d,-(length(p-vec3(-0.07*tx+br*1.22,-0.1,0.0))-0.02),0.03);\n  return d;\n}\nfloat cord(vec3 p){\n  float br=uBr,tx=uTw/0.8;\n  vec3 a=vec3(-0.07*tx+br*1.2,-0.1,0.0);\n  float bd=length(p-(a+vec3(0.2,-0.25,0.1)))-0.6;if(bd>0.05)return bd;\n  vec3 q=p+0.014*vec3(0.0,sin(p.x*45.0),cos(p.x*45.0));\n  vec3 b=a+vec3(0.1,-0.08,0.14),c=b+vec3(0.14,-0.12,0.14),e=c+vec3(0.12,-0.16,-0.06),f=e+vec3(0.1,-0.1,-0.14);\n  float d=rc(q,a,b,0.04,0.034);\n  d=smin(d,rc(q,b,c,0.034,0.034),0.02);\n  d=smin(d,rc(q,c,e,0.034,0.038),0.02);\n  d=smin(d,rc(q,e,f,0.038,0.034),0.02);\n  return d;\n}\nfloat map(vec3 p){return smin(body(p),cord(p),0.03);}\nvoid main(){\n  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/(0.5*uRes.y);\n  float tt=clamp((0.33-uHr)/0.10,0.0,1.0);\n  float ca=cos(uAng),sa=sin(uAng),cb=cos(uTilt),sb=sin(uTilt);\n  mat3 M=mat3(vec3(ca,sb*sa,-cb*sa),vec3(0.0,cb,sb),vec3(sa,-sb*ca,cb*ca));\n  mat3 Mt=mat3(vec3(M[0].x,M[1].x,M[2].x),vec3(M[0].y,M[1].y,M[2].y),vec3(M[0].z,M[1].z,M[2].z));\n  vec3 rdv=normalize(vec3(uv*0.33,-1.0));\n  vec3 ro=Mt*vec3(0.0,0.0,3.0)+vec3(0.08,0.1,0.0);\n  vec3 rd=Mt*rdv;\n  vec3 bg=mix(vec3(0.60,0.21,0.13),vec3(0.09,0.025,0.03),smoothstep(0.05,1.25,length(uv)));\n  bg+=0.14*vec3(1.0,0.55,0.35)*smoothstep(1.0,0.0,length(uv-vec2(-0.45,0.65)));\n  for(int i=0;i<6;i++){float fi=float(i);vec2 pp=vec2(sin(fi*12.9+uTime*0.09)*0.95,cos(fi*7.7+uTime*0.06)*0.95);float r=0.03+0.04*fract(fi*0.37);\n    bg+=0.05*smoothstep(r,r*0.25,length(uv-pp))*vec3(1.0,0.6,0.4);}\n  vec3 col=bg;\n  float t=1.8;bool hit=false;\n  for(int i=0;i<56;i++){\n    vec3 p=ro+rd*t;float d=map(p);\n    if(d<0.0011){hit=true;break;}\n    t+=d*0.92;if(t>4.3)break;\n  }\n  if(hit){\n    vec3 p=ro+rd*t;vec2 e=vec2(1.0,-1.0)*0.0013;\n    vec3 n=normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));\n    float wr=0.05+0.17*smoothstep(0.1,0.4,tt)*(1.0-smoothstep(0.65,0.9,tt));\n    n=normalize(n+wr*(vec3(noise(p*60.0),noise(p*60.0+7.3),noise(p*60.0+13.1))-0.5));\n    vec3 nv=M*n;\n    float occ=0.0,sc=1.0;\n    for(int i=1;i<=4;i++){float h=0.03*float(i);float dd=map(p+n*h);occ+=(h-dd)*sc;sc*=0.7;}\n    float ao=clamp(1.0-3.0*occ,0.0,1.0);\n    float th=clamp(-map(p-n*0.05)/0.05,0.0,1.0);\n    float cm=smoothstep(-0.01,0.02,body(p)-cord(p));\n    vec3 skin=vec3(0.90,0.65,0.60),deep=vec3(0.60,0.25,0.27);\n    float vw=smoothstep(0.3,0.4,tt)*(1.0-smoothstep(0.82,0.95,tt));float lan=vw;\n    float vx=smoothstep(0.58,0.82,noise(p*16.0))*vw;\n    vec3 base=mix(skin,vec3(0.96,0.88,0.78),vx*0.3);\n    base=mix(base,vec3(0.80,0.40,0.38),0.35*(1.0-smoothstep(0.0,0.3,tt)));base=mix(base,vec3(0.80,0.80,0.90),cm);\n    vec3 dc=mix(deep,vec3(0.55,0.45,0.62),cm);\n    vec3 l1=normalize(vec3(-0.5,0.65,0.75)),l2=normalize(vec3(0.8,-0.1,0.4)),l3=normalize(vec3(0.5,0.3,-0.8));\n    float w1=clamp((dot(nv,l1)+0.5)/1.5,0.0,1.0);w1=w1*w1*(3.0-2.0*w1);\n    float w2=clamp(dot(nv,l2)*0.5+0.5,0.0,1.0);\n    col=mix(dc,base,w1)*vec3(1.05,0.95,0.88)*(0.42+0.58*ao);\n    col+=base*vec3(0.5,0.25,0.25)*0.12*w2;\n    col+=(1.0-th)*vec3(0.95,0.25,0.15)*(0.35+0.4*(1.0-smoothstep(0.0,0.35,tt)))*(clamp(dot(nv,-l1)*0.5+0.5,0.0,1.0)+0.25)*(1.0-cm*0.7);\n    float fres=pow(1.0-clamp(nv.z,0.0,1.0),2.6);\n    col+=fres*vec3(1.0,0.8,0.65)*0.22*lan;col+=fres*vec3(0.95,0.45,0.25)*0.35*(0.4+0.6*clamp(dot(nv,l3)*0.5+0.5,0.0,1.0));\n    vec3 hv=normalize(l1+vec3(0.0,0.0,1.0));\n    float spec=pow(max(dot(nv,hv),0.0),24.0)*0.12+pow(max(dot(nv,hv),0.0),90.0)*0.18;\n    col+=spec*vec3(1.0,0.92,0.85)*(0.6+0.4*vx);\n    col=mix(col,bg*0.8,smoothstep(2.9,4.1,t)*0.5);\n  }\n  float vg=smoothstep(1.55,0.45,length(uv));\n  col*=0.8+0.2*vg;\n  gl_FragColor=vec4(pow(clamp(col,0.0,1.0),vec3(0.95)),1.0);\n}\n";
-  function babyGLInit(cv){
-    var gl=cv.getContext("webgl",{antialias:false,alpha:false})||cv.getContext("experimental-webgl");
-    if(!gl)return null;
-    function sh(ty,src){var o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){bb.err=gl.getShaderInfoLog(o);return null}return o}
-    var vs=sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}"),fs=sh(gl.FRAGMENT_SHADER,BFS);
-    if(!vs||!fs)return null;
-    var pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);
-    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
-    gl.useProgram(pr);
-    var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-    var a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    var L={};["uRes","uAng","uTilt","uTime","uHr","uBr","uL","uLr","uTw"].forEach(function(n){L[n]=gl.getUniformLocation(pr,n)});
-    return {gl:gl,L:L};
-  }
-  function babyDrawGL(){
-    var g=bb.gl,gl=g.gl,L=g.L,cv=bb.cv,w=bb.week,t=Math.max(0,Math.min(1,(w-8)/32));
-    gl.viewport(0,0,cv.width,cv.height);
-    gl.uniform2f(L.uRes,cv.width,cv.height);gl.uniform1f(L.uAng,bb.ang);gl.uniform1f(L.uTilt,bb.tilt);
-    gl.uniform1f(L.uTime,bb.still?0:(Date.now()%100000)/1000);
-    gl.uniform1f(L.uHr,0.33-0.10*t);gl.uniform1f(L.uBr,0.10+0.12*t);gl.uniform1f(L.uL,Math.min(1,0.2+(w-8)/9));gl.uniform1f(L.uLr,0.04+0.055*t);gl.uniform1f(L.uTw,0.55+0.45*t);
-    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  }
-  function babyLoop(){
-    bb.raf=0;
-    if(!bb.cv||$("viewB").hidden)return;
-    var nw=Date.now();if(bb.lt){bb.sl=(bb.sl||30)*0.9+(nw-bb.lt)*0.1;if(bb.gl&&bb.sl>50&&bb.cv.width>340&&nw-(bb.rs||0)>1500){bb.cv.width=bb.cv.height=Math.round(bb.cv.width*0.8);bb.rs=nw;bb.sl=30}}bb.lt=nw;
-    bb.still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);if(!bb.drag&&!bb.still)bb.ang+=0.012;
-    babyDraw();
-    if(typeof requestAnimationFrame==="function")bb.raf=requestAnimationFrame(babyLoop);
-  }
   function babyStop(){if(!bb)return;if(bb.raf&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(bb.raf);bb.raf=0;if(bb.timer){clearInterval(bb.timer);bb.timer=0;bb.play=false;if($("bplay"))$("bplay").textContent="▶ Lecture"}}
   function babyInfo(){
     var w=bb.week,len=lerp(BL,w),wg=lerp(BG,w),wk=Math.round(w);
@@ -1286,19 +1222,14 @@ var DBC=DB;DB=DBF;
       bb.built=true;
       var pr=sget("gs.profile",null);if(pr&&pr.sa>=8&&pr.sa<=40)bb.week=pr.sa;
       v.appendChild(el("h2",null,"Mon bébé semaine par semaine"));
-      var w=el("div","bwrap"),cv=document.createElement("canvas");cv.width=520;cv.height=520;cv.setAttribute("role","img");cv.setAttribute("aria-label","Bébé en 3D, tournez-le avec le doigt");w.appendChild(cv);v.appendChild(w);bb.cv=cv;try{bb.gl=babyGLInit(cv)}catch(x){bb.gl=null}if(bb.gl)w.className="bwrap gl";else v.appendChild(el("div","hint","Le rendu réaliste n'est pas disponible sur cet appareil : version simplifiée affichée."));
-      cv.addEventListener("pointerdown",function(e){bb.drag=true;bb.lx=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-      cv.addEventListener("pointermove",function(e){if(bb.drag){bb.ang+=(e.clientX-bb.lx)*0.012;bb.lx=e.clientX;babyDraw()}});
-      ["pointerup","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){bb.drag=false})});
-      v.appendChild(el("p","hint","Faites glisser le doigt pour tourner le bébé. Le dessin n'est pas à l'échelle réelle."));
       var wl=el("h2");wl.id="bwk";v.appendChild(wl);
       var row=el("div","wk"),m=el("button",null,"−"),pl=el("button",null,"+"),r=document.createElement("input");
       m.type=pl.type="button";m.setAttribute("aria-label","Une semaine de moins");pl.setAttribute("aria-label","Une semaine de plus");
       r.type="range";r.id="brange";r.min="8";r.max="40";r.step="0.25";r.setAttribute("aria-label","Semaine d'aménorrhée");
       row.appendChild(m);row.appendChild(r);row.appendChild(pl);v.appendChild(row);
-      m.addEventListener("click",function(){babyStop();bb.week=Math.max(8,Math.round(bb.week)-1);babyInfo();babyDraw()});
-      pl.addEventListener("click",function(){babyStop();bb.week=Math.min(40,Math.round(bb.week)+1);babyInfo();babyDraw()});
-      r.addEventListener("input",function(){babyStop();bb.week=parseFloat(r.value);babyInfo();babyDraw()});
+      m.addEventListener("click",function(){babyStop();bb.week=Math.max(8,Math.round(bb.week)-1);babyInfo()});
+      pl.addEventListener("click",function(){babyStop();bb.week=Math.min(40,Math.round(bb.week)+1);babyInfo()});
+      r.addEventListener("input",function(){babyStop();bb.week=parseFloat(r.value);babyInfo()});
       var pb=el("button","primary","▶ Lecture");pb.id="bplay";pb.type="button";
       pb.addEventListener("click",function(){
         if(bb.play){babyStop();return}
@@ -1316,8 +1247,7 @@ var DBC=DB;DB=DBF;
       var ms=el("div");ms.id="bms";info.appendChild(ms);v.appendChild(info);
       v.appendChild(el("div","hint","Moyennes indicatives (de 8 à 40 SA) : chaque bébé grandit à son rythme. Seule l'échographie et votre suivi médical font référence. Avant 20 SA la taille est mesurée tête-fesses, ensuite tête-pieds, d'où le saut."));
     }
-    babyInfo();babyDraw();
-    if(typeof requestAnimationFrame==="function"&&!bb.raf)bb.raf=requestAnimationFrame(babyLoop);
+    babyInfo();
   }
 
   /* ===== RDV : calendrier des rendez-vous à prendre ===== */
