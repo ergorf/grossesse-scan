@@ -19,7 +19,7 @@ h1,h2{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0a8a96">
+<meta name="theme-color" content="#e9f4f2">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
 </head>
@@ -282,6 +282,47 @@ header{padding-top:6px}
 #btnCam.pulse{box-shadow:0 0 0 0 rgba(255,255,255,.8)}
 @keyframes pls{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}100%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
 #viewA .card label{font-weight:700;font-size:14px;color:var(--ink)}
+
+/* ===== thème doux : fond menthe, pastels pêche et lavande, barre flottante ===== */
+:root{--bg:#fbfdfc;--card:#fff;--ink:#2b2b36;--muted:#8a8e99;--line:#eee9e6;--accent:#dd6f56;--accent2:#e5788a;--accent-ink:#fff;--soft:#fdeee7;--lav:#f1e8f4;--mint:#e5f3ee;--sh:0 8px 24px rgba(140,100,90,.10)}
+body{background:linear-gradient(180deg,#dff1ef 0,#eef7f5 220px,#fbfdfc 460px) no-repeat,#fbfdfc;background-attachment:scroll}
+.wrap{gap:16px}
+.card,.scard,.pcard,.ctile,.item,.pwrap details,.summary div{border:0!important;border-radius:24px!important;background:#fff!important;box-shadow:var(--sh)!important}
+.card{padding:16px}
+.summary div{background:var(--soft)!important;box-shadow:none!important}
+.item,.ctile{border-radius:20px!important}
+textarea,input[type=text],input[type=search],input[type=number],input[type=date],select{background:#fff;border:1.5px solid #f1e4de;border-radius:16px;box-shadow:none}
+textarea:focus,input:focus{border-color:var(--accent);outline:0}
+button{border-radius:16px}
+button.primary,.tabs button[aria-selected="true"]{background:linear-gradient(135deg,#ea8c72,#dd6f6f)!important;color:#fff!important}
+button:not(.primary):not(.act):not(.bigact):not(.ptile):not([role=tab]){background:var(--soft);color:var(--accent);border:0}
+.chips button{background:var(--soft);color:var(--accent)}
+/* sélecteur de mode */
+.modes{background:#fff!important;border-radius:99px!important;padding:4px!important;box-shadow:var(--sh)}
+header .modes button{border-radius:99px!important;color:var(--muted)!important;font-weight:700}
+header .modes button[aria-pressed="true"]{background:linear-gradient(135deg,#ea8c72,#dd6f6f)!important;color:#fff!important;box-shadow:0 4px 12px rgba(221,111,86,.35)!important}
+/* barre d'onglets flottante */
+.tabs{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:30px;background:rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,60,60,.16)!important;padding:6px 8px!important;max-width:540px;margin:0 auto}
+.tabs button{border-radius:24px!important;min-height:54px;color:var(--muted)!important;background:transparent!important}
+.tabs button[aria-selected="true"]{background:var(--soft)!important;color:var(--accent)!important;font-weight:700}
+.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+/* accueil */
+.hero{background:linear-gradient(145deg,#f3a38b 0%,#e27c86 100%)!important;box-shadow:0 14px 32px rgba(226,124,120,.32)!important;border-radius:28px!important}
+#acts .bigact{color:var(--accent)}#acts .bigact svg{color:var(--accent)}
+#acts .act{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5)}
+.hero #btnTorch.on,#btnTorch.on{background:var(--accent);color:#fff}
+.empty .orb{background:linear-gradient(135deg,#fde4da,#f1e3f4)!important;color:var(--accent)!important}
+.pulse{animation:pls 1.2s ease-in-out 5}
+/* Plus : tuiles pastel */
+.psum{background:linear-gradient(135deg,#fdeee7,#f1e8f4)!important;border:0!important;border-radius:26px!important;box-shadow:var(--sh)}
+.ptile{border:0!important;border-top:0!important;border-radius:24px!important;background:color-mix(in srgb,var(--ac,#e8896f) 11%,#fff)!important;box-shadow:var(--sh)!important}
+.ptile .pic{background:color-mix(in srgb,var(--ac,#e8896f) 22%,#fff)!important;border-radius:16px!important}
+.ptile:active{filter:brightness(.97)}
+.psec{color:var(--muted)}
+
+:root{--grey-bg:#f4eef6}
+.ing{border-width:0 0 0 5px!important;border-radius:20px!important;box-shadow:var(--sh)!important}
+.psum b,.psum strong{color:var(--accent)}
 </style>
 <main class="wrap">
   <header>
@@ -1625,7 +1666,7 @@ var DBC=DB;DB=DBF;
   function ctList(){if(!CT.list){var l=sget("gs.contr",[]);CT.list=Array.isArray(l)?l:[]}return CT.list}
   function ctStop(){if(CT&&CT.timer){clearInterval(CT.timer);CT.timer=0}}
   var PT={
-    pb4:["📓","Journal","Poids, symptômes, mouvements",function(){plusJournal()},"#0a8a96"],
+    pb4:["📓","Journal","Poids, symptômes, mouvements",function(){plusJournal()},"#e8896f"],
     pb6:["💧","Eau","Verres bus aujourd'hui",function(){plusWater()},"#2b7fd4"],
     pb1:["⏱️","Contractions","Compteur et repère 5-1-1",function(){plusCt()},"#e0752d"],
     pb5:["📝","Notes","Questions pour le médecin",function(){plusNotes()},"#7a5cc7"],
