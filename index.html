@@ -19,7 +19,7 @@ h1,h2{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e9f4f2">
+<meta name="theme-color" content="#f2f2f7">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
 </head>
@@ -350,6 +350,59 @@ header .modes button{min-height:36px!important;font-size:14px!important}
 .chips button{min-height:30px!important;padding:4px 10px!important;font-size:12.5px!important}
 .ctile .row button{min-height:38px!important}
 .ptile{padding:12px!important}
+
+/* ===== look appli moderne : fond gris iOS, listes groupées, viseur ===== */
+:root{--bg:#f2f2f7;--ink:#1c1c1e;--muted:#8e8e93;--line:#e5e5ea;--accent:#e4684f;--soft:#fdeee9;--sh:none;--grey-bg:#f2f2f7}
+html,body{background:#f2f2f7!important}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+.wrap{gap:14px}
+.card,.scard,.pcard,.ctile,.item,.pwrap details,.summary div,.ing{box-shadow:none!important;border-radius:16px!important}
+.card{padding:14px}
+.summary div{background:#fff!important}
+button.primary,.tabs button[aria-selected="true"]{background:var(--accent)!important}
+button.primary{border-radius:12px!important}
+header .modes button[aria-pressed="true"]{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.14)!important}
+.modes{background:#e3e3e8!important;box-shadow:none!important;border-radius:10px!important;padding:2px!important}
+header .modes button{border-radius:8px!important;color:#3c3c43!important;font-weight:600;min-height:32px!important}
+textarea,input[type=text],input[type=search],input[type=number],input[type=date],select{background:#f2f2f7!important;border:0!important;border-radius:12px!important}
+textarea:focus,input:focus{box-shadow:0 0 0 2px var(--accent)}
+button:not(.primary):not(.act):not(.bigact):not(.ptile):not([role=tab]):not(.pill){background:#f2f2f7;color:var(--accent)}
+/* titre */
+.hero{padding:0!important;gap:6px!important}
+.hero-t{font-size:34px!important;font-weight:800!important;letter-spacing:-.02em;line-height:1.1}
+.hero-s{display:block!important;color:var(--muted);font-size:15px;margin:0 0 6px!important;opacity:1!important}
+/* viseur */
+#acts{display:flex!important;flex-direction:column;gap:12px}
+#acts .bigact{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:168px!important;border-radius:24px!important;background:#1c1c1e!important;color:#fff!important;box-shadow:none!important;position:relative;font-size:17px!important}
+#acts .bigact[hidden]{display:none!important}
+#acts .bigact svg{width:36px!important;height:36px!important;margin-bottom:6px;color:#fff!important}
+#acts .bigact .vf-t{font-weight:700;font-size:17px}
+#acts .bigact .vf-s{font-weight:400;font-size:13px;color:#a1a1a6}
+#acts .bigact::before{content:"";position:absolute;inset:18px;border-radius:14px;pointer-events:none;
+ background:
+ linear-gradient(var(--accent),var(--accent)) top left/26px 3px,linear-gradient(var(--accent),var(--accent)) top left/3px 26px,
+ linear-gradient(var(--accent),var(--accent)) top right/26px 3px,linear-gradient(var(--accent),var(--accent)) top right/3px 26px,
+ linear-gradient(var(--accent),var(--accent)) bottom left/26px 3px,linear-gradient(var(--accent),var(--accent)) bottom left/3px 26px,
+ linear-gradient(var(--accent),var(--accent)) bottom right/26px 3px,linear-gradient(var(--accent),var(--accent)) bottom right/3px 26px;
+ background-repeat:no-repeat}
+/* liste groupée */
+#acts #photoRow{display:block!important;background:#fff;border-radius:16px;overflow:hidden}
+#acts #photoRow[hidden]{display:none!important}
+#acts #photoRow .act,#acts #btnImg{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:12px!important;width:100%;min-height:52px!important;padding:0 14px!important;border-radius:0!important;background:#fff!important;color:var(--ink)!important;box-shadow:none!important;font-size:16px!important;font-weight:500!important;text-align:left;position:relative}
+#acts #photoRow .act+.act{border-top:.5px solid var(--line)!important}
+#acts #photoRow .act svg{width:28px!important;height:28px!important;padding:5px;border-radius:8px;background:var(--soft);color:var(--accent)!important;flex:none}
+#acts #photoRow .act::after{content:"›";margin-left:auto;color:#c7c7cc;font-size:22px;font-weight:400}
+.hero .hint{margin:0 4px!important;color:var(--muted)!important;font-size:12.5px}
+/* barre d'onglets classique */
+.tabs{left:0!important;right:0!important;bottom:0!important;max-width:none!important;border-radius:0!important;border-top:.5px solid rgba(60,60,67,.25)!important;background:rgba(249,249,249,.92)!important;box-shadow:none!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important}
+.tabs button{border-radius:0!important;min-height:46px!important}
+.tabs button[aria-selected="true"]{background:transparent!important;color:var(--accent)!important}
+.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+/* Plus : tuiles blanches */
+.psum{background:#fff!important;border-radius:16px!important;box-shadow:none!important}
+.ptile{background:#fff!important;border-radius:16px!important;box-shadow:none!important}
+.ptile .pic{background:color-mix(in srgb,var(--ac,#e4684f) 16%,#fff)!important;border-radius:10px!important}
+.empty .orb{background:#e9e9ee!important;color:#8e8e93!important}
 </style>
 <main class="wrap">
   <header>
@@ -368,15 +421,14 @@ header .modes button{min-height:36px!important;font-size:14px!important}
 
   <div id="viewA" role="tabpanel" class="list" style="gap:16px">
     <section class="hero" aria-label="Accueil">
-      <div class="hero-t">Compatible avec ma grossesse&nbsp;?</div>
+      <div class="hero-t">Scanner</div><div class="hero-s">Vérifiez qu'un produit convient à la grossesse.</div>
             <div class="acts" id="acts">
-        <button id="btnScan" type="button" class="bigact" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span>Scanner le code-barres</span></button>
+        <button id="btnScan" type="button" class="bigact" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span class="vf-t">Scanner un code-barres</span><span class="vf-s">Touchez pour ouvrir la caméra</span></button>
         <div id="photoRow" hidden>
-          <button id="btnCam" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Étiquette</span></button>
-          <button id="btnPick" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Galerie</span></button>
+          <button id="btnCam" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photographier l'étiquette</span></button>
+          <button id="btnPick" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Choisir dans la galerie</span></button>
+        <button id="btnImg" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg><span>Code-barres sur une photo</span></button><input id="imgBar" type="file" accept="image/*" hidden>
         </div>
-        <button id="btnImg" type="button" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg><span>Code sur photo</span></button>
-        <input id="imgBar" type="file" accept="image/*" hidden>
       </div>
       <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
       <input id="filePick" type="file" accept="image/*" hidden>
