@@ -255,6 +255,9 @@ header{padding-top:6px}
 .hbtn:active{background:#e6f4f5}.hclr{color:#6b7780;font-size:.85rem;text-align:center;background:transparent;border-style:dashed}
 
 .src{font-size:.74rem;margin-top:6px;color:#4b5a63}.src.est{color:#8a5a00;font-style:italic}
+
+.pulse{animation:pls 1.2s ease-in-out 5;box-shadow:0 0 0 0 rgba(10,138,150,.6)}
+@keyframes pls{0%{box-shadow:0 0 0 0 rgba(10,138,150,.55)}100%{box-shadow:0 0 0 16px rgba(10,138,150,0)}}
 </style>
 <main class="wrap">
   <header>
@@ -974,14 +977,19 @@ var DBC=DB;DB=DBF;
   function showProduct(pr,note){
     var ing=ingOf(pr),name=[pr.product_name,pr.brands].filter(Boolean).join(" - ");
     extra=mkExtra(pr);
-    if(!ing){$("txt").value="";$("photoHint").textContent="Produit trouvé"+(name?" ("+name+")":"")+", mais la base n'a pas sa liste d'ingrédients. Photographiez l'étiquette ou collez la liste.";render("",false);return}
+    if(!ing){$("txt").value="";$("photoHint").textContent="Produit trouvé"+(name?" ("+name+")":"")+", mais la base n'a pas sa liste d'ingrédients. Photographiez l'étiquette ou collez la liste.";render("",false);nudgePhoto();return}
     $("txt").value=(MODE==="cos"?"":name+". ")+ing;
     $("photoHint").textContent="Produit trouvé : "+name+(note?" ("+note+")":"")+". Vérifiez le texte, la base peut être fausse.";
     render($("txt").value,false);
   }
+  function nudgePhoto(){
+    var b=$("btnCam");if(!b)return;b.classList.add("pulse");try{b.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}
+    setTimeout(function(){b.classList.remove("pulse")},7000);
+  }
   function lookup(code){
     code=(code||"").replace(/\D/g,"");
     if(code.length<8||code.length>14){$("photoHint").textContent="Code-barres invalide (8 à 14 chiffres).";return}
+    if(code.length===12)code="0"+code;
     if(!eanOK(code)){$("photoHint").textContent="Code-barres invalide : un chiffre est faux (clé de contrôle). Vérifiez la saisie ou rescannez.";return}
     $("photoHint").textContent="Recherche du produit…";
     var bases=MODE==="cos"?[OBFB,OFFB]:[OFFB,OBFB],names={};names[OFFB]="Open Food Facts";names[OBFB]="Open Beauty Facts";
@@ -996,12 +1004,12 @@ var DBC=DB;DB=DBF;
       });
     }
     get(0).then(function(f){
-      if(!f){$("photoHint").textContent="Produit introuvable dans Open Beauty Facts ni Open Food Facts. Photographiez l'étiquette ou saisissez les ingrédients.";return}
+      if(!f){$("photoHint").textContent="Produit introuvable dans Open Beauty Facts ni Open Food Facts. Photographiez l'étiquette (bouton en surbrillance) ou saisissez les ingrédients.";nudgePhoto();return}
       hSave(code,f.pr);showProduct(f.pr,f.i?"trouvé dans "+names[f.src]:"");
     }).catch(function(){
       var c=hGet().filter(function(x){return x.c===code})[0];
       if(c){showProduct(c.pr,"hors ligne : copie enregistrée");return}
-      $("photoHint").textContent="Recherche impossible (réseau). Saisissez les ingrédients ou photographiez l'étiquette.";
+      $("photoHint").textContent="Recherche impossible (réseau). Photographiez l'étiquette ou saisissez les ingrédients.";nudgePhoto();
     });
   }
   var zx=null;
