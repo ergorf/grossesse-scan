@@ -1019,30 +1019,55 @@ var DBC=DB;DB=DBF;
     }).catch(function(){$("photoHint").textContent="Aucun code-barres lu sur cette photo. Cadrez le code seul, bien net et éclairé, ou saisissez-le à la main."});
   }
   function loadScript(src){return new Promise(function(res,rej){var e=document.createElement("script");e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
-  function stopScan(){scanning=false;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("scanbox").hidden=true}
+  function stopScan(){clearTimeout(scanTimer);scanning=false;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("scanbox").hidden=true}
+  var scanTimer=null;
+  function camErr(e){
+    var n=e&&e.name||"";
+    if(n==="NotAllowedError"||n==="SecurityError")return "Caméra refusée. Autorisez-la dans les réglages du navigateur (cadenas de l'adresse), puis réessayez.";
+    if(n==="NotFoundError"||n==="OverconstrainedError")return "Aucune caméra trouvée sur cet appareil. Utilisez « Code sur photo » ou saisissez le code.";
+    if(n==="NotReadableError")return "Caméra déjà utilisée par une autre application. Fermez-la puis réessayez.";
+    return "Scanner indisponible"+(n?" ("+n+")":"")+". Utilisez « Code sur photo » ou saisissez le code.";
+  }
+  function armTimer(){
+    clearTimeout(scanTimer);
+    scanTimer=setTimeout(function(){if(scanning)$("photoHint").textContent="Toujours rien : approchez-vous (15 à 20 cm), évitez les reflets, tenez le code bien à plat. Sinon utilisez « Code sur photo »."},12000);
+  }
+  var CAMC={video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}};
   function startZX(){
     $("photoHint").textContent="Chargement du scanner…";
     loadZX().then(function(){
+      var Z=window.ZXing,h=new Map();
+      h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);
+      h.set(Z.DecodeHintType.TRY_HARDER,true);
       $("vid").setAttribute("playsinline","");$("vid").muted=true;
-      zx=new window.ZXing.BrowserMultiFormatReader();scanning=true;$("scanbox").hidden=false;$("photoHint").textContent="Visez le code-barres, bien éclairé.";
-      return zx.decodeFromConstraints({video:{facingMode:"environment"}},"vid",function(r){
+      zx=new Z.BrowserMultiFormatReader(h,150);scanning=true;$("scanbox").hidden=false;$("photoHint").textContent="Visez le code-barres, bien éclairé.";armTimer();
+      return zx.decodeFromConstraints(CAMC,"vid",function(r){
         if(r&&scanning){var code=r.getText();stopScan();$("code").value=code;lookup(code)}
       });
-    }).catch(function(){stopScan();$("photoHint").textContent="Scanner indisponible. Saisissez le code à la main."});
+    }).catch(function(e){stopScan();$("photoHint").textContent=e&&e.name?camErr(e):"Le lecteur n'a pas pu se charger (réseau ?). Utilisez « Code sur photo » ou saisissez le code."});
   }
   function startScan(){
     if(!window.BarcodeDetector){startZX();return}
-    var det=new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
-    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
-      stream=s;scanning=true;$("scanbox").hidden=false;var v=$("vid");v.srcObject=s;return v.play();
-    }).then(function(){
-      (function loop(){
-        if(!scanning)return;
-        det.detect($("vid")).then(function(c){
-          if(c.length){var code=c[0].rawValue;stopScan();$("code").value=code;lookup(code)}else setTimeout(loop,250);
-        }).catch(function(){setTimeout(loop,400)});
-      })();
-    }).catch(function(){stopScan();$("photoHint").textContent="Caméra refusée ou indisponible. Saisissez le code à la main."});
+    var fm=["ean_13","ean_8","upc_a","upc_e"],pr=window.BarcodeDetector.getSupportedFormats?window.BarcodeDetector.getSupportedFormats():Promise.resolve(fm);
+    pr.then(function(sup){
+      var use=fm.filter(function(f){return sup.indexOf(f)>=0});
+      if(!use.length){startZX();return}
+      var det=new window.BarcodeDetector({formats:use});
+      return navigator.mediaDevices.getUserMedia(CAMC).then(function(st){
+        stream=st;scanning=true;$("scanbox").hidden=false;var v=$("vid");v.setAttribute("playsinline","");v.muted=true;v.srcObject=st;
+        try{var tr=st.getVideoTracks()[0];tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(function(){})}catch(e){}
+        $("photoHint").textContent="Visez le code-barres, bien éclairé.";armTimer();
+        return v.play();
+      }).then(function(){
+        (function loop(){
+          if(!scanning)return;
+          var v=$("vid");if(v.readyState<2){setTimeout(loop,150);return}
+          det.detect(v).then(function(c){
+            if(c.length){var code=c[0].rawValue;stopScan();$("code").value=code;lookup(code)}else setTimeout(loop,150);
+          }).catch(function(){setTimeout(loop,300)});
+        })();
+      });
+    }).catch(function(e){stopScan();$("photoHint").textContent=camErr(e)});
   }
   $("btnCode").addEventListener("click",function(){lookup($("code").value)});
   $("btnStop").addEventListener("click",stopScan);
