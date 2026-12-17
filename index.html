@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vérificateur grossesse</title>
-<meta name="claude:search" content="Application mobile en français qui analyse un produit alimentaire pendant la grossesse. On photographie l'étiquette, on colle les ingrédients ou on scanne un code-barres, et chaque ingrédient reçoit une note grossesse et une note santé. Contient un catalogue d'ingrédients consultable.">
+<meta name="claude:search" content="Application mobile en français qui analyse un produit alimentaire ou un cosmétique pendant la grossesse. On photographie l'étiquette, on colle les ingrédients ou on scanne un code-barres, et chaque ingrédient reçoit une note grossesse. Contient un catalogue d'ingrédients consultable et un suivi alimentaire.">
 <style>
 :root{
   /* disposition : une colonne mobile, onglets Analyser / Ingrédients, verdict en tête */
@@ -144,11 +144,15 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
 .item button{min-height:40px;padding:8px 12px}
 .mimg{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none}
 .item>div{flex:1;min-width:0}
+.modes{display:flex;gap:6px;margin-top:14px;background:rgba(255,255,255,.22);padding:4px;border-radius:16px}
+header .modes button{flex:1;background:transparent;color:#fff;border:0;min-height:44px;font-size:16px;border-radius:12px}
+header .modes button[aria-pressed="true"]{background:#fff;color:var(--accent)}
 [hidden]{display:none!important}
 </style>
 <main class="wrap">
   <header>
-    <h1>Puis-je manger ça&nbsp;?</h1>
+    <h1 id="ttl">Puis-je manger ça&nbsp;?</h1>
+    <div class="modes" role="group" aria-label="Type de produit"><button type="button" id="modeF" aria-pressed="true">Aliments</button><button type="button" id="modeC" aria-pressed="false">Cosmétiques</button></div>
   </header>
 
   <div class="tabs" role="tablist">
@@ -325,6 +329,53 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
   E(/\b(e160\w*|carotene\w*|e100|curcumine|e162|paprika extrait|e163)\b/,"Colorant naturel",0,2,"Colorants d'origine végétale : sans souci.");
   E(/\b(epices?|herbes?|persil|basilic|thym|laurier|poivre|curcuma|cannelle|vinaigre|moutarde|levure|ferments?)\b/,"Épice, herbe, condiment",0,2,"En quantité alimentaire : compatible.");
 
+  /* ===== base cosmétiques : à éviter ou à surveiller pendant la grossesse ===== */
+  var DBF=DB;DB=[];
+  function C(re,name,preg,note){E(re,name,preg,1,note)}
+  C(/\b(retinol|retinal|retinaldehyde|retinyl \w+|retinoic acid|tretinoin|adapalene|tazarotene|isotretinoin|hydroxypinacolone retinoate|retinoides?|vitamine a|vitamin a)\b/,"Rétinol et dérivés de la vitamine A",2,"Déconseillé pendant la grossesse (soins anti-âge, anti-taches, anti-acné). Demandez conseil à votre médecin.");
+  C(/\b(huiles? essentielles?|essential oils?|aromatherapie)\b/,"Huile essentielle",2,"Déconseillée par précaution, surtout pendant les 3 premiers mois.");
+  C(/\b(propylparaben|butylparaben|isopropylparaben|isobutylparaben|benzylparaben|pentylparaben|sodium propylparaben|sodium butylparaben)\b/,"Parabène (propyl, butyl)",2,"Conservateur suspecté de perturber les hormones : à éviter par précaution.");
+  C(/\b(phtalates?|phthalates?|\w+ phthalate)\b/,"Phtalate",2,"Perturbateur endocrinien suspecté (vernis à ongles, parfums) : à éviter.");
+  C(/\b(triclosan|triclocarban)\b/,"Triclosan",2,"Antibactérien suspecté de perturber les hormones (dentifrices, déodorants). À éviter.");
+  C(/\bphenoxyethanol\b/,"Phénoxyéthanol",2,"L'ANSM recommande de l'éviter pendant la grossesse. Conservateur très courant dans les soins.");
+  C(/\b(benzophenone ?-? ?[1-4]|oxybenzone|sulisobenzone|ethylhexyl methoxycinnamate|octinoxate|octyl methoxycinnamate|4 ?-? ?methylbenzylidene camphor|methylbenzylidene camphor|enzacamene)\b/,"Filtre UV chimique à éviter",2,"Suspecté de perturber les hormones. Préférez un solaire à filtres minéraux (oxyde de zinc, dioxyde de titane).");
+  C(/\b(butylphenyl methylpropional|lilial)\b/,"Lilial (parfum)",2,"Parfum jugé toxique pour la reproduction, interdit dans l'UE : à éviter.");
+  C(/\b(formaldehyde|formol|methanal)\b/,"Formaldéhyde",2,"Interdit comme conservateur en cosmétique ; peut se trouver dans des vernis ou durcisseurs d'ongles.");
+  C(/\btoluene\b/,"Toluène",2,"Toxique pour la reproduction (vernis à ongles) : évitez.");
+  C(/\bhydroquinone\b/,"Hydroquinone",2,"Éclaircissant interdit en cosmétique en Europe : ne l'utilisez pas.");
+  C(/\b(aromatic plants?|lavandula|mentha|eucalyptus|melaleuca|rosmarinus|salvia|thymus|cinnamomum|origanum|juniperus|cananga|pelargonium|cymbopogon|boswellia|cedrus|santalum|camphor|eucalyptol|thuja|artemisia|hyssopus|ocimum)\b/,"Plante aromatique, peut être une huile essentielle",1,"Souvent une huile essentielle ou un extrait concentré : déconseillé par précaution, surtout au 1er trimestre. Vérifiez la forme.");
+  C(/\b(methylparaben|ethylparaben|parabens?|sodium methylparaben|sodium ethylparaben)\b/,"Parabène (méthyl, éthyl)",1,"Conservateur suspecté d'interférer avec les hormones : préférez un produit sans parabène.");
+  C(/\b(octocrylene|homosalate|avobenzone|butyl methoxydibenzoylmethane|ethylhexyl salicylate|octisalate)\b/,"Filtre UV chimique",1,"Absorbé par la peau : par précaution, préférez les filtres minéraux. L'octocrylène est remis en cause par des travaux de chercheurs.");
+  C(/\b(dmdm hydantoin|quaternium ?-? ?15|imidazolidinyl urea|diazolidinyl urea|sodium hydroxymethylglycinate|bronopol|2 bromo 2 nitropropane 1 3 diol)\b/,"Libérateur de formaldéhyde",1,"Conservateur qui libère du formaldéhyde et peut être allergisant : préférez un produit sans.");
+  C(/\b(methylisothiazolinone|methylchloroisothiazolinone|chloromethylisothiazolinone|isothiazolinones?)\b/,"Isothiazolinone (MIT, CMIT)",1,"Conservateur allergisant, interdit dans les produits non rincés.");
+  C(/\bresorcinol\b/,"Résorcinol",1,"Perturbateur endocrinien suspecté (colorations, soins anti-acné). À éviter par précaution.");
+  C(/\b(cyclopentasiloxane|cyclotetrasiloxane|cyclohexasiloxane|cyclomethicone)\b/,"Silicone cyclique",1,"Suspecté de perturber les hormones et persistant. À éviter par précaution.");
+  C(/\b(butylated hydroxyanisole|bha)\b/,"BHA (antioxydant)",1,"Antioxydant suspecté de perturber les hormones, devenu rare dans les cosmétiques.");
+  C(/\b(paraffinum liquidum|mineral oil|petrolatum|ceresin|microcrystalline wax|paraffin|vaseline|ozokerite)\b/,"Huile minérale",1,"Dérivé du pétrole : certaines associations conseillent de l'éviter. Peu de preuves de danger en usage cosmétique.");
+  C(/\b(sodium laureth sulfate|sodium lauryl sulfate|ammonium lauryl sulfate|sles|sls)\b/,"Sulfate moussant",1,"Irritant pour la peau ; pas de danger spécifique démontré pour la grossesse.");
+  C(/\b(parfum|fragrance|aroma)\b/,"Parfum",1,"Mélange non détaillé pouvant contenir des allergènes. Préférez un produit sans parfum.");
+  C(/\b(limonene|linalool|citronellol|geraniol|eugenol|coumarin|hexyl cinnamal|benzyl salicylate|benzyl alcohol|cinnamal|citral)\b/,"Allergène de parfum",1,"Peut être allergisant. À limiter si votre peau est sensible.");
+  C(/\b(aluminium chlorohydrate|aluminum chlorohydrate|aluminium zirconium|potassium alum|aluminium|aluminum|alun)\b/,"Sel d'aluminium",1,"Évitez les sels d'aluminium (déodorants) sur une peau rasée ou abîmée (ANSM).");
+  C(/\b(alcohol denat\.?|sd alcohol( \d+)?|ethanol)\b/,"Alcool dénaturé",1,"Dessèche et irrite la peau. Pas de risque démontré par application, à limiter.");
+  C(/\b(p ?-? ?phenylenediamine|phenylenediamine|toluene ?-? ?2 ?,? ?5 ?-? ?diamine|ammonia|ammoniaque|persulfate)\b/,"Ingrédient de coloration capillaire",1,"Avis divers : certains conseillent d'attendre le 2e trimestre. Aérez, portez des gants, évitez le contact prolongé.");
+  C(/\b(thioglycolate|thioglycolic acid|creme depilatoire|depilatoire|decolorant)\b/,"Dépilatoire, décolorant",1,"Crèmes dépilatoires ou décolorantes à éviter par précaution (substances irritantes).");
+  C(/\b(teinture|coloration|decoloration|permanente|defrisage|lissage bresilien|lissage keratine|keratine lissante)\b/,"Soin capillaire chimique",1,"Attendre le 2e trimestre est souvent conseillé (avis divers). Aérez, gants, peu de temps de pose.");
+  C(/\b(vernis|faux ongles|gel uv|resine ongles)\b/,"Vernis, faux ongles",1,"Vernis : possible formaldéhyde ou phtalates, aérez. Faux ongles déconseillés pendant la grossesse.");
+  C(/\b(salicylic acid|acide salicylique)\b/,"Acide salicylique",1,"Évitez les peelings à forte dose. En faible dose, demandez conseil à votre médecin.");
+  C(/\b(benzoyl peroxide|peroxyde de benzoyle)\b/,"Peroxyde de benzoyle",1,"Actif anti-acné : demandez conseil à votre médecin avant utilisation.");
+  C(/\bbakuchiol\b/,"Bakuchiol",1,"Alternative végétale au rétinol, mais peu de données pendant la grossesse.");
+  C(/\b(zinc oxide|titanium dioxide|ci 77891|ci 77947)\b/,"Filtre minéral",0,"Filtre minéral conseillé en solaire pendant la grossesse. Préférez non nano et évitez les sprays ou poudres inhalables.");
+  C(/\b(aloe barbadensis|aloe vera)\b/,"Aloe vera",0,"Compatible.");
+  C(/\b(aqua|water|eau)\b/,"Eau",0,"Sans souci.");
+  C(/\b(glycerin|glycerol|sodium hyaluronate|hyaluronic acid|panthenol|allantoin|urea|betaine|ceramide \w+|squalane|squalene|niacinamide)\b/,"Hydratant doux",0,"Compatible aux doses cosmétiques.");
+  C(/\b(butyrospermum parkii|shea|simmondsia chinensis|jojoba|argania spinosa|prunus amygdalus dulcis|olea europaea|helianthus annuus|cocos nucifera|theobroma cacao|ricinus communis|persea gratissima|vitis vinifera|rosa canina)\b/,"Huile ou beurre végétal",0,"Compatible. Attention aux allergies connues (fruits à coque).");
+  C(/\b(glyceryl stearate|cetyl alcohol|cetearyl alcohol|stearyl alcohol|xanthan gum|carbomer|polyglyceryl \d+ \w+|sodium stearoyl glutamate|lecithin|sorbitan \w+|caprylic capric triglyceride|coco caprylate|dimethicone|butylene glycol|propanediol|pentylene glycol|ethylhexylglycerin|sodium chloride)\b/,"Émulsifiant, texture",0,"Ingrédient de texture courant : compatible.");
+  C(/\b(sodium benzoate|potassium sorbate|benzoic acid|sorbic acid|dehydroacetic acid|sodium hydroxide|citric acid|sodium citrate|lactic acid|tetrasodium glutamate diacetate|disodium edta|tocopherol|tocopheryl acetate|ascorbic acid|ascorbyl glucoside|sodium ascorbyl phosphate|azelaic acid)\b/,"Conservateur ou actif courant",0,"Compatible aux doses cosmétiques courantes.");
+  C(/\b(coco glucoside|decyl glucoside|lauryl glucoside|cocamidopropyl betaine|sodium cocoyl isethionate|disodium cocoyl glutamate|sodium cocoamphoacetate)\b/,"Tensioactif doux",0,"Lavant doux : compatible.");
+  C(/\b(ci ?7\d{4}|iron oxides?|mica)\b/,"Pigment minéral",0,"Pigment minéral : compatible.");
+  var DBC=DB;DB=DBF;
+  var MODE="food";
+
   function norm(s){
     return s.toLowerCase().replace(/œ/g,"oe").replace(/['’]/g," ")
       .normalize("NFD").replace(/[̀-ͯ]/g,"")
@@ -333,6 +384,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
   }
 
   function tokens(text){
+    if(MODE==="cos"){return text.replace(/ingr[ée]dients?\s*:/ig,",").replace(/\*+/g,"").replace(/\[nano\]/ig,"").split(/[,;\n•·]|\.\s+/).map(function(t){return t.trim().replace(/\.$/,"")}).filter(function(t){return t.length>1})}
     var t=text.replace(/ingr[ée]dients?\s*:/ig,",").replace(/\d+([.,]\d+)?\s*%/g," ");
     return t.split(/[,;.\n()\[\]:•]|\s-\s|\s\/\s/).map(function(s){return s.trim()}).filter(function(s){return s.length>1});
   }
@@ -344,7 +396,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     tokens(text).forEach(function(tok){
       var n=norm(tok),hit=null;
       var hp=-1;for(var i=0;i<DB.length;i++){var d=DB[i];if(d.re.test(n)){var pp=(d.needPast&&past)?0:d.preg;if(pp>hp){hit=d;hp=pp}}}
-      var key=hit?hit.name+"|"+n:n;if(seen[key])return;seen[key]=1;
+      var key=hit?(MODE==="cos"?hit.name:hit.name+"|"+n):n;if(seen[key])return;seen[key]=1;
       if(!hit){items.push({tok:tok,known:false});return}
       var preg=hit.preg,note=hit.note;
       if(hit.needPast&&past){preg=0;note="Pasteurisé d'après le texte : compatible. Retirez la croûte des pâtes molles."}
@@ -365,7 +417,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     var c=el("div","ing "+(it.known?"p"+it.preg:"pn")),top=el("div","top"),b=el("b",null,it.known?it.name:it.tok);
     top.appendChild(b);
     var bd=el("div","badges");
-    if(it.known){bd.appendChild(pregBadge(it.preg));bd.appendChild(healthBadge(it.health))}
+    if(it.known){bd.appendChild(pregBadge(it.preg));if(MODE==="food")bd.appendChild(healthBadge(it.health))}
     else bd.appendChild(badge("b-grey","Non référencé"));
     top.appendChild(bd);c.appendChild(top);
     if(it.known){c.appendChild(el("div","note",it.note))}
@@ -431,6 +483,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     var avoid=known.filter(function(i){return i.preg===2}).length,care=known.filter(function(i){return i.preg===1}).length;
     if(worst===2){v.className="verdict v-red";ico.textContent="✕";h.textContent="À éviter";p.textContent=avoid+" point(s) d'alerte important(s) pour la grossesse."}
     else if(worst===1){v.className="verdict v-amber";ico.textContent="!";h.textContent="Prudence";p.textContent=care+" point(s) à vérifier ou à limiter."}
+    else if(MODE==="cos"&&known.length*2<items.length){v.className="verdict v-grey";ico.textContent="?";h.textContent="Analyse partielle";p.textContent="Seuls "+known.length+" ingrédient(s) sur "+items.length+" sont dans la base : aucun à éviter parmi eux. Vérifiez les autres."}
     else{v.className="verdict v-green";ico.textContent="✓";h.textContent="Aucun point d'alerte trouvé";p.textContent=unknown?unknown+" ingrédient(s) non référencé(s), à vérifier vous-même.":"Tous les ingrédients ont été reconnus."}
     box.appendChild(h);box.appendChild(p);v.appendChild(ico);v.appendChild(box);resultEl.appendChild(v);
     if(/\[illisible\]/i.test(text))resultEl.appendChild(el("div","hint","Des mots n'ont pas pu être lus : l'analyse est incomplète."));
@@ -442,14 +495,16 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     var avg=known.length?known.reduce(function(t,i){return t+i.health},0)/known.length:null;
     var hl=(cov<50||avg===null)?"incomplète":avg>=1.5?"plutôt bonne":avg>=0.9?"moyenne":"à limiter";
     var rel=cov>=80?"bonne":cov>=50?"moyenne":"faible";
-    var line="Santé : "+hl+" · fiabilité "+rel+" ("+known.length+"/"+items.length+" reconnus)";
+    var line=(MODE==="food"?"Santé : "+hl+" · ":"")+"fiabilité "+rel+" ("+known.length+"/"+items.length+" reconnus)";
     if(extra&&extra.nutri)line+=" · Nutri-Score "+extra.nutri.toUpperCase()+(extra.nova?" · NOVA "+extra.nova:"");
     resultEl.appendChild(el("div","hint",line));
 
-    var flagged=items.filter(function(i){return i.known&&(i.preg>0||i.health===0)}).sort(function(x,y){return y.preg-x.preg||x.health-y.health});
+    var flagged=items.filter(function(i){return i.known&&(i.preg>0||(MODE==="food"&&i.health===0))}).sort(function(x,y){return y.preg-x.preg||x.health-y.health});
     var rest=items.filter(function(i){return flagged.indexOf(i)<0});
     if(flagged.length){resultEl.appendChild(el("div","sec","À surveiller"));flagged.forEach(function(i){resultEl.appendChild(ingCard(i))})}
-    if(rest.length){var dt=document.createElement("details");dt.open=!flagged.length;var sm=el("summary","sec","Autres ingrédients ("+rest.length+")");dt.appendChild(sm);var inner=el("div","list");rest.forEach(function(i){inner.appendChild(ingCard(i))});dt.appendChild(inner);resultEl.appendChild(dt)}
+    var restC=MODE==="cos"?rest.filter(function(i){return i.known}):rest;
+    if(restC.length){var dt=document.createElement("details");dt.open=!flagged.length;var sm=el("summary","sec","Autres ingrédients ("+restC.length+")");dt.appendChild(sm);var inner=el("div","list");restC.forEach(function(i){inner.appendChild(ingCard(i))});dt.appendChild(inner);resultEl.appendChild(dt)}
+    if(MODE==="cos"){var unk=rest.filter(function(i){return !i.known});if(unk.length)resultEl.appendChild(el("div","hint","Non référencés ("+unk.length+") : "+unk.slice(0,40).map(function(i){return i.tok}).join(", ")))}
   }
 
   $("go").addEventListener("click",function(){extra=null;render($("txt").value,false)});
@@ -469,14 +524,18 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
   /* catalogue */
   var filt="all";
   var FL=[["all","Tous"],["2","À éviter"],["1","Prudence"],["good","Bons pour la santé"],["bad","À limiter"]];
-  FL.forEach(function(f){var b=el("button",null,f[1]);b.type="button";b.dataset.f=f[0];b.addEventListener("click",function(){filt=f[0];drawCat()});$("filters").appendChild(b)});
+  function buildFilters(){
+    $("filters").textContent="";
+    (MODE==="cos"?[["all","Tous"],["2","À éviter"],["1","Prudence"],["ok","Compatibles"]]:FL).forEach(function(f){var b=el("button",null,f[1]);b.type="button";b.dataset.f=f[0];b.addEventListener("click",function(){filt=f[0];drawCat()});$("filters").appendChild(b)});
+  }
+  buildFilters();
   function drawCat(){
     var q=norm($("q").value.trim()),box=$("cat");box.textContent="";
     Array.prototype.forEach.call($("filters").children,function(b){b.style.background=b.dataset.f===filt?"var(--grey-bg)":"";b.style.color=b.dataset.f===filt?"var(--ink)":""});
     var n=0;
     DB.forEach(function(d){
       if(filt==="2"&&d.preg!==2)return; if(filt==="1"&&d.preg!==1)return;
-      if(filt==="good"&&d.health!==2)return; if(filt==="bad"&&d.health!==0)return;
+      if(filt==="ok"&&d.preg!==0)return; if(filt==="good"&&d.health!==2)return; if(filt==="bad"&&d.health!==0)return;
       if(q&&norm(d.name+" "+d.note).indexOf(q)<0&&!d.re.test(q))return;
       n++;box.appendChild(ingCard({tok:d.name,known:true,name:d.name,preg:d.preg,health:d.health,note:d.note}));
     });
@@ -490,9 +549,9 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     code=(code||"").replace(/\D/g,"");
     if(code.length<8){$("photoHint").textContent="Code-barres invalide (8 à 13 chiffres).";return}
     $("photoHint").textContent="Recherche du produit…";
-    fetch("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,brands,quantity,image_front_url,ingredients_text_fr,ingredients_text,nutriscore_grade,nova_group,allergens_tags,traces_tags,nutriments")
+    fetch((MODE==="cos"?"https://world.openbeautyfacts.org":"https://world.openfoodfacts.org")+"/api/v2/product/"+code+".json?fields=product_name,brands,quantity,image_front_url,ingredients_text_fr,ingredients_text,nutriscore_grade,nova_group,allergens_tags,traces_tags,nutriments")
       .then(function(r){return r.json()}).then(function(j){
-        if(!j||j.status!==1||!j.product){$("photoHint").textContent="Produit introuvable dans Open Food Facts. Photographiez l'étiquette ou saisissez les ingrédients.";return}
+        if(!j||j.status!==1||!j.product){$("photoHint").textContent="Produit introuvable dans la base (Open Food Facts ou Open Beauty Facts). Photographiez l'étiquette ou saisissez les ingrédients.";return}
         var pr=j.product,ing=pr.ingredients_text_fr||pr.ingredients_text||"";
         var name=[pr.product_name,pr.brands].filter(Boolean).join(" - ");
         extra=mkExtra(pr);
@@ -553,8 +612,7 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     $("btnCam").disabled=$("btnPick").disabled=true;
     shrink(file).then(function(blob){
       return sample.json(
-        "Tu lis l'étiquette d'un produit alimentaire à partir d'une photo. Transcris fidèlement ce qui est écrit : "+
-        "nom du produit, liste des ingrédients, mentions comme pasteurisé, lait cru, teneur en alcool ou en caféine. "+
+        (MODE==="cos"?"Tu lis l'étiquette d'un produit cosmétique ou de soin à partir d'une photo. Transcris fidèlement le nom du produit et la liste complète des ingrédients (liste INCI), séparés par des virgules. ":"Tu lis l'étiquette d'un produit alimentaire à partir d'une photo. Transcris fidèlement ce qui est écrit : nom du produit, liste des ingrédients, mentions comme pasteurisé, lait cru, teneur en alcool ou en caféine. ")+
         "N'ajoute rien, ne déduis rien. Si un mot est flou ou coupé, écris [illisible] au lieu de deviner. Réponds uniquement par un JSON : "+
         "{\"lisible\": booléen, \"produit\": texte, \"texte\": texte transcrit tel quel}.",
         {images:[blob],modelTier:"default",cache:false});
@@ -841,6 +899,21 @@ select{width:100%;font:16px var(--f-body);padding:12px;border-radius:12px;border
     if(p)c.appendChild(btn("Annuler",function(){renderS()}));
     v.appendChild(c);
   }
+
+  function setMode(m){
+    MODE=m;DB=m==="cos"?DBC:DBF;sset("gs.mode",m);
+    $("modeF").setAttribute("aria-pressed",m==="food");$("modeC").setAttribute("aria-pressed",m==="cos");
+    $("ttl").textContent=m==="cos"?"Puis-je l'utiliser ?":"Puis-je manger ça ?";
+    $("txt").placeholder=m==="cos"?"Ou collez ici la liste des ingrédients (INCI) du produit":"Ou collez ici le nom du produit et ses ingrédients";
+    $("q").placeholder=m==="cos"?"Rechercher un ingrédient (ex. rétinol, parabène, parfum)":"Rechercher un ingrédient (ex. thon, e250, sucre)";
+    $("tabS").hidden=m==="cos";
+    filt="all";buildFilters();drawCat();
+    $("txt").value="";extra=null;$("readBox").hidden=true;resultEl.innerHTML=EMPTY;
+    if(m==="cos"&&!$("viewS").hidden)tab("A");
+  }
+  $("modeF").addEventListener("click",function(){setMode("food")});
+  $("modeC").addEventListener("click",function(){setMode("cos")});
+  setMode(sget("gs.mode","food")==="cos"?"cos":"food");
 
   drawCat();
 })();
