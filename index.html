@@ -189,7 +189,7 @@ header{padding-top:6px}
 <main class="wrap">
   <header>
     <h1 id="ttl">Puis-je manger ça&nbsp;?</h1>
-    <div class="modes" role="group" aria-label="Type de produit"><button type="button" id="modeF" aria-pressed="true">Aliments</button><button type="button" id="modeC" aria-pressed="false">Cosmétiques</button></div>
+    <div class="modes" role="group" aria-label="Type de produit"><button type="button" id="modeC" aria-pressed="false">Cosmétiques</button><button type="button" id="modeF" aria-pressed="true">Aliments</button></div>
   </header>
 
   <div class="tabs" role="tablist">
@@ -410,6 +410,38 @@ header{padding-top:6px}
   C(/\b(sodium benzoate|potassium sorbate|benzoic acid|sorbic acid|dehydroacetic acid|sodium hydroxide|citric acid|sodium citrate|lactic acid|tetrasodium glutamate diacetate|disodium edta|tocopherol|tocopheryl acetate|ascorbic acid|ascorbyl glucoside|sodium ascorbyl phosphate|azelaic acid)\b/,"Conservateur ou actif courant",0,"Compatible aux doses cosmétiques courantes.");
   C(/\b(coco glucoside|decyl glucoside|lauryl glucoside|cocamidopropyl betaine|sodium cocoyl isethionate|disodium cocoyl glutamate|sodium cocoamphoacetate)\b/,"Tensioactif doux",0,"Lavant doux : compatible.");
   C(/\b(ci ?7\d{4}|iron oxides?|mica)\b/,"Pigment minéral",0,"Pigment minéral : compatible.");
+  /* --- complément --- */
+  C(/\b(mercury|thimerosal|thiomersal|phenylmercuric \w+|lead acetate|plomb|mercure)\b/,"Métal toxique (mercure, plomb)",2,"Interdit en cosmétique dans l'UE, dangereux pendant la grossesse. Ne pas utiliser (produits non conformes).");
+  C(/\b(bisphenol a|bpa)\b/,"Bisphénol A",2,"Perturbateur endocrinien : à éviter.");
+  C(/\b(galaxolide|tonalide|musk xylene|musk ketone|hhcb|ahtn|polycyclic musks?)\b/,"Musc de synthèse",1,"Parfum suspecté de perturber les hormones. Préférez un produit sans parfum.");
+  C(/\b(methyl salicylate|salicylate de methyle|wintergreen)\b/,"Salicylate de méthyle",1,"Apparenté à l'aspirine, absorbé par la peau : à éviter en baume ou crème de massage.");
+  C(/\b(dihydroxyacetone|dha|erythrulose)\b/,"Autobronzant (DHA)",1,"Pas de risque démontré, mais évitez les sprays à inhaler ; testez sur une petite zone.");
+  C(/\b(glycolic acid|mandelic acid|acide glycolique|acide mandelique|aha|bha peel|lactobionic acid)\b/,"Acide exfoliant (AHA)",1,"Faible dose (moins de 10 %) généralement toléré ; évitez les peelings à forte dose.");
+  C(/\b(kojic acid|acide kojique|arbutin|alpha arbutin|beta arbutin)\b/,"Dépigmentant (arbutine, kojique)",1,"Données insuffisantes pendant la grossesse. À éviter par précaution.");
+  C(/\b(talc|talcum|magnesium silicate)\b/,"Talc",1,"Évitez les poudres libres à inhaler. Pas de risque démontré sur la peau.");
+  C(/\b(diethanolamine|dea|triethanolamine|tea|monoethanolamine|mea|cocamide dea|lauramide dea)\b/,"Éthanolamine",1,"Peut former des nitrosamines ; irritant. Préférez un produit sans.");
+  C(/\b(benzalkonium chloride|cetrimonium chloride|chlorhexidine|cetylpyridinium chloride)\b/,"Antiseptique ou ammonium quaternaire",1,"Irritant, usage ponctuel. Évitez en usage quotidien prolongé.");
+  C(/\b(hydrogen peroxide|peroxyde d hydrogene|carbamide peroxide|eau oxygenee)\b/,"Peroxyde (blanchiment)",1,"Blanchiment dentaire ou capillaire : à éviter par précaution.");
+  C(/\b(bht|butylated hydroxytoluene)\b/,"BHT (antioxydant)",1,"Antioxydant suspecté de perturber les hormones, peu utilisé en cosmétique.");
+  C(/\b(coal tar|goudron de houille|zinc pyrithione|selenium sulfide|ketoconazole|ciclopirox|climbazole)\b/,"Antipelliculaire actif",1,"Shampoings antipelliculaires : demandez conseil à votre pharmacien.");
+  C(/\b(cannabidiol|cbd|cannabis sativa|hemp extract)\b/,"CBD, chanvre",1,"Déconseillé pendant la grossesse faute de données.");
+  C(/\b(caffeine|cafeine|guarana|paullinia cupana|coffea arabica)\b/,"Caféine (anti-cellulite)",1,"Absorbée par la peau en faible quantité. Soins minceur déconseillés pendant la grossesse.");
+  C(/\b(panax ginseng|ginseng|ginkgo biloba|cimicifuga|vitex agnus castus|mentha pulegium|petroselinum crispum|ruta graveolens|sabina|tanacetum)\b/,"Plante déconseillée",1,"Plante aux effets hormonaux ou utérins possibles : évitez par précaution.");
+  C(/\b(lanolin|lanolin alcohol|cera lanae)\b/,"Lanoline",1,"Allergisante pour certaines peaux. Sans risque particulier pour la grossesse.");
+  C(/\b(benzyl benzoate|benzyl cinnamate|amyl cinnamal|isoeugenol|hydroxycitronellal|evernia \w+|atranol|oakmoss)\b/,"Allergène de parfum",1,"Peut être allergisant. À limiter si votre peau est sensible.");
+  C(/\b(ethylhexyl triazone|diethylhexyl butamido triazone|bemotrizinol|bis ethylhexyloxyphenol methoxyphenyl triazine|tinosorb \w+|methylene bis benzotriazolyl tetramethylbutylphenol|drometrizole trisiloxane|terephthalylidene dicamphor sulfonic acid|mexoryl \w+)\b/,"Filtre UV récent",1,"Moins étudié que les filtres minéraux. Par précaution, préférez un solaire minéral.");
+  C(/\b(paba|ethylhexyl dimethyl paba|padimate o|octyl dimethyl paba)\b/,"Filtre UV (PABA)",1,"Filtre ancien, allergisant : préférez un solaire minéral.");
+  C(/\b(sodium lauroyl sarcosinate|sodium laureth sulfosuccinate|disodium laureth sulfosuccinate|sodium c14 16 olefin sulfonate|sodium cocoyl glycinate|sodium lauroyl glutamate)\b/,"Tensioactif",0,"Lavant courant : compatible.");
+  C(/\b(ethylhexyl palmitate|isopropyl myristate|isopropyl palmitate|ethylhexyl stearate|isononyl isononanoate|c12 15 alkyl benzoate|cetyl palmitate|cetyl esters|octyldodecanol|hydrogenated polyisobutene|squalene|polyisobutene|dicaprylyl carbonate|dicaprylyl ether|coco nucifera)\b/,"Émollient",0,"Corps gras de texture : compatible.");
+  C(/\b(stearic acid|palmitic acid|behenyl alcohol|myristyl alcohol|oleic acid|linoleic acid|cera alba|beeswax|candelilla \w+|copernicia cerifera|carnauba|cera carnauba|synthetic wax|hydrogenated vegetable oil|hydrogenated castor oil)\b/,"Cire ou acide gras",0,"Ingrédient de texture : compatible.");
+  C(/\b(propylene glycol|glycol|1 2 hexanediol|caprylyl glycol|phenethyl alcohol|chlorphenesin|sorbitol|trehalose|xylitol|sodium pca|pca|inulin|fructose|glucose|sucrose|honey|mel)\b/,"Humectant, sucre",0,"Compatible aux doses cosmétiques.");
+  C(/\b(polysorbate \d+|peg ?-? ?\d+ \w+|ppg ?-? ?\d+ \w+|steareth ?-? ?\d+|ceteareth ?-? ?\d+|laureth ?-? ?\d+|oleth ?-? ?\d+|ceteth ?-? ?\d+|glyceryl \w+|sorbitan \w+)\b/,"Émulsifiant éthoxylé",0,"Courant en cosmétique : compatible.");
+  C(/\b(amodimethicone|phenyl trimethicone|dimethiconol|cyclomethicone free|trimethylsiloxysilicate|polysilicone ?-? ?\d+|silica|dimethicone crosspolymer|vinyl dimethicone|hydrated silica)\b/,"Silicone ou silice",0,"Compatible (hors silicones cycliques D4/D5, signalés à part).");
+  C(/\b(kaolin|bentonite|montmorillonite|calcium carbonate|magnesium stearate|zinc stearate|magnesium carbonate|sodium bicarbonate|tapioca starch|zea mays|oryza sativa|avena sativa|cellulose|hydroxyethylcellulose|sclerotium gum|guar gum|cellulose gum|acrylates copolymer|sodium polyacrylate|polyacrylate crosspolymer ?-? ?\d*)\b/,"Poudre, texture",0,"Ingrédient de texture : compatible.");
+  C(/\b(calendula officinalis|chamomilla recutita|matricaria|bisabolol|centella asiatica|madecassoside|hamamelis virginiana|glycyrrhiza glabra|camellia sinensis|cucumis sativus|chrysanthellum|rosa damascena|rosa centifolia|hibiscus|lonicera|oenothera biennis|borago officinalis|vaccinium|malus domestica|fragaria|prunus \w+|citrus \w+ (juice|fruit)|chlorella|spirulina|algae|laminaria|fucus)\b/,"Extrait de plante doux",0,"Extrait courant en soin : compatible. Attention aux allergies.");
+  C(/\b(palmitoyl \w+|acetyl hexapeptide ?-? ?\d*|copper tripeptide ?-? ?\d*|collagen|hydrolyzed \w+|elastin|ectoin|adenosine|resveratrol|coenzyme q10|ubiquinone|glutathione|sodium acetylated hyaluronate|hydrolyzed hyaluronic acid|biotin|folic acid|vitamin [bcde]\d*|vitamin b5|vitamin e|pyridoxine|retinyl)\b/,"Actif doux, peptide",0,"Actif courant sans risque connu pendant la grossesse (hors rétinol, signalé à part).");
+  C(/\b(sodium fluoride|calcium glycerophosphate|hydroxyapatite|xylitol|sorbitol|sodium monofluorophosphate|stannous fluoride|menthol free)\b/,"Dentifrice courant",0,"Ingrédient de dentifrice courant : compatible.");
+
   var DBC=DB;DB=DBF;
   var MODE="food";
 
@@ -950,7 +982,7 @@ header{padding-top:6px}
   }
   $("modeF").addEventListener("click",function(){setMode("food")});
   $("modeC").addEventListener("click",function(){setMode("cos")});
-  setMode(sget("gs.mode","food")==="cos"?"cos":"food");
+  setMode(sget("gs.mode","cos")==="food"?"food":"cos");
 
   drawCat();
 })();
