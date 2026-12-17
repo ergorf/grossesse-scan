@@ -381,7 +381,7 @@ header{padding-top:6px}
   C(/\b(benzophenone ?-? ?[1-4]|oxybenzone|sulisobenzone|ethylhexyl methoxycinnamate|octinoxate|octyl methoxycinnamate|4 ?-? ?methylbenzylidene camphor|methylbenzylidene camphor|enzacamene)\b/,"Filtre UV chimique à éviter",2,"Suspecté de perturber les hormones. Préférez un solaire à filtres minéraux (oxyde de zinc, dioxyde de titane).");
   C(/\b(butylphenyl methylpropional|lilial)\b/,"Lilial (parfum)",2,"Parfum jugé toxique pour la reproduction, interdit dans l'UE : à éviter.");
   C(/\b(formaldehyde|formol|methanal)\b/,"Formaldéhyde",2,"Interdit comme conservateur en cosmétique ; peut se trouver dans des vernis ou durcisseurs d'ongles.");
-  C(/\btoluene\b/,"Toluène",2,"Toxique pour la reproduction (vernis à ongles) : évitez.");
+  C(/\btoluene\b(?! ?-? ?\d)/,"Toluène",2,"Toxique pour la reproduction (vernis à ongles) : évitez.");
   C(/\bhydroquinone\b/,"Hydroquinone",2,"Éclaircissant interdit en cosmétique en Europe : ne l'utilisez pas.");
   C(/\b(aromatic plants?|lavandula|mentha|eucalyptus|melaleuca|rosmarinus|salvia|thymus|cinnamomum|origanum|juniperus|cananga|pelargonium|cymbopogon|boswellia|cedrus|santalum|camphor|eucalyptol|thuja|artemisia|hyssopus|ocimum)\b/,"Plante aromatique, peut être une huile essentielle",1,"Souvent une huile essentielle ou un extrait concentré : déconseillé par précaution, surtout au 1er trimestre. Vérifiez la forme.");
   C(/\b(methylparaben|ethylparaben|parabens?|sodium methylparaben|sodium ethylparaben)\b/,"Parabène (méthyl, éthyl)",1,"Conservateur suspecté d'interférer avec les hormones : préférez un produit sans parabène.");
@@ -471,6 +471,20 @@ header{padding-top:6px}
 
   C(/\b(tea tree|peppermint|spearmint|lavender|rosemary|eucalyptus|clove|ylang ylang|cedarwood|patchouli|geranium|thyme|oregano|cinnamon|basil|juniper|cypress|pine|sandalwood|clary sage|jasmine|frankincense|myrrh|vetiver|lemongrass|citronella|wintergreen|rose otto|bay|anise|star anise|nutmeg|ginger|turmeric|cardamom|coriander|cumin|lavandin|palmarosa|niaouli|ravintsara|helichrysum|immortelle|rosewood|petitgrain) (essential )?oil\b/,"Plante aromatique, peut être une huile essentielle",1,"Huile essentielle : déconseillée par précaution, surtout au 1er trimestre.");
 
+  /* --- 4e complément : noms français, plantes, divers --- */
+  C(/\bhuiles? (essentielles? )?(de |d )?(lavande|lavandin|menthe|eucalyptus|romarin|arbre a the|tea tree|ylang|girofle|cannelle|thym|sauge|geranium|citron|orange|bergamote|pamplemousse|mandarine|pin|cedre|cypres|genievre|patchouli|santal|encens|myrrhe|vetiver|citronnelle|gaultherie|anis|muscade|gingembre|basilic|origan|camomille|rose|jasmin|neroli|niaouli|ravintsara|helichryse|petitgrain|palmarosa)\b/,"Huile essentielle (nom français)",2,"Huile essentielle : déconseillée par précaution, surtout pendant le 1er trimestre.");
+  C(/\b(symphytum \w+|comfrey|aesculus hippocastanum|horse chestnut|ruscus aculeatus|withania somnifera|ashwagandha|rhodiola \w+|cinchona \w+|arnica montana|arnica|aristolochia \w+|senna|cassia angustifolia|rheum \w+|aloe ferox|rubia tinctorum|lawsonia inermis|henna|indigofera tinctoria|eleutherococcus \w+|schisandra \w+|passiflora incarnata|valeriana \w+|piper methysticum|kava|nigella sativa|borago officinalis oil|polygala \w+)\b/,"Plante à usage prudent",1,"Plante déconseillée ou peu étudiée pendant la grossesse. Évitez par précaution (le henné naturel est jugé peu risqué, le « henné noir » contient souvent du PPD).");
+  C(/\b(alcool|alcool denature|alcool a brule)\b/,"Alcool dénaturé",1,"Dessèche et irrite la peau. Pas de risque démontré par application, à limiter.");
+  C(/\b(eau|eau thermale|eau florale|eau de rose|hydrolat \w+|aqua thermale)\b/,"Eau",0,"Sans souci.");
+  C(/\b(glycerine|glycerol vegetal|acide hyaluronique|beurre de \w+|huile (de |d )?(amande douce|olive|argan|jojoba|coco|noix de coco|tournesol|avocat|rose musquee|macadamia|sesame|germe de ble|pepins? de raisin|nigelle|calendula|carthame|ricin|abricot|noyau|onagre|bourrache|chanvre|karite)|cire d abeille|miel|aloe vera|vitamine [abcde]\d*|panthenol|allantoine|ceramides?|squalane|urée|uree|acide lactique|acide citrique|acide ascorbique|extrait de \w+|oxyde de zinc|dioxyde de titane|talc|kaolin|argile \w*|avoine|calendula|camomille|beurre de karite)\b/,"Ingrédient courant (nom français)",0,"Ingrédient courant en soin : compatible, sauf allergie.");
+  C(/\b(cyclodextrin|alpha cyclodextrin|beta cyclodextrin|gamma cyclodextrin|alpha glucan oligosaccharide|sodium cocoyl apple amino acids|\w+ glucoside|\w+ betaine|\w+ amphoacetate|\w+ amphodiacetate|\w+ sultaine|\w+ taurate|\w+ sulfosuccinate|disodium \w+ sulfosuccinate)\b/,"Tensioactif doux",0,"Lavant courant, bien toléré à faible dose.");
+  C(/\b(carica papaya|ananas \w+|musa \w+|passiflora edulis|malva sylvestris|tilia \w+|equisetum \w+|urtica dioica|taraxacum \w+|arctium lappa|echinacea \w+|avena \w+|bambusa \w+|betula \w+|salix \w+|crithmum maritimum|chondrus crispus|ulva lactuca|sargassum \w+|porphyra \w+|ascophyllum nodosum|macrocystis \w+|lithothamnium \w+|zea mays \w+|cocos nucifera \w+|oryza \w+|hordeum \w+|secale \w+|triticum \w+|linum \w+|cannabis sativa seed oil|helianthus \w+|sesamum \w+|ocimum basilicum extract|cucumis melo|prunus domestica|pyrus \w+|citrus \w+ (peel )?extract|paullinia sorbilis)\b/,"Extrait de plante doux",0,"Extrait courant en soin : compatible, sauf allergie.");
+  C(/\b(sodium cocoamphoacetate|sodium cocoyl glutamate|lauryl glucoside|coco glucoside|decyl glucoside|sodium stearate|sodium palmitate|sodium laurate|sodium myristate|sodium oleate|sodium ricinoleate|sodium hydrogenated tallowate|saponified \w+ oil|glycerin soap|sodium olivate|sodium palm kernelate|sodium shea butterate|sodium castorate)\b/,"Savon doux",0,"Savon traditionnel : nettoie, un peu desséchant pour les peaux sèches. Compatible.");
+  C(/\b(wipes?|lingettes?|microfibre|cotton|coton|gossypium \w+|viscose|rayon|polyester|polypropylene|nonwoven)\b/,"Support (lingette, coton)",0,"Matériau du support : sans souci.");
+
+  C(/\b(diamine|toluene ?-? ?2 ?[,_]? ?5 ?-? ?diamine|2 ?-? ?methylresorcinol|4 ?-? ?amino ?-? ?2 ?-? ?hydroxytoluene)\b/,"Colorant capillaire",1,"Colorants d'oxydation : allergies possibles. Avis divers sur la grossesse, souvent déconseillés au 1er trimestre.");
+  C(/\b(sodium sulfite|sodium metabisulfite|sodium bisulfite|potassium metabisulfite|sodium thiosulfate|sodium persulfate free|methicone|polymethylsilsesquioxane|\w*amphoacetate|\w*amphodiacetate|\w*amphopropionate|disodium \w*amphodipropionate)\b/,"Conservateur ou actif courant",0,"Ingrédient courant en cosmétique : compatible aux doses usuelles.");
+
   var DBC=DB;DB=DBF;
   var MODE="food";
 
@@ -482,7 +496,7 @@ header{padding-top:6px}
   }
 
   function tokens(text){
-    if(MODE==="cos"){return text.replace(/ingr[ée]dients?\s*:/ig,",").replace(/\*+/g,"").replace(/\[nano\]/ig,"").split(/[,;\n•·]|\.\s+/).map(function(t){return t.trim().replace(/\.$/,"")}).filter(function(t){return t.length>1})}
+    if(MODE==="cos"){return text.replace(/(\d),(?=\d)/g,"$1_").replace(/ingr[ée]dients?\s*:/ig,",").replace(/\*+/g,"").replace(/\[nano\]/ig,"").split(/[,;\n•·]|\.\s+/).map(function(t){return t.trim().replace(/\.$/,"")}).filter(function(t){return t.length>1})}
     var t=text.replace(/ingr[ée]dients?\s*:/ig,",").replace(/\d+([.,]\d+)?\s*%/g," ");
     return t.split(/[,;.\n()\[\]:•]|\s-\s|\s\/\s/).map(function(s){return s.trim()}).filter(function(s){return s.length>1});
   }
@@ -598,6 +612,12 @@ header{padding-top:6px}
   CONS["Colorant capillaire"]="Allergies sévères possibles, vapeurs irritantes. Passage dans le sang faible.";
   CONS["Solvant ou base de vernis"]="Inhalation de solvants : maux de tête, nausées, irritation des voies respiratoires.";
   BEN["Dentifrice courant"]="Protège les dents et l'émail, aide contre les caries.";
+
+  CONS["Huile essentielle (nom français)"]="Certaines passent dans le sang du bébé. Selon l'huile : contractions, effets neurologiques ou hormonaux.";
+  CONS["Plante à usage prudent"]="Effets hormonaux, utérins ou toxiques possibles selon la plante. Données limitées pendant la grossesse.";
+  BEN["Ingrédient courant (nom français)"]="Hydrate, adoucit ou apaise la peau selon l'ingrédient.";
+  BEN["Savon doux"]="Nettoie en douceur. Un savon traditionnel convient aux peaux normales.";
+  BEN["Support (lingette, coton)"]="Support du produit, sans action sur la peau.";
 
   function ingCard(it){
     var c=el("div","ing "+(it.known?"p"+it.preg:"pn")),top=el("div","top"),b=el("b",null,it.known?it.name:it.tok);
