@@ -465,7 +465,7 @@ header{padding-top:6px}
   C(/\b(butylated hydroxyanisole|bha)\b/,"BHA (antioxydant)",1,"Antioxydant suspecté de perturber les hormones, devenu rare dans les cosmétiques.");
   C(/\b(paraffinum liquidum|mineral oil|petrolatum|ceresin|microcrystalline wax|paraffin|vaseline|ozokerite)\b/,"Huile minérale",1,"Dérivé du pétrole : certaines associations conseillent de l'éviter. Peu de preuves de danger en usage cosmétique.");
   C(/\b(sodium laureth sulfate|sodium lauryl sulfate|ammonium lauryl sulfate|sles|sls)\b/,"Sulfate moussant",1,"Irritant pour la peau ; pas de danger spécifique démontré pour la grossesse.");
-  C(/\b(parfum|fragrance|aroma)\b/,"Parfum",1,"Mélange non détaillé pouvant contenir des allergènes. Préférez un produit sans parfum.");
+  C(/\b(parfum|perfume|fragrance|aroma)\b/,"Parfum",1,"Mélange non détaillé pouvant contenir des allergènes. Préférez un produit sans parfum.");
   C(/\b(limonene|linalool|citronellol|geraniol|eugenol|coumarin|hexyl cinnamal|benzyl salicylate|benzyl alcohol|cinnamal|citral)\b/,"Allergène de parfum",1,"Peut être allergisant. À limiter si votre peau est sensible.");
   C(/\b(aluminium chlorohydrate|aluminum chlorohydrate|aluminium zirconium|potassium alum|alun|alumin(?:i)?um(?! (?:hydroxide|oxide|starch|stearate|silicate|dimyristate|distearate|calcium|magnesium|iron|powder|zirconium trichlorohydrex)))\b/,"Sel d'aluminium",1,"Évitez les sels d'aluminium (déodorants) sur une peau rasée ou abîmée (ANSM).");
   C(/\b(alcohol denat\.?|sd alcohol( \d+)?|ethanol|isopropyl alcohol|methanol)\b|^alcohol$/,"Alcool dénaturé",1,"Dessèche et irrite la peau. Pas de risque démontré par application, à limiter.");
@@ -616,6 +616,8 @@ header{padding-top:6px}
   C(/\b(calcium sodium borosilicate|manganese violet|al hydroxide|zinc chloride|tetrapotassium pyrophosphate|pentasodium triphosphate|disodium pyrophosphate|magnesium hydroxide|sodium silicate|sodium glycolate|erythorbic acid|potassium acesulfame|papain|bromelain)\b/,"Minéral, sel ou additif courant",0,"Courant (dentifrice, soins) ; pas d'alerte grossesse aux doses cosmétiques.");
   C(/\b(asiaticoside|madecassoside|madecassic acid|matrixyl|palmitoyl pentapeptide ?-? ?4|propolis extract|commiphora myrrha resin extract|krameria triandra root extract)\b/,"Actif apaisant ou peptide",0,"Courant ; vérifiez seulement une allergie aux produits de la ruche (propolis).");
   C(/(?<!hc |basic |disperse |acid |direct )\b(?:red|yellow|blue|green|orange|violet) ?\d+(?: lake)?\b/,"Colorant (laque)",0,"Colorant autorisé en cosmétique.");
+  C(/\b(sodium (?:lauroyl|cocoyl) isethionate|sodium isethionate|potassium coconut fatty acid|potassium cocoyl glycinate|peg ?-? ?\d+ (?:di)?laurate)\b/,"Tensioactif doux",0,"Lavant courant : compatible.");
+  C(/^ppg ?-? ?\d+$|\b(diisopropyl sebacate|dipotassium phosphate|polyglyceryl ?-? ?3 diisostearate|dicaprylyl ether)\b/,"Solvant, ester ou émulsifiant courant",0,"Courant ; pas d'alerte grossesse aux doses cosmétiques.");
 var DBC=DB;DB=DBF;
   var MODE="food";
 
