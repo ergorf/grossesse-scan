@@ -19,7 +19,7 @@ h1,h2{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f7f1ea">
+<meta name="theme-color" content="#fdeadd">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
 </head>
@@ -425,6 +425,42 @@ textarea,input[type=text],input[type=search],input[type=number],input[type=date]
 .empty .orb{background:radial-gradient(circle at 35% 30%,#fbe6dc,#f0d9d0)!important;color:#a86f66!important}
 .ptile .pic{border-radius:16px!important}
 .sec,.psec{color:#a8998f}
+
+/* ===== chaleur : bannière abricot, terracotta ===== */
+:root{--accent:#c96a50;--soft:#fbe6dc}
+.welcome{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px 20px;background:linear-gradient(145deg,#ffd9b3 0%,#f9b9a0 55%,#f19a8e 100%);color:#5a2f27;box-shadow:0 14px 30px rgba(201,106,80,.28)}
+.welcome .wdeco{position:absolute;right:-8px;top:-6px;width:150px;height:150px;opacity:.95}
+.w-hi{position:relative;font:700 30px/1.1 Georgia,"Iowan Old Style",serif;letter-spacing:-.01em}
+.w-sa{position:relative;margin-top:8px;font-size:15px;font-weight:600;max-width:78%}
+.w-tip{position:relative;margin-top:10px;font:italic 15px/1.4 Georgia,serif;color:#6e3a30;max-width:80%}
+.hero-t{font-size:24px!important}
+.hero-s{display:none!important}
+button.primary{background:linear-gradient(135deg,#d97a5c,#c25c4a)!important}
+.tabs button[aria-selected="true"]{background:transparent!important;color:#c25c4a!important}
+header .modes button[aria-pressed="true"]{color:#8a3f30!important}
+#acts .bigact::before{background:
+ linear-gradient(#f4a58a,#f4a58a) top left/26px 3px,linear-gradient(#f4a58a,#f4a58a) top left/3px 26px,
+ linear-gradient(#f4a58a,#f4a58a) top right/26px 3px,linear-gradient(#f4a58a,#f4a58a) top right/3px 26px,
+ linear-gradient(#f4a58a,#f4a58a) bottom left/26px 3px,linear-gradient(#f4a58a,#f4a58a) bottom left/3px 26px,
+ linear-gradient(#f4a58a,#f4a58a) bottom right/26px 3px,linear-gradient(#f4a58a,#f4a58a) bottom right/3px 26px;background-repeat:no-repeat}
+html,body{background:linear-gradient(180deg,#fdeadd 0,#fbf1e8 360px,#fbf1e8 100%) no-repeat #fbf1e8!important}
+.empty .orb{background:radial-gradient(circle at 35% 30%,#ffe3d3,#f8c7b4)!important;color:#c25c4a!important}
+
+/* ===== progression ===== */
+.wins{background:#fffaf4;border-radius:24px;padding:14px;box-shadow:0 6px 20px rgba(120,80,60,.08);display:flex;flex-direction:column;gap:12px}
+.w-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.w-st{background:#fdeee4;border-radius:18px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.w-st b{font:700 24px/1 Georgia,serif;color:#c25c4a}
+.w-st span{font-size:11px;color:#7a655d;line-height:1.2}
+.w-med{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.w-med::-webkit-scrollbar{display:none}
+.medal{flex:none;width:92px;border-radius:16px;background:#f3ebe4;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;opacity:.65}
+.medal.on{background:linear-gradient(160deg,#fff0d6,#fbd9c8);opacity:1}
+.medal .mi{font-size:24px}
+.medal b{font-size:12px;color:#5a3a32;line-height:1.15}
+.medal small{font-size:10.5px;color:#8a7468;line-height:1.15}
+
+#viewA .welcome{order:0}#viewA .hero{order:1}#viewA .wins{order:2}#viewA>.card{order:3}#viewA #result{order:4}
 </style>
 <main class="wrap">
   <header>
@@ -442,8 +478,22 @@ textarea,input[type=text],input[type=search],input[type=number],input[type=date]
   </div>
 
   <div id="viewA" role="tabpanel" class="list" style="gap:16px">
+    <section id="welcome" class="welcome" aria-label="Bienvenue">
+      <svg class="wdeco" viewBox="0 0 120 120" aria-hidden="true"><circle cx="86" cy="34" r="26" fill="#fff" fill-opacity=".35"/><circle cx="104" cy="82" r="14" fill="#fff" fill-opacity=".28"/><circle cx="62" cy="96" r="9" fill="#fff" fill-opacity=".3"/><path d="M60 78C40 64 34 52 42 44c6-6 14-3 18 3 4-6 12-9 18-3 8 8 2 20-18 34z" fill="#fff" fill-opacity=".85"/></svg>
+      <div class="w-hi" id="wHi">Bonjour</div>
+      <div class="w-sa" id="wSa"></div>
+      <div class="w-tip" id="wTip"></div>
+    </section>
+    <section class="wins" aria-label="Mes progrès">
+      <div class="w-row">
+        <div class="w-st"><b id="stStreak">1</b><span>jour d'affilée 🔥</span></div>
+        <div class="w-st"><b id="stScans">0</b><span>produits vérifiés 🔍</span></div>
+        <div class="w-st"><b id="stMed">0</b><span>médailles 🏅</span></div>
+      </div>
+      <div class="w-med" id="medals"></div>
+    </section>
     <section class="hero" aria-label="Accueil">
-      <div class="hero-t">Scanner</div><div class="hero-s">Prenez soin de vous, on vérifie le reste.</div>
+      <div class="hero-t">Scanner un produit</div>
             <div class="acts" id="acts">
         <button id="btnScan" type="button" class="bigact" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span class="vf-t">Scanner un code-barres</span><span class="vf-s">Touchez pour ouvrir la caméra</span></button>
         <div id="photoRow" hidden>
@@ -1079,7 +1129,7 @@ var DBC=DB;DB=DBF;
     if(unk.length){var d2=document.createElement("details");d2.open=true;d2.appendChild(el("summary","sec","Non référencés ("+unk.length+")"));var in2=el("div","list");unk.forEach(function(i){in2.appendChild(ingCard(i))});d2.appendChild(in2);resultEl.appendChild(d2)}
   }
 
-  $("go").addEventListener("click",function(){extra=null;render($("txt").value,false)});
+  $("go").addEventListener("click",function(){extra=null;render($("txt").value,false);if(($("txt").value||"").trim().length>3)bump()});
   $("clr").addEventListener("click",function(){$("txt").value="";extra=null;resultEl.innerHTML=EMPTY;$("readBox").hidden=true;$("txt").focus()});
 
 
@@ -1147,7 +1197,7 @@ var DBC=DB;DB=DBF;
     if(!t&&Array.isArray(pr.ingredients))t=pr.ingredients.map(function(i){return i&&i.text}).filter(Boolean).join(", ");
     return String(t).trim();
   }
-  function showProduct(pr,note){
+  function showProduct(pr,note){bump();
     var ing=ingOf(pr),name=[pr.product_name,pr.brands].filter(Boolean).join(" - ");
     extra=mkExtra(pr);
     if(!ing){$("txt").value="";$("photoHint").textContent="Produit trouvé"+(name?" ("+name+")":"")+", mais la base n'a pas sa liste d'ingrédients. Photographiez l'étiquette ou collez la liste.";render("",false);nudgePhoto();return}
@@ -1284,6 +1334,35 @@ var DBC=DB;DB=DBF;
   $("btnScan").addEventListener("click",startScan);
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$("btnScan").hidden=false;
   setTimeout(function(){try{histDraw()}catch(e){}},0);
+  /* accueil chaleureux : salutation, semaine, petit mot du jour */
+  var FRUIT={8:"une framboise",9:"une olive",10:"une fraise",11:"une figue",12:"un citron vert",13:"une pêche",14:"un citron",15:"une pomme",16:"un avocat",17:"une poire",18:"une patate douce",19:"une mangue",20:"une banane",21:"une carotte",22:"une papaye",23:"un pamplemousse",24:"un épi de maïs",25:"un chou-fleur",26:"une laitue",27:"un chou",28:"une aubergine",29:"une courge",30:"un concombre",31:"une noix de coco",32:"une courgette",33:"un ananas",34:"un melon",35:"un melon miel",36:"une laitue romaine",37:"une botte de blettes",38:"un poireau",39:"une pastèque mini",40:"une petite citrouille"};
+  var TIPS=["Respirez un grand coup : vous faites déjà du beau travail.","Un verre d'eau, un fruit, cinq minutes de calme. C'est un bon début.","Vous n'avez pas à tout contrôler. Vérifions ensemble ce qui compte.","Écoutez votre corps, il vous dit souvent ce dont il a besoin.","Prenez le temps de vous reposer, sans culpabiliser.","Une petite marche douce fait souvent du bien au moral.","Posez vos questions à votre sage-femme, aucune n'est inutile.","Vous êtes plus forte que vous ne le pensez."];
+  function welcome(){
+    var h=new Date().getHours(),hi=h<5?"Bonne nuit 🌙":h<12?"Bonjour ☀️":h<18?"Bon après-midi 🌷":"Bonsoir 🌙";
+    $("wHi").textContent=hi;
+    var c=null;try{c=curSA()}catch(e){}
+    var sa=$("wSa");
+    if(c){var f=FRUIT[c.sa];sa.textContent=c.sa+" SA"+(c.j?" + "+c.j+" j":"")+(f?" · votre bébé a environ la taille d'"+f+" 🌱":" 🌱")}
+    else sa.textContent="Renseignez vos dernières règles dans l'onglet RDV pour suivre votre semaine.";
+    var d=new Date();$("wTip").textContent=TIPS[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%TIPS.length];
+  }
+  setTimeout(function(){try{welcome()}catch(e){}},0);
+  /* progression : série de jours, produits vérifiés, médailles (tout reste sur l'appareil) */
+  var MED=[["🌱","Premier pas","1 produit vérifié",function(x){return x.n>=1}],["🔍","Curieuse","5 produits",function(x){return x.n>=5}],["🧴","Experte étiquettes","15 produits",function(x){return x.n>=15}],["🏆","Super vigilante","30 produits",function(x){return x.n>=30}],["🔥","Trois jours","3 jours d'affilée",function(x){return x.s>=3}],["🌟","Une semaine","7 jours d'affilée",function(x){return x.s>=7}],["💎","Un mois","30 jours d'affilée",function(x){return x.s>=30}]];
+  function streakTick(){
+    var t=iso(new Date()),st=sget("gs.streak",null)||{d:"",n:0};
+    if(st.d!==t){var y=iso(addDays(new Date(),-1));st={d:t,n:st.d===y?st.n+1:1};sset("gs.streak",st)}
+    return st.n;
+  }
+  function bump(){try{sset("gs.nscan",(sget("gs.nscan",0)||0)+1);winsDraw()}catch(e){}}
+  function winsDraw(){
+    var x={n:sget("gs.nscan",0)||0,s:(sget("gs.streak",null)||{n:1}).n},got=0,m=$("medals");m.textContent="";
+    MED.forEach(function(d){var ok=d[3](x);if(ok)got++;var c=el("div","medal"+(ok?" on":""));c.appendChild(el("span","mi",ok?d[0]:"🔒"));c.appendChild(el("b",null,d[1]));c.appendChild(el("small",null,d[2]));m.appendChild(c)});
+    $("stStreak").textContent=x.s;$("stScans").textContent=x.n;$("stMed").textContent=got+"/"+MED.length;
+  }
+  setTimeout(function(){try{streakTick();winsDraw()}catch(e){}},0);
+
+
 
   /* photo d'étiquette lue par Claude, puis analyse locale */
   var sample=null,realSample=null;
