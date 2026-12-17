@@ -598,6 +598,24 @@ header{padding-top:6px}
   C(/\b(disodium lauryl sulfosuccinate|disodium cocoyl sulfosuccinate|sodium methyl (?:oleoyl|cocoyl|lauroyl) taurate|cocamide mipa|cocamide mea sulfate|lauryl sulfoacetate|sodium lauroyl lactylate|sodium lauroyl methyl isethionate)\b/,"Tensioactif",0,"Lavant courant : compatible.");
   C(/\b(oat kernel extract|oryza sativa \w+( \w+)?|rice bran oil|rice bran extract|rice water|rice extract)\b/,"Extrait ou huile de céréale",0,"Courant ; vérifiez seulement vos allergies.");
   C(/\b(capsicum annuum( \w+)?( extract)?|capsicum frutescens( \w+)?( extract)?|capsaicin)\b/,"Piment (rubéfiant)",1,"Peut irriter ou chauffer la peau ; évitez sur peau sensible.");
+  C(/\b(bis ?-? ?ethylhexyloxyphenol methoxyphenyl triazine|bemotrizinol|methylene bis ?-? ?benzotriazolyl tetramethylbutylphenol|bisoctrizole|tris ?-? ?biphenyl triazine|phenylbenzimidazole sulfonic acid|ensulizole|terephthalylidene dicamphor sulfonic acid|ecamsule|diethylamino hydroxybenzoyl hexyl benzoate)\b/,"Filtre UV chimique",1,"Absorbé par la peau : par précaution, préférez les filtres minéraux (oxyde de zinc, dioxyde de titane).");
+  C(/\b(disperse black 9|2 ?-? ?amino ?-? ?3 ?-? ?hydroxypyridine|hydroxyethyl ?-? ?3_4 ?-? ?methylenedioxyaniline hcl|6 ?-? ?hydroxyindole|ammonium hydroxide)\b|^peroxide$/,"Ingrédient de coloration capillaire",1,"Avis divers : certains conseillent d'attendre le 2e trimestre. Aérez, portez des gants, évitez le contact prolongé.");
+  C(/\b(calcium hydroxide|lithium hydroxide|guanidine carbonate|sodium bromate)\b/,"Défrisant ou permanente",1,"Défrisage et permanente : à éviter ou à reporter, par précaution (produits irritants).");
+  C(/\b(granactive retinoid|retinyl retinoate)\b/,"Rétinol et dérivés de la vitamine A",2,"Déconseillé pendant la grossesse (soins anti-âge, anti-taches, anti-acné). Demandez conseil à votre médecin.");
+  C(/\b(mequinol|4 ?-? ?methoxyphenol)\b/,"Dépigmentant (mequinol)",2,"Éclaircissant de type médicament : ne l'utilisez pas sans avis médical.");
+  C(/^alum$/,"Sel d'aluminium",1,"Évitez les sels d'aluminium (déodorants) sur une peau rasée ou abîmée (ANSM).");
+  C(/\bxylene\b/,"Xylène (solvant)",2,"Solvant volatil : évitez, surtout les vernis ou colles anciens ou hors Europe.");
+  C(/\b(trimethylbenzoyl diphenylphosphine oxide|tpo)\b/,"TPO (vernis semi-permanent)",2,"Classé toxique pour la reproduction : évitez les vernis et gels qui en contiennent.");
+  C(/\b(triphenyl phosphate|tphp)\b/,"Triphényl phosphate",1,"Plastifiant de vernis suspecté de perturber les hormones : évitez si possible.");
+  C(/\b(hydroxyethyl methacrylate|isobornyl methacrylate|methacrylic acid|hema|ethyl cyanoacrylate|methyl methacrylate(?! ?crosspolymer))\b/,"Résine d'ongles (méthacrylate)",1,"Allergisant (ongles en gel, colle) : aérez et évitez le contact avec la peau.");
+  C(/\bsodium chlorite\b/,"Oxydant buccal",1,"Utilisé en bain de bouche blanchissant : ne pas avaler, rincez bien.");
+  C(/\b(polyhexamethylene biguanide|phmb|polyaminopropyl biguanide)\b/,"Conservateur (biguanide)",0,"Conservateur courant (lingettes, démaquillants) ; pas d'alerte grossesse aux doses cosmétiques.");
+  C(/\b(triethoxycaprylylsilane|c12 ?-? ?15 alkyl benzoate|coco ?-? ?caprylate(?: ?\/ ?caprate)?|cetearyl isononanoate|octyldodecyl stearoyl stearate|trimethylolpropane triisostearate|diisostearyl malate|triisostearin|tridecyl trimellitate|bis ?-? ?diglyceryl polyacyladipate ?-? ?2|polyglyceryl ?-? ?4 isostearate|shorea robusta seed butter|hydrogenated (?:coco|palm) ?-? ?glycerides|1_2 ?-? ?(?:hexanediol|pentanediol|octanediol)|1_3 ?-? ?propanediol|calcium stearate|zinc lactate|zinc ricinoleate|oleyl alcohol|lauryl alcohol|trimethylpentanediyl dibenzoate|dimethyl isosorbide|ethoxydiglycol|propylene carbonate|vanillin|menthoxypropanediol|phthalic anhydride\/trimellitic anhydride\/glycols copolymer)\b/,"Ester, huile ou solvant cosmétique",0,"Courant en cosmétique ; pas d'alerte grossesse aux doses habituelles.");
+  C(/\b(cetearyl glucoside|potassium cetyl phosphate|poloxamer ?\d+|ppg ?-? ?\d+ (?:butyl|myristyl) ether|peg ?-? ?\d+ caprylic ?\/ ?capric glycerides|methyl gluceth ?-? ?\d+)\b|^peg ?-? ?\d+$/,"Émulsifiant",0,"Courant ; pas d'alerte grossesse aux doses cosmétiques.");
+  C(/\b(acrylates ?\/ ?c10 ?-? ?30 alkyl acrylate crosspolymer|methyl methacrylate crosspolymer|pvm ?\/ ?ma copolymer|polyvinylmethylether ?\/ ?maleic acid copolymer|quaternium ?-? ?18|corn starch modified|arrowroot powder|maranta arundinacea root powder|sodium polyglutamate|beta ?-? ?glucan|hydroxyproline|cassia obovata leaf powder)\b/,"Texture, polymère ou actif doux",0,"Courant ; pas d'alerte grossesse aux doses cosmétiques.");
+  C(/\b(calcium sodium borosilicate|manganese violet|al hydroxide|zinc chloride|tetrapotassium pyrophosphate|pentasodium triphosphate|disodium pyrophosphate|magnesium hydroxide|sodium silicate|sodium glycolate|erythorbic acid|potassium acesulfame|papain|bromelain)\b/,"Minéral, sel ou additif courant",0,"Courant (dentifrice, soins) ; pas d'alerte grossesse aux doses cosmétiques.");
+  C(/\b(asiaticoside|madecassoside|madecassic acid|matrixyl|palmitoyl pentapeptide ?-? ?4|propolis extract|commiphora myrrha resin extract|krameria triandra root extract)\b/,"Actif apaisant ou peptide",0,"Courant ; vérifiez seulement une allergie aux produits de la ruche (propolis).");
+  C(/(?<!hc |basic |disperse |acid |direct )\b(?:red|yellow|blue|green|orange|violet) ?\d+(?: lake)?\b/,"Colorant (laque)",0,"Colorant autorisé en cosmétique.");
 var DBC=DB;DB=DBF;
   var MODE="food";
 
@@ -650,6 +668,13 @@ var DBC=DB;DB=DBF;
     "Lilial (parfum)":"Classé toxique pour la reproduction : risque pour la fertilité et le développement du fœtus.",
     "Formaldéhyde":"Irritant, allergisant et cancérogène. Les vapeurs inhalées (vernis, durcisseurs) sont le principal risque.",
     "Toluène":"Toxique pour la reproduction : retard de croissance et malformations possibles en cas d'exposition forte, surtout par inhalation.",
+    "Défrisant ou permanente":"Produits irritants et vapeurs désagréables ; passage dans le sang faible mais peu de données chez la femme enceinte.",
+    "Dépigmentant (mequinol)":"Fortement absorbé par la peau, sans données de sécurité pendant la grossesse.",
+    "Xylène (solvant)":"Les vapeurs peuvent donner maux de tête et vertiges. Évitez les pièces mal aérées.",
+    "TPO (vernis semi-permanent)":"Classé toxique pour la reproduction en Europe : évitez le contact répété avec la peau.",
+    "Triphényl phosphate":"Peut perturber les hormones ; données limitées chez la femme enceinte.",
+    "Résine d'ongles (méthacrylate)":"Allergies de la peau et irritation des voies respiratoires si la pièce est mal aérée.",
+    "Oxydant buccal":"Irritation de la bouche si on l'avale ou si on le garde trop longtemps.",
     "Hydroquinone":"Fortement absorbée par la peau, sans données de sécurité pendant la grossesse. Peut aussi tacher la peau durablement.",
     "Métal toxique (mercure, plomb)":"Neurotoxique : risque pour le cerveau du fœtus.",
     "Bisphénol A":"Perturbateur endocrinien : effets suspectés sur le développement du bébé.",
