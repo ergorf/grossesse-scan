@@ -2293,7 +2293,7 @@ var DBC=DB;DB=DBF;
         ut.textContent="Recherche de la dernière version…";up.disabled=true;
         var jobs=[];
         if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
-        if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));
+        if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("grossesse-")===0}).map(function(k){return caches.delete(k)}))}));
         Promise.all(jobs).then(function(){ut.textContent="Mise à jour effectuée. Rechargement…";setTimeout(function(){location.reload()},500)}).catch(function(){ut.textContent="Mise à jour impossible. Fermez puis rouvrez l'app deux fois.";up.disabled=false});
       });
       fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/grossesse-v(\d+)/);if(m)ut.textContent="Dernière version disponible : v"+m[1]+". Vos données sont conservées."}).catch(function(){});
