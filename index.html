@@ -2288,7 +2288,7 @@ var DBC=DB;DB=DBF;
         var tr=days<91?"1er trimestre":days<189?"2e trimestre":"3e trimestre";l.appendChild(el("span","ptri",tr+" · encore environ "+Math.max(0,Math.ceil((287-days)/7))+" semaines"))}
       else l.appendChild(el("span",null,"Date des dernières règles à vérifier dans le Journal."))}
     else l.appendChild(el("span",null,"Indiquez la date de vos dernières règles dans l'onglet RDV : on suivra votre grossesse ensemble."));
-    c.appendChild(l);var r=el("div","pw");r.appendChild(el("b",null,"💧 "+n+" / 8"));r.appendChild(el("span",null,"verres"));c.appendChild(r);t.appendChild(c);
+    c.appendChild(l);t.appendChild(c);
     plusBadge("pb6",n+" / 8",n>=8);
     var bag=sget("gs.bag",{})||{},bt=0,bo=0;BAG.forEach(function(g){g[1].forEach(function(i){bt++;if(bag[i])bo++})});plusBadge("pb0",bo+" / "+bt,bo===bt);
     var dm=sget("gs.dem",{})||{},dt2=0,dd=0;DEM.forEach(function(g){g[1].forEach(function(i){dt2++;if(dm[i])dd++})});plusBadge("pb9",dd+" / "+dt2,dd===dt2);
