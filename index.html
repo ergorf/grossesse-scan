@@ -688,6 +688,20 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
 .obfa{display:block;margin:6px 0 10px;font-size:13.5px;color:#c25c4a;font-weight:600;text-decoration:underline}
 .dfam{margin-top:12px;font-size:13.5px;color:#5a3a30}
 .dfam .dalt{margin-top:8px}
+
+/* ajouts : actions plat, rappels, apparence */
+.dact{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dact button{border:0;background:#f7ebe4!important;color:#8a5a4a!important;border-radius:99px;font-size:13px;padding:6px 12px;min-height:34px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#4a3a34;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.rembar{position:fixed;left:10px;right:10px;top:10px;z-index:80;display:flex;flex-direction:column;gap:6px}
+.remi{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff7e6;border:1px solid #e3c98f;border-left:5px solid #d4b483;border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:15px;color:#4a3a34}
+.remi button{border:0;background:#a86f66;color:#fff;border-radius:99px;padding:6px 16px;min-height:34px}
+.obfa{display:block;margin-top:8px;color:#a86f66;font-size:14px;text-decoration:underline}
+html.dk{filter:invert(.9) hue-rotate(180deg);background:#fff}
+html.dk img,html.dk video,html.dk canvas,html.dk svg,html.dk .pic{filter:invert(1) hue-rotate(180deg)}
+html.fs1 body{zoom:1.12}
+html.fs2 body{zoom:1.25}
 </style>
 <main class="wrap">
   <header>
@@ -2307,9 +2321,12 @@ var DBC=DB;DB=DBF;
     pbm:["🕊️","Moral et vécu","Votre moral, votre vécu",function(){plusMoral()},"#b79ab5"],
     pbs:["🤰","Symptômes","Ce qui est normal, ou non",function(){plusSym()},"#e3a07a"],
     pbp:["🔎","Chercher un plat","Plus de 300 plats et sauces",function(){plusDishes()},"#e3a07a"],
+    pbn:["🔔","Rappels","Vitamines, rendez-vous…",function(){plusRem()},"#d4b483"],
+    pbo:["🎨","Apparence","Thème et taille du texte",function(){plusLook()},"#86b0aa"],
+    pbq:["📚","Sources","D'où viennent les repères",function(){plusSrc()},"#8fae8a"],
     pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#cf7f78"]
   };
-  var PG=[["Au fil des jours",["pbk","pb4","pb6","pbb","pbp","pbr","pb7","pb2","pb5"]],["Prendre soin de vous",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée de bébé",["pb9","pbc","pbe","pb0"]],["Le grand jour",["pba","pb1"]],["Et après, bébé est là",["pbd","pbm"]]];
+  var PG=[["Au fil des jours",["pbk","pb4","pb6","pbb","pbp","pbr","pb7","pb2","pb5","pbn"]],["Prendre soin de vous",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée de bébé",["pb9","pbc","pbe","pb0"]],["Le grand jour",["pba","pb1"]],["Et après, bébé est là",["pbd","pbm"]],["L'app",["pbo","pbq"]]];
   function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
   function plusBox(name){
     var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
@@ -2571,12 +2588,15 @@ var DBC=DB;DB=DBF;
     var out=el("div","dsout");w.appendChild(out);
     function nrm(x){return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
     function draw(){
-      out.textContent="";var f=nrm(q.value.trim());if(!f)return;
+      out.textContent="";var f=nrm(q.value.trim());
+      if(!f){var fv=dfav();if(fv.length){out.appendChild(el("div","hint","★ Vos favoris"));var fr=el("div","dalt");fv.slice(0,12).forEach(function(x){var t=el("button",null,x);t.type="button";t.addEventListener("click",function(){q.value=x;draw()});fr.appendChild(t)});out.appendChild(fr)}
+        var rc=sget("gs.drec",[]);if(Array.isArray(rc)&&rc.length){out.appendChild(el("div","hint","Recherches récentes"));var rr=el("div","dalt");rc.slice(0,8).forEach(function(x){var t=el("button",null,x);t.type="button";t.addEventListener("click",function(){q.value=x;draw()});rr.appendChild(t)});out.appendChild(rr)}
+        return}
       var l=FDISH.filter(function(d){return nrm(d[0]).indexOf(f)>-1}).concat(DISH.filter(function(d){return nrm(d[1]).indexOf(f)>-1}).map(function(d){return [d[1],d[2],d[3]]})).slice(0,6);
       if(!l.length){out.appendChild(el("div","hint","Aucun plat trouvé. Dans le doute : bien cuit, pasteurisé, bien lavé."));return}
-      l.forEach(function(d){var r=el("div","dres");r.appendChild(el("b",null,d[0]));r.appendChild(el("span","dv v"+d[1],["Généralement compatible","À vérifier","À éviter"][d[1]]));r.appendChild(el("p","dnote",d[2]));out.appendChild(r)});
+      l.forEach(function(d){var r=el("div","dres");r.appendChild(el("b",null,d[0]));r.appendChild(el("span","dv v"+d[1],["Généralement compatible","À vérifier","À éviter"][d[1]]));r.appendChild(el("p","dnote",d[2]));r.appendChild(dishActions(d[0],d[1],d[2]));out.appendChild(r)});
     }
-    q.addEventListener("input",draw);if(startQ){q.value=startQ;draw()}
+    q.addEventListener("input",draw);q.addEventListener("change",function(){var v=q.value.trim();if(v.length>2)drecent(v)});if(startQ){q.value=startQ;draw()}
     card.appendChild(w);card.__q=q;card.__draw=draw;
   }
   function dishShow(url,res){
@@ -2589,7 +2609,7 @@ var DBC=DB;DB=DBF;
     function pick(k,sure){
       var d=DISH[res[k].k],pc=Math.round(res[k].p*100);
       tx.textContent="";tx.appendChild(el("span","dq",sure?"Ce plat ressemble à":"Je ne suis pas sûr, peut-être"));tx.appendChild(el("b","dn",d[1]));tx.appendChild(el("span","dp",pc+" % de confiance"));
-      info.textContent="";info.appendChild(el("div","dv v"+d[2],["Généralement compatible","À vérifier","À éviter"][d[2]]));info.appendChild(el("p","dnote",d[3]));
+      info.textContent="";info.appendChild(el("div","dv v"+d[2],["Généralement compatible","À vérifier","À éviter"][d[2]]));info.appendChild(el("p","dnote",d[3]));info.appendChild(dishActions(d[1],d[2],d[3]));
     }
     pick(0,res[0].p>=.4);card.appendChild(info);if(res[0].p<.25)card.appendChild(el("div","hint","Reconnaissance peu fiable pour cette photo : essayez de la reprendre de plus près, bien éclairée, avec le plat entier au centre, ou cherchez le plat ci-dessous."));
     var alt=el("div","dalt");alt.appendChild(el("span",null,"Autres possibilités :"));
@@ -2636,10 +2656,93 @@ var DBC=DB;DB=DBF;
     c.appendChild(ok);c.appendChild(lt);o.appendChild(c);document.body.appendChild(o);
   }
   setTimeout(function(){try{onbShow()}catch(e){}},700);
+  /* ===== favoris, partage, suivi, rappels, apparence, sources ===== */
+  function dfav(){var l=sget("gs.dfav",[]);return Array.isArray(l)?l:[]}
+  function dtoggleFav(n){var l=dfav(),i=l.indexOf(n);if(i>-1)l.splice(i,1);else l.unshift(n);sset("gs.dfav",l.slice(0,60));return i===-1}
+  function drecent(n){var l=sget("gs.drec",[]);if(!Array.isArray(l))l=[];var i=l.indexOf(n);if(i>-1)l.splice(i,1);l.unshift(n);sset("gs.drec",l.slice(0,12))}
+  function toast(t){var o=$("toast");if(!o){o=el("div","toast");o.id="toast";document.body.appendChild(o)}o.textContent=t;o.classList.add("on");clearTimeout(o.__t);o.__t=setTimeout(function(){o.classList.remove("on")},2600)}
+  function shareTxt(t){
+    if(navigator.share){navigator.share({title:"Vérificateur grossesse",text:t}).catch(function(){});return}
+    try{navigator.clipboard.writeText(t).then(function(){toast("Copié dans le presse-papiers")},function(){toast("Copie impossible")})}catch(e){toast("Partage non disponible")}
+  }
+  function dishTxt(n,v,note){return n+" : "+["généralement compatible","à vérifier","à éviter"][v]+". "+note+" (repère indicatif, pas un avis médical)"}
+  function dishTrack(n){
+    var o=getDay();o.d.items.push({name:n+" (plat)",kcal:0,sug:0,salt:0,fib:0,prot:0,fat:0});saveDay(o);toast("Ajouté au suivi du jour (sans calories)")
+  }
+  function dishActions(n,v,note){
+    var a=el("div","dact"),f=el("button",null,dfav().indexOf(n)>-1?"★ Favori":"☆ Favori");f.type="button";
+    f.addEventListener("click",function(){var on=dtoggleFav(n);f.textContent=on?"★ Favori":"☆ Favori";toast(on?"Ajouté aux favoris":"Retiré des favoris")});
+    var s=el("button",null,"Partager");s.type="button";s.addEventListener("click",function(){shareTxt(dishTxt(n,v,note))});
+    var t=el("button",null,"Ajouter au suivi");t.type="button";t.addEventListener("click",function(){dishTrack(n)});
+    a.appendChild(f);a.appendChild(s);a.appendChild(t);return a;
+  }
+  /* rappels */
+  function remList(){var l=sget("gs.rem",[]);return Array.isArray(l)?l:[]}
+  function remFire(r){
+    var bar=$("remBar");if(!bar){bar=el("div","rembar");bar.id="remBar";document.body.appendChild(bar)}
+    var d=el("div","remi");d.appendChild(el("span",null,"🔔 "+r.n));var ok=el("button",null,"OK");ok.type="button";ok.addEventListener("click",function(){d.remove()});d.appendChild(ok);bar.appendChild(d);
+    try{if(window.Notification&&Notification.permission==="granted"){if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(g){g.showNotification("Rappel",{body:r.n,icon:"icon-192.png"})}).catch(function(){new Notification("Rappel",{body:r.n})});else new Notification("Rappel",{body:r.n})}}catch(e){}
+  }
+  function remCheck(){
+    try{var now=new Date(),td=dkey(now),hm=pad(now.getHours())+":"+pad(now.getMinutes()),l=remList(),ch=false,due=[];
+      l.forEach(function(r){if(r.once){if(!r.done&&(r.d<td||(r.d===td&&r.t<=hm))){due.push(r);r.done=1;ch=true}}else if(r.t<=hm&&r.l!==td){due.push(r);r.l=td;ch=true}});
+      if(ch)sset("gs.rem",l);due.forEach(remFire)}catch(e){}
+  }
+  setTimeout(function(){remCheck();setInterval(remCheck,60000)},1500);
+  function plusRem(){
+    var b=plusBox("pbn"),l=remList();
+    var c=el("div","scard");c.appendChild(el("b",null,"Nouveau rappel"));
+    var i1=document.createElement("input");i1.type="text";i1.maxLength=60;i1.placeholder="Ex. Acide folique";i1.className="pinp";i1.setAttribute("aria-label","Texte du rappel");c.appendChild(i1);
+    var r=el("div","row"),i2=document.createElement("input");i2.type="time";i2.value="09:00";i2.className="pinp";i2.setAttribute("aria-label","Heure");
+    var se=document.createElement("select");se.className="pinp";[["d","Tous les jours"],["o","Une seule fois"]].forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];se.appendChild(o)});
+    var i3=document.createElement("input");i3.type="date";i3.className="pinp";i3.value=iso(new Date());i3.hidden=true;i3.setAttribute("aria-label","Date");
+    se.addEventListener("change",function(){i3.hidden=se.value!=="o"});
+    r.appendChild(i2);r.appendChild(se);c.appendChild(r);c.appendChild(i3);
+    var ad=el("button","primary","Ajouter le rappel");ad.type="button";
+    ad.addEventListener("click",function(){var n=i1.value.trim();if(!n||!i2.value)return;var o=remList();o.push(se.value==="o"?{n:n.slice(0,60),t:i2.value,once:1,d:i3.value||iso(new Date()),done:0}:{n:n.slice(0,60),t:i2.value,once:0,l:""});sset("gs.rem",o);remCheck();plusRem()});
+    c.appendChild(ad);
+    var pr=el("div","dalt");pr.appendChild(el("span",null,"Idées :"));
+    [["Acide folique","09:00"],["Vitamine D","09:00"],["Vitamines de grossesse","12:30"],["Prendre ma tension","18:00"]].forEach(function(x){var t=el("button",null,x[0]);t.type="button";t.addEventListener("click",function(){i1.value=x[0];i2.value=x[1]});pr.appendChild(t)});c.appendChild(pr);
+    b.appendChild(c);
+    if(l.length){var li=el("div","scard");li.appendChild(el("b",null,"Mes rappels"));l.forEach(function(x,k){var d=el("div","rdv"),t=el("div","t");t.appendChild(el("b",null,x.n));t.appendChild(el("span",null,x.once?(x.d+" à "+x.t+(x.done?" · passé":"")):("Tous les jours à "+x.t)));var rm=el("button","pstar","✕");rm.type="button";rm.setAttribute("aria-label","Supprimer");rm.addEventListener("click",function(){var o=remList();o.splice(k,1);sset("gs.rem",o);plusRem()});d.appendChild(t);d.appendChild(rm);li.appendChild(d)});b.appendChild(li)}
+    var n=el("div","scard");n.appendChild(el("b",null,"Notifications"));
+    var st=window.Notification?Notification.permission:"non pris en charge";
+    n.appendChild(el("div","hint","État : "+(st==="granted"?"autorisées":st==="denied"?"refusées (à changer dans les réglages du téléphone)":st==="default"?"non demandées":st)+"."));
+    if(window.Notification&&st==="default"){var nb=el("button",null,"Autoriser les notifications");nb.type="button";nb.addEventListener("click",function(){Notification.requestPermission().then(function(){plusRem()})});n.appendChild(nb)}
+    b.appendChild(n);
+    b.appendChild(el("div","limits")).appendChild(document.createTextNode("Limite : les rappels s'affichent quand l'app est ouverte (bandeau et notification). Une web app ne peut pas, de façon fiable, sonner quand elle est fermée, surtout sur iPhone. Pour une alarme garantie, utilisez aussi l'app Horloge ou Rappels du téléphone."));
+  }
+  /* apparence */
+  function applyLook(){
+    try{var th=sget("gs.theme","auto"),dk=th==="dark"||(th==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),h=document.documentElement;
+      h.classList.toggle("dk",!!dk);h.classList.remove("fs1","fs2");var f=sget("gs.fs",0);if(f===1)h.classList.add("fs1");if(f===2)h.classList.add("fs2")}catch(e){}
+  }
+  setTimeout(applyLook,0);
+  function plusLook(){
+    var b=plusBox("pbo"),c=el("div","scard");c.appendChild(el("b",null,"Thème"));var r=el("div","nstabs");
+    [["auto","Auto"],["light","Clair"],["dark","Sombre"]].forEach(function(x){var t=el("button",sget("gs.theme","auto")===x[0]?"on":null,x[1]);t.type="button";t.addEventListener("click",function(){sset("gs.theme",x[0]);applyLook();plusLook()});r.appendChild(t)});c.appendChild(r);
+    c.appendChild(el("b",null,"Taille du texte"));var r2=el("div","nstabs");
+    [[0,"Normale"],[1,"Grande"],[2,"Très grande"]].forEach(function(x){var t=el("button",sget("gs.fs",0)===x[0]?"on":null,x[1]);t.type="button";t.addEventListener("click",function(){sset("gs.fs",x[0]);applyLook();plusLook()});r2.appendChild(t)});c.appendChild(r2);
+    c.appendChild(el("div","hint","Le mode sombre est une adaptation automatique des couleurs : certaines zones peuvent paraître moins soignées."));
+    b.appendChild(c);
+  }
+  /* sources */
+  function plusSrc(){
+    var b=plusBox("pbq");
+    b.appendChild(el("div","hint","Les verdicts de l'app sont mes appréciations, construites autour de ces repères officiels. Je n'ai pas recoupé chaque plat un par un."));
+    var s=el("div","scard");s.appendChild(el("b",null,"Ce que disent les sources"));
+    var u=document.createElement("ul");
+    ["Listériose : éviter en particulier les produits à base de lait cru, la charcuterie et les poissons fumés (Santé publique France, Manger Bouger).","Toxoplasmose et listériose : bien cuire viandes, poissons et œufs ; laver légumes et fruits ; éviter les fromages au lait cru.","Poisson : en profiter pour les oméga-3 et l'iode, mais bien cuit ; limiter les poissons prédateurs sauvages riches en méthylmercure, comme le thon (ANSES).","Poisson cru : risque de parasites et d'infections, à éviter pendant la grossesse (sante.fr)."].forEach(function(x){u.appendChild(el("li",null,x))});
+    s.appendChild(u);b.appendChild(s);
+    var l=el("div","scard");l.appendChild(el("b",null,"Pages à consulter"));
+    [["Santé publique France : aliments à éviter enceinte","https://www.sante.fr/node/7070507"],["Santé publique France : aliments à limiter ou éviter","https://www.sante.fr/node/800433"],["Santé publique France : la listériose","https://www.santepubliquefrance.fr/listeriose/la-maladie"],["ANSES : manger du poisson, pourquoi et comment","https://www.anses.fr/fr/article/manger-du-poisson-pourquoi-comment"],["ANSES : repères alimentaires grossesse et allaitement (avis)","https://www.anses.fr/fr/system/files/NUT2017SA0141.pdf"]].forEach(function(x){var a=document.createElement("a");a.href=x[1];a.target="_blank";a.rel="noopener";a.className="obfa";a.textContent=x[0];l.appendChild(a)});
+    b.appendChild(l);
+    b.appendChild(el("div","hint","Limite : ces pages peuvent évoluer. Pour votre situation, votre médecin ou votre sage-femme décide."));
+  }
   function plusDishes(){
     var b=plusBox("pbp"),c=el("div","scard");
     c.appendChild(el("div","hint","Tapez un plat, une sauce ou un aliment : l'app donne un repère pour la grossesse. Plus de 300 plats, surtout français."));
-    dishSearch(c);b.appendChild(c);
+    dishSearch(c);c.__draw();b.appendChild(c);
     var l=el("div","scard");l.appendChild(el("b",null,"Idées de recherche"));var r=el("div","dalt");
     ["quiche","raclette","tartiflette","sushi","tiramisu","brie","pâté","steak","œuf","mayonnaise","saumon fumé","couscous","crêpe","café"].forEach(function(x){var t=el("button",null,x);t.type="button";t.addEventListener("click",function(){var q=c.__q;q.value=x;c.__draw();q.scrollIntoView({block:"center"})});r.appendChild(t)});
     l.appendChild(r);b.appendChild(l);
