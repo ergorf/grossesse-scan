@@ -640,6 +640,11 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
 #result>.empty{display:none!important}
 #pb5{display:none!important}
 #pgrid>div:nth-of-type(1):not([id]){display:none!important}
+.illw{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}
+.ill{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-radius:26px;padding:6px 8px 6px 20px;min-height:104px;overflow:hidden;box-shadow:0 8px 20px rgba(150,90,70,.1)}
+.ill b{display:block;font:700 19px/1.15 Georgia,serif;color:#5a2f27}
+.ill span.il-s{display:block;margin-top:4px;font-size:13px;color:#8a5a4f}
+.ill svg{width:120px;height:100px;flex:none}
 </style>
 <main class="wrap">
   <header>
@@ -2256,6 +2261,14 @@ var DBC=DB;DB=DBF;
     var qa=el("div","pqa");
     [["pb4","📓","Journal"],["pb1","⏱️","Contractions"],["pbs","🤰","Symptômes"],["pb8","🚨","Urgences"]].forEach(function(q){var b=el("button","pq");b.type="button";b.appendChild(el("span","pqi",q[1]));b.appendChild(el("span",null,q[2]));b.addEventListener("click",function(){plusGo(q[0])});qa.appendChild(b)});
     t.appendChild(qa);
+    var ILL=[
+      ["pb1","Contractions","Chronométrer, sans stress","#fde6d6","#f7c9b4",'<svg viewBox="0 0 120 100" aria-hidden="true"><circle cx="64" cy="58" r="30" fill="#fff" fill-opacity=".8" stroke="#c9694f" stroke-width="4"/><rect x="56" y="14" width="16" height="8" rx="3" fill="#c9694f"/><path d="M64 58V40M64 58l12 8" stroke="#c9694f" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="64" cy="58" r="4" fill="#c9694f"/><path d="M20 44c-6 8-6 22 0 30M10 38c-10 12-10 32 0 44" stroke="#e3a07a" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>'],
+      ["pb0","Sac maternité","Votre valise, point par point","#fbe0e4","#f3bfcb",'<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M46 34v-8a6 6 0 016-6h16a6 6 0 016 6v8" stroke="#a8566a" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="24" y="34" width="72" height="50" rx="14" fill="#d98c9a"/><rect x="24" y="52" width="72" height="6" fill="#fff" fill-opacity=".35"/><path d="M60 78c-9-6-14-11-14-16a7 7 0 0114-2 7 7 0 0114 2c0 5-5 10-14 16z" fill="#fff" fill-opacity=".92" transform="translate(0 -12) scale(1 1)"/><circle cx="102" cy="26" r="4" fill="#fff" fill-opacity=".8"/><circle cx="14" cy="70" r="3" fill="#fff" fill-opacity=".8"/></svg>'],
+      ["pbc","Prénoms","Vos idées et favoris","#f1e6f6","#dcc8ea",'<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M78 16a36 36 0 100 68 30 30 0 010-68z" fill="#b79ab5"/><path d="M92 30l2.6 6 6.4.6-4.8 4.2 1.4 6.2-5.6-3.3-5.6 3.3 1.4-6.2-4.8-4.2 6.4-.6z" fill="#fff" fill-opacity=".9"/><circle cx="104" cy="66" r="3" fill="#fff" fill-opacity=".8"/><circle cx="26" cy="22" r="2.6" fill="#fff" fill-opacity=".8"/><path d="M40 76c-6-4-9-7-9-10.5a4.5 4.5 0 019-1.5 4.5 4.5 0 019 1.5c0 3.500-3 6.500-9 10.500z" fill="#fff" fill-opacity=".85"/></svg>']
+    ];
+    var iw=el("div","illw");
+    ILL.forEach(function(x){var b=el("button","ill");b.type="button";b.style.background="linear-gradient(135deg,"+x[3]+","+x[4]+")";var d=el("div");d.appendChild(el("b",null,x[1]));d.appendChild(el("span","il-s",x[2]));b.appendChild(d);var h=document.createElement("span");h.innerHTML=x[5];b.appendChild(h.firstChild);b.addEventListener("click",function(){plusGo(x[0])});iw.appendChild(b)});
+    t.appendChild(iw);
     var d=sget("gs.ddr",null),days=-1,tri=-1;
     if(d){var dt=new Date(d+"T12:00:00");days=Math.floor((Date.now()-dt.getTime())/86400000);if(isNaN(days)||days<0||days>300)days=-1}
     if(days>=0){
