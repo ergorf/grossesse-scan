@@ -476,6 +476,12 @@ html,body{background:linear-gradient(180deg,#fdeadd 0,#fbf1e8 360px,#fbf1e8 100%
 #acts #photoRow .act span{display:none!important}
 #acts #photoRow .act,#acts #btnImg{min-height:48px!important}
 #acts #photoRow .act svg{width:30px!important;height:30px!important;padding:5px}
+
+.vfrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vfrow .bigact[hidden]{display:none!important}
+#acts .vfrow .bigact{min-height:96px!important}
+#acts .vfrow .bigact .vf-t{font-size:15px}
+#acts .vfrow .bigact{grid-column:auto!important}
 </style>
 <main class="wrap">
   <header>
@@ -510,7 +516,7 @@ html,body{background:linear-gradient(180deg,#fdeadd 0,#fbf1e8 360px,#fbf1e8 100%
     <section class="hero" aria-label="Accueil">
       <div class="hero-t">Scanner un produit</div>
             <div class="acts" id="acts">
-        <button id="btnScan" type="button" class="bigact" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span class="vf-t">Scanner un code-barres</span></button>
+        <div class="vfrow"><button id="btnScan" type="button" class="bigact" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span class="vf-t">Code-barres</span></button><button id="btnLabel" type="button" class="bigact" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg><span class="vf-t">Étiquette auto</span></button></div>
         <div id="photoRow" hidden>
           <button id="btnCam" type="button" class="act" aria-label="Photographier l'étiquette" title="Photographier l'étiquette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Étiquette</span></button>
           <button id="btnPick" type="button" class="act" aria-label="Choisir dans la galerie" title="Choisir dans la galerie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Galerie</span></button>
@@ -1192,7 +1198,7 @@ var DBC=DB;DB=DBF;
   $("q").addEventListener("input",drawCat);
 
   /* code-barres (Open Food Facts) : seulement si le réseau et la caméra le permettent */
-  var stream=null,scanning=false;
+  var stream=null,scanning=false,labelMode=false;
   function eanOK(c){var n=c.length;if([8,12,13,14].indexOf(n)<0)return false;var t=0;for(var i=0;i<n-1;i++){t+=(+c.charAt(n-2-i))*(i%2?1:3)}return (10-t%10)%10===(+c.charAt(n-1))}
   var OFFB="https://world.openfoodfacts.org",OBFB="https://world.openbeautyfacts.org",PFLD="/api/v2/product/";
   var PQ=".json?fields=product_name,brands,quantity,image_front_url,ingredients_text_fr,ingredients_text,ingredients_text_en,ingredients_text_es,ingredients_text_de,ingredients_text_it,ingredients,nutriscore_grade,nova_group,allergens_tags,traces_tags,nutriments";
@@ -1271,7 +1277,7 @@ var DBC=DB;DB=DBF;
     }).catch(function(){$("photoHint").textContent="Aucun code-barres lu sur cette photo. Cadrez le code seul, bien net et éclairé, ou saisissez-le à la main."});
   }
   function loadScript(src){return new Promise(function(res,rej){var e=document.createElement("script");e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
-  function stopScan(){clearTimeout(scanTimer);scanning=false;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("scanbox").hidden=true;$("btnTorch").hidden=true}
+  function stopScan(){clearTimeout(scanTimer);clearTimeout(labelT);scanning=false;labelMode=false;if(zx){try{zx.reset()}catch(e){}zx=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("scanbox").hidden=true;$("btnTorch").hidden=true}
   var scanTimer=null;
   function camErr(e){
     var n=e&&e.name||"";
@@ -1415,6 +1421,69 @@ var DBC=DB;DB=DBF;
       hint.textContent=(e&&e.code==="rate_limited")?"Trop de demandes, réessayez dans un instant.":"La lecture de la photo a échoué. Saisissez le texte à la place.";
     }).then(function(){$("btnCam").disabled=$("btnPick").disabled=false});
   }
+
+  /* scan automatique de l'étiquette : l'app regarde l'image en continu et prend la photo quand elle est lisible */
+  var labelT=null,labelBusy=false,labelPrev=null,sharpBest=0,labelBest=null,labelStart=0,lcv=document.createElement("canvas");
+  function frameStats(v){
+    var W=320,H=Math.max(1,Math.round(v.videoHeight*W/v.videoWidth));lcv.width=W;lcv.height=H;
+    var x=lcv.getContext("2d",{willReadFrequently:true});x.drawImage(v,0,0,W,H);
+    var d=x.getImageData(0,0,W,H).data,g=new Uint8Array(W*H),i,sum=0;
+    for(i=0;i<W*H;i++){g[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)|0;sum+=g[i]}
+    var m=sum/(W*H),acc=0,n=0,y,xx,l;
+    for(y=1;y<H-1;y++)for(xx=1;xx<W-1;xx++){i=y*W+xx;l=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W];acc+=l*l;n++}
+    var diff=0;if(labelPrev&&labelPrev.length===g.length){for(i=0;i<g.length;i+=7)diff+=Math.abs(g[i]-labelPrev[i]);diff/=g.length/7}else diff=99;
+    labelPrev=g;return {mean:m,sharp:acc/n,diff:diff};
+  }
+  function labelHint(t){$("photoHint").textContent=t}
+  function labelLoop(){
+    if(!scanning||!labelMode)return;
+    var v=$("vid");
+    if(Date.now()-labelStart>60000){
+      var b=labelBest;stopScan();
+      if(b&&b.texte){labelDone(b,true)}else labelHint("Pas réussi à lire l'étiquette. Utilisez le bouton photo (icône appareil) ou collez le texte.");
+      nudgePhoto();return;
+    }
+    if(v.readyState<2||labelBusy||!v.videoWidth){labelT=setTimeout(labelLoop,250);return}
+    var st=frameStats(v);sharpBest=Math.max(sharpBest*.985,st.sharp);
+    if(st.mean<45){labelHint("Trop sombre : activez le flash ou éclairez l'étiquette.");labelT=setTimeout(labelLoop,400);return}
+    if(st.mean>238){labelHint("Trop de reflet ou de lumière : inclinez légèrement le produit.");labelT=setTimeout(labelLoop,400);return}
+    if(st.diff>9||st.sharp<Math.max(5,sharpBest*.55)){labelHint("Tenez bien stable, approchez-vous doucement (20 à 25 cm).");labelT=setTimeout(labelLoop,250);return}
+    labelBusy=true;labelHint("Image nette : lecture…");
+    var sc=Math.min(1,1800/v.videoWidth),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+    c.toBlob(function(blob){
+      sample.json("",{images:[blob]}).then(function(r){
+        labelBusy=false;if(!scanning||!labelMode)return;
+        var tk=(r.texte||"").split(/[,;]/).filter(function(q){return q.trim().length>2}).length;
+        r.tk=tk;
+        if(!labelBest||(r.conf*Math.min(1,tk/8))>(labelBest.conf*Math.min(1,labelBest.tk/8)))labelBest=r;
+        if(r.lisible&&r.conf>=62&&tk>=6){stopScan();labelDone(r,false)}
+        else{labelHint("Pas encore assez lisible : rapprochez-vous, évitez les reflets, cadrez seulement la liste d'ingrédients.");labelT=setTimeout(labelLoop,700)}
+      }).catch(function(){labelBusy=false;labelT=setTimeout(labelLoop,700)});
+    },"image/jpeg",.92);
+  }
+  function labelDone(r,partial){
+    var full=(r.produit?r.produit+". ":"")+r.texte;
+    $("txt").value=full;extra={local:true};
+    var rb=$("readBox");rb.hidden=false;rb.textContent=(partial?"Lecture incomplète (meilleur essai). ":"Étiquette lue automatiquement. ")+"Vérifiez le texte : la lecture peut contenir des erreurs. Corrigez puis touchez Analyser.";
+    labelHint(pendingCode?"Étiquette lue. Relisez, corrigez si besoin, puis touchez « Analyser » pour mémoriser ce produit.":"Étiquette lue automatiquement.");
+    render(full,false);
+  }
+  function startLabel(){
+    if(!sample)return;
+    stopScan();sharpBest=0;labelBest=null;labelPrev=null;labelBusy=false;
+    navigator.mediaDevices.getUserMedia(CAMC).then(function(st){
+      stream=st;scanning=true;labelMode=true;labelStart=Date.now()+0;
+      var v=$("vid");$("scanbox").hidden=false;v.setAttribute("playsinline","");v.muted=true;v.srcObject=st;
+      labelHint("Préparation de la lecture…");setTimeout(function(){camFocus(false);torchInit()},1200);
+      return v.play();
+    }).then(function(){
+      return getOcr();
+    }).then(function(){
+      if(!labelMode)return;labelStart=Date.now();labelHint("Cadrez la liste d'ingrédients et tenez stable : la photo se prend toute seule.");labelLoop();
+    }).catch(function(e){stopScan();labelHint(e&&e.name?camErr(e):"Lecture automatique indisponible. Utilisez le bouton photo.")});
+  }
+  $("btnLabel").addEventListener("click",startLabel);
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$("btnLabel").hidden=false;
   $("btnCam").addEventListener("click",function(){$("fileCam").click()});
   $("btnPick").addEventListener("click",function(){$("filePick").click()});
   ["fileCam","filePick"].forEach(function(id){$(id).addEventListener("change",function(ev){onFile(ev.target.files[0]);ev.target.value=""})});
@@ -1429,7 +1498,7 @@ var DBC=DB;DB=DBF;
       /* étirement entre les percentiles 1 % et 99 % (évite qu'un reflet ou un point noir fausse tout) */
       var acc=0,lo=0,hi=255;for(i=0;i<256;i++){acc+=hist[i];if(acc>=n*.01){lo=i;break}}
       acc=0;for(i=255;i>=0;i--){acc+=hist[i];if(acc>=n*.01){hi=i;break}}
-      var k=hi>lo?255/(hi-lo):1,A=new Uint8ClampedArray(n*4),B=new Uint8ClampedArray(n*4);
+      var k=hi>lo?255/(hi-lo):1,A=new Uint8ClampedArray(n*4),B=new Uint8ClampedArray(n*4),C=new Uint8ClampedArray(n*4);
       /* seuil local (méthode de Bradley) : corrige l'éclairage inégal et les ombres */
       var I=new Float64Array((w+1)*(h+1)),xx,yy,row,S=Math.max(15,Math.round(w/14)),t=.12;
       for(yy=0;yy<h;yy++){row=0;for(xx=0;xx<w;xx++){row+=gr[yy*w+xx];I[(yy+1)*(w+1)+xx+1]=I[yy*(w+1)+xx+1]+row}}
@@ -1438,12 +1507,12 @@ var DBC=DB;DB=DBF;
         for(xx=0;xx<w;xx++){
           var x1=Math.max(0,xx-S),x2=Math.min(w-1,xx+S),cnt=(x2-x1+1)*(y2-y1+1);
           var sum=I[(y2+1)*(w+1)+x2+1]-I[y1*(w+1)+x2+1]-I[(y2+1)*(w+1)+x1]+I[y1*(w+1)+x1];
-          g=gr[yy*w+xx];var v=g*cnt<sum*(1-t)?0:255,u=Math.max(0,Math.min(255,(g-lo)*k)),o=(yy*w+xx)*4;
-          A[o]=A[o+1]=A[o+2]=u;A[o+3]=255;B[o]=B[o+1]=B[o+2]=v;B[o+3]=255;
+          g=gr[yy*w+xx];var v=g*cnt<sum*(1-t)?0:255,v2=g*cnt>sum*(1+t)?0:255,u=Math.max(0,Math.min(255,(g-lo)*k)),o=(yy*w+xx)*4;
+          A[o]=A[o+1]=A[o+2]=u;A[o+3]=255;B[o]=B[o+1]=B[o+2]=v;B[o+3]=255;C[o]=C[o+1]=C[o+2]=v2;C[o+3]=255;
         }
       }
       function out(arr){x.putImageData(new ImageData(arr,w,h),0,0);return new Promise(function(res){c.toBlob(res,"image/png")})}
-      return out(A).then(function(a){return out(B).then(function(b){return [a,b]})});
+      return out(A).then(function(a){return out(B).then(function(b){return out(C).then(function(c){return [a,b,c]})})});
     });
   }
   /* nettoyage : recoller les lignes, ne garder que la zone des ingrédients */
@@ -1454,6 +1523,33 @@ var DBC=DB;DB=DBF;
     var e=t.search(/valeurs? nutritionnelles?|informations? nutritionnelles?|a conserver|à conserver|a consommer|à consommer|fabriqu[eé]|conditionn[eé]|DLC|DDM|N° de lot/i);
     if(e>15)t=t.slice(0,e);
     return t.trim();
+  }
+    /* correction du texte lu : confusions de lettres, puis mots proches d'un ingrédient connu */
+  var VOC=null;
+  function vocab(){
+    if(VOC)return VOC;
+    VOC={};
+    var base="aqua water eau glycerin glycerine parfum fragrance alcohol cetearyl cetyl stearyl dimethicone tocopherol tocopheryl acetate limonene linalool geraniol citronellol eugenol coumarin citral farnesol benzyl salicylate benzoate cinnamal hexyl butylphenyl methylpropional hydroxycitronellal isoeugenol phenoxyethanol ethylhexylglycerin caprylyl glycol sorbate potassium sodium chloride hydroxide citric lactic panthenol allantoin niacinamide retinol retinyl palmitate ascorbic hyaluronate hyaluronic squalane squalene shea butyrospermum parkii butter cocamidopropyl betaine laureth sulfate lauryl coco glucoside decyl polysorbate carbomer xanthan gum cellulose disodium edta tetrasodium panthenol propylene butylene pentylene hexanediol propanediol stearate glyceryl behentrimonium trimonium cetrimonium methylparaben ethylparaben propylparaben butylparaben isobutylparaben methylisothiazolinone methylchloroisothiazolinone benzophenone octocrylene avobenzone octinoxate homosalate zinc oxide titanium dioxide mica iron oxides prunus amygdalus dulcis almond oil helianthus annuus seed sunflower cocos nucifera coconut simmondsia chinensis jojoba lavandula angustifolia lavender extract rosa damascena chamomilla recutita aloe barbadensis leaf juice camellia sinensis green tea vitamin triethanolamine ethanolamine formaldehyde toluene triclosan phthalate lilial cyclopentasiloxane cyclohexasiloxane amodimethicone dimethiconol isopropyl myristate palmitate caprylic capric triglyceride mineral paraffinum liquidum petrolatum cera alba beeswax lanolin urea sorbitol sucrose glucose lecithin ceramide cholesterol phytosphingosine biotin collagen keratin hydrolyzed protein wheat silk argan argania spinosa chlorphenesin dehydroacetic acid phenethyl tropolone".split();
+    base.forEach(function(w){VOC[w]=1});
+    try{DB.forEach(function(e){var src=e.re&&e.re.source||"";(norm(src).match(/[a-z]{6,}/g)||[]).forEach(function(w){VOC[w]=1})})}catch(x){}
+    return VOC;
+  }
+  function lev(a,b,max){
+    if(Math.abs(a.length-b.length)>max)return max+1;
+    var p=[],i,j,c,m=a.length,n=b.length;for(j=0;j<=n;j++)p[j]=j;
+    for(i=1;i<=m;i++){var q=[i],low=i;for(j=1;j<=n;j++){c=a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1;q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+c);if(q[j]<low)low=q[j]}if(low>max)return max+1;p=q}
+    return p[n];
+  }
+  function fixOcr(t){
+    var V=vocab(),keys=Object.keys(V);
+    t=t.replace(/([A-Za-z])[!|]([A-Za-z])/g,"$1l$2").replace(/([A-Za-z])0([A-Za-z])/g,"$1o$2").replace(/([A-Za-z])1([a-z])/g,"$1l$2").replace(/\bAgua\b/g,"Aqua");
+    return t.replace(/[A-Za-zÀ-ÿ]{6,}/g,function(w){
+      var lw=norm(w);if(V[lw]||lw.length<6)return w;
+      var max=lw.length>=10?2:1,bd=max+1,bw=null,tie=false;
+      for(var i=0;i<keys.length;i++){var k=keys[i];if(Math.abs(k.length-lw.length)>max)continue;var d=lev(lw,k,max);if(d<bd){bd=d;bw=k;tie=false}else if(d===bd&&d<=max&&k!==bw)tie=true}
+      if(!bw||tie||bd>max)return w;
+      return w===w.toUpperCase()?bw.toUpperCase():w.charAt(0)===w.charAt(0).toUpperCase()?bw.charAt(0).toUpperCase()+bw.slice(1):bw;
+    });
   }
   /* version autonome : lecture de photo par OCR (Tesseract.js local), moins précise */
   var ocrW=null;
@@ -1471,16 +1567,19 @@ var DBC=DB;DB=DBF;
           return wd.length?wd.reduce(function(a,q){return a+q.confidence},0)/wd.length*Math.min(1,wd.length/25):0}
         return getOcr().then(function(w){
           return w.setParameters({tessedit_pageseg_mode:"3",preserve_interword_spaces:"1"}).then(function(){
-            return w.recognize(imgs[0],{},{text:true,blocks:true}).then(function(r1){
-              var s1=score(r1);if(s1>72)return r1;
-              return w.recognize(imgs[1],{},{text:true,blocks:true}).then(function(r2){return score(r2)>s1?r2:r1});
-            });
+            var best=null,bs=-1,i=0;
+            function next(){
+              if(i>=imgs.length||bs>72)return best;
+              return w.recognize(imgs[i++],{},{text:true,blocks:true}).then(function(r){var sc=score(r);if(sc>bs){bs=sc;best=r;r.__sc=sc}return next()});
+            }
+            return next();
           });
         });
       }).then(function(r){
         var raw=(r.data.text||"").replace(/-\n/g,"").replace(/\s*\n\s*/g," ").replace(/\s{2,}/g," ").trim(),t=cleanOcr(r.data.text||"");
         if(t.length<=10)t=raw;
-        return {lisible:t.length>10,produit:"",texte:t};
+        t=fixOcr(t);
+        return {lisible:t.length>10,produit:"",texte:t,conf:r.__sc||0};
       });
     }};
     $("photoRow").hidden=false;
