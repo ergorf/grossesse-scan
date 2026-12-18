@@ -2492,11 +2492,13 @@ var DBC=DB;DB=DBF;
     });
   }
   var EQ=[
-    ["Sommeil",["Lit ou nacelle aux normes, avec matelas ferme et adapté","Draps housses et gigoteuses (pas de couette)","Veilleuse douce"]],
-    ["Repas",["Biberons et tétines, goupillon, stérilisateur ou casserole dédiée","Lait infantile si vous ne souhaitez pas ou ne pouvez pas allaiter","Coussin d'allaitement, coussinets, tire-lait si besoin","Bavoirs et langes en coton"]],
-    ["Toilette et change",["Table à langer ou matelas à langer","Baignoire et thermomètre de bain","Savon doux, liniment, lingettes ou coton","Couches nouveau-né"]],
-    ["Sorties",["Siège auto adapté, installé avant la naissance","Poussette ou porte-bébé physiologique","Sac à langer"]],
-    ["Santé",["Thermomètre","Sérum physiologique en unidoses","Coupe-ongles ou petits ciseaux pour bébé","Carnet de santé à portée de main"]]
+    ["Sommeil",["Lit ou nacelle aux normes, avec matelas ferme et adapté","Draps housses et gigoteuses (pas de couette)","Veilleuse douce","Moïse ou berceau pour les premières semaines (facultatif)","Alèse ou protège-matelas lavable","Turbulette ou gigoteuse d'hiver et d'été","Babyphone (facultatif)","Thermomètre de chambre (idéal : 18 à 20 °C)"]],
+    ["Repas",["Biberons et tétines, goupillon, stérilisateur ou casserole dédiée","Lait infantile si vous ne souhaitez pas ou ne pouvez pas allaiter","Coussin d'allaitement, coussinets, tire-lait si besoin","Bavoirs et langes en coton","Chauffe-biberon ou thermos d'eau chaude (facultatif)","Chaise haute (vers 6 mois, pas avant)","Cuillères souples, bols et tasse d'apprentissage (vers 6 mois)","Boîtes de conservation pour le lait ou les purées"]],
+    ["Toilette et change",["Table à langer ou matelas à langer","Baignoire et thermomètre de bain","Savon doux, liniment, lingettes ou coton","Couches nouveau-né","Seau à couches ou sacs poubelle","Gants de toilette et serviettes de bain à capuche","Crème pour le siège (érythème fessier)","Brosse douce et peigne","Bonnet de bain ou cape de bain (facultatif)"]],
+    ["Sorties",["Siège auto adapté, installé avant la naissance","Poussette ou porte-bébé physiologique","Sac à langer","Habillage de pluie et protection solaire pour la poussette","Couverture ou nid d'ange pour la poussette","Écharpe de portage (facultatif, bien se former à la pose)","Cale-tête et réducteur pour le siège auto (selon la notice)"]],
+    ["Santé",["Thermomètre","Sérum physiologique en unidoses","Coupe-ongles ou petits ciseaux pour bébé","Carnet de santé à portée de main","Paracétamol pédiatrique prescrit ou conseillé par un médecin (jamais sans avis)","Mouche-bébé ou aspirateur nasal","Compresses stériles et antiseptique conseillé par le pharmacien","Numéros utiles : pédiatre, SAMU (15), centre antipoison"],
+    ["Vêtements",["Bodies manches longues et courtes (6 à 8)","Pyjamas ou grenouillères (6 à 8)","Gilets, pulls et pantalons souples (taille naissance et 1 mois)","Bonnets, chaussettes et moufles","Tenue de sortie, veste ou combinaison adaptée à la saison","Lessive douce pour le linge de bébé"]],
+    ["Pour les parents",["Congé et démarches : déclaration de naissance, mutuelle, CAF","Choix du pédiatre ou du médecin traitant","Préparer des repas à congeler avant l'arrivée","Prévoir de l'aide pour les premières semaines","Soutien après la naissance : sage-femme, PMI, groupes de parents"]]
   ];
   function plusEq(){
     var b=plusBox("pbe"),done=sget("gs.eq",{})||{},tot=0,ok=0;EQ.forEach(function(g){g[1].forEach(function(i){tot++;if(done[i])ok++})});
