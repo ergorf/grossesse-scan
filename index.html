@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>try{if(window.claude&&window.claude.use)document.documentElement.classList.add("pv")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vérificateur</title>
 <meta name="claude:search" content="Application mobile en français qui analyse un produit alimentaire ou un cosmétique pendant la grossesse. On photographie l'étiquette, on colle les ingrédients ou on scanne un code-barres, et chaque ingrédient reçoit une note grossesse. Contient un catalogue d'ingrédients consultable et un suivi alimentaire.">
@@ -631,10 +632,12 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
 .pbt i{background:linear-gradient(90deg,#efb09a,#d4706a)!important}
 .tabs{background:rgba(255,250,246,.9)!important}
 
-.vfrow,#acts #photoRow #btnImg,#barRow,#btnUpd,#updHint{display:none!important}
-.slink{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#d97a5c,#c25c4a);border-radius:22px;padding:16px;box-shadow:0 10px 24px rgba(201,106,80,.3)}
+#barRow,#btnUpd,#updHint{display:none!important}
+.pv .vfrow,.pv #acts #photoRow #btnImg{display:none!important}
+.slink{display:none}
+.pv .slink{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#d97a5c,#c25c4a);border-radius:22px;padding:16px;box-shadow:0 10px 24px rgba(201,106,80,.3)}
 .slink small{font-weight:400;font-size:12px;opacity:.9}
-#acts #photoRow{grid-template-columns:repeat(2,1fr)!important}
+.pv #acts #photoRow{grid-template-columns:repeat(2,1fr)!important}
 .wins{display:none!important}
 #pb6,#pb5{display:none!important}
 #result>.empty{display:none!important}
@@ -1801,6 +1804,7 @@ var DBC=DB;DB=DBF;
   if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(function(){})}
   try{
     if(window.claude&&window.claude.use){
+      document.documentElement.classList.add("pv");
       window.claude.use("sample").then(function(s){
         if(!s)return;
         return Promise.resolve(s.limits?s.limits():{images:true}).then(function(l){
