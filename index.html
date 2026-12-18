@@ -482,6 +482,16 @@ html,body{background:linear-gradient(180deg,#fdeadd 0,#fbf1e8 360px,#fbf1e8 100%
 #acts .vfrow .bigact{min-height:96px!important}
 #acts .vfrow .bigact .vf-t{font-size:15px}
 #acts .vfrow .bigact{grid-column:auto!important}
+
+/* ===== barre du bas moderne : pilule flottante, l'onglet actif se déploie ===== */
+.tabs{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(420px,calc(100% - 24px))!important;max-width:none!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:32px!important;background:rgba(255,250,244,.86)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 32px rgba(90,50,40,.18)!important;padding:6px!important;gap:4px!important;margin:0!important}
+.tabs button{flex:1!important;flex-direction:row!important;gap:8px!important;min-height:50px!important;border-radius:26px!important;color:#a8998f!important;background:transparent!important;font-size:13.5px!important;font-weight:600;padding:0 10px!important;transition:flex .28s ease,background .28s ease,color .2s}
+.tabs button span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .28s ease,opacity .2s}
+.tabs button[aria-selected="true"]{flex:2.3!important;background:linear-gradient(135deg,#fde4d8,#fbcfc0)!important;color:#b4513c!important}
+.tabs button[aria-selected="true"] span{max-width:96px;opacity:1}
+.tabs svg{width:24px!important;height:24px!important;flex:none}
+.tabs button[aria-selected="true"] svg{stroke-width:2.2}
+.tabs button:active{transform:scale(.96)}
 </style>
 <main class="wrap">
   <header>
