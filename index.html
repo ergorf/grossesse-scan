@@ -706,6 +706,8 @@ html.dk .pq{background:rgba(0,0,0,.14)!important;box-shadow:none!important;borde
 html.dk .pq .pqi{background:rgba(0,0,0,.16)}
 html.dk .ptile{box-shadow:none!important}
 html.dk .tabs,html.dk nav{box-shadow:none!important}
+#photoHint,#ex{display:none!important}
+#hist .hclr{background:transparent!important;box-shadow:none!important;min-height:0;padding:2px 0;font-size:12.5px;opacity:.7;text-align:left}
 </style>
 <main class="wrap">
   <header>
@@ -799,7 +801,7 @@ html.dk .tabs,html.dk nav{box-shadow:none!important}
         <div id="hist" class="list" hidden></div>
       </div>
       <div class="ex" id="ex"></div>
-      <label for="txt">Ou collez la liste d'ingrédients</label>
+      <label for="txt">Ou collez les ingrédients</label>
       <textarea id="txt" spellcheck="false" aria-label="Nom du produit et ingrédients" placeholder="Nom du produit et ingrédients (INCI)"></textarea>
       <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser le produit</button><button id="clr" type="button">Effacer</button></div>
       <div class="read" id="readBox" hidden></div>
@@ -1488,12 +1490,12 @@ var DBC=DB;DB=DBF;
   function histDraw(){
     var b=$("hist");if(!b)return;b.textContent="";var l=hGet().filter(function(x){return x.m===MODE});
     if(!l.length){b.hidden=true;return}
-    b.hidden=false;b.appendChild(el("label",null,"Derniers produits scannés (sur cet appareil)"));
-    l.slice(0,6).forEach(function(x){
+    b.hidden=false;b.appendChild(el("label",null,"Récents"));
+    l.slice(0,3).forEach(function(x){
       var nm=[x.pr.product_name,x.pr.brands].filter(Boolean).join(" - ")||x.c,bt=el("button","hbtn",nm);bt.type="button";
       bt.addEventListener("click",function(){$("code").value=x.c;showProduct(x.pr,"copie enregistrée sur l'appareil")});b.appendChild(bt);
     });
-    var cl=el("button","hbtn hclr","Effacer l'historique");cl.type="button";cl.addEventListener("click",function(){sset("gs.scans",[]);histDraw()});b.appendChild(cl);
+    var cl=el("button","hbtn hclr","Effacer");cl.type="button";cl.addEventListener("click",function(){sset("gs.scans",[]);histDraw()});b.appendChild(cl);
   }
   function ingOf(pr){
     var t=pr.ingredients_text_fr||pr.ingredients_text||pr.ingredients_text_en||pr.ingredients_text_es||pr.ingredients_text_de||pr.ingredients_text_it||"";
@@ -2125,7 +2127,7 @@ var DBC=DB;DB=DBF;
     MODE=m;DB=m==="cos"?DBC:DBF;sset("gs.mode",m);
     $("modeF").setAttribute("aria-pressed",m==="food");$("modeC").setAttribute("aria-pressed",m==="cos");
     $("ttl").textContent=m==="cos"?"Puis-je l'utiliser ?":"Puis-je manger ça ?";
-    $("txt").placeholder=m==="cos"?"Ou collez ici la liste des ingrédients (INCI) du produit":"Ou collez ici le nom du produit et ses ingrédients";
+    $("txt").placeholder=m==="cos"?"Ingrédients (INCI)":"Nom ou ingrédients";
     $("q").placeholder=m==="cos"?"Rechercher un ingrédient (ex. rétinol, parabène, parfum)":"Rechercher un ingrédient (ex. thon, e250, sucre)";
     $("tabS").hidden=m==="cos";try{exDraw()}catch(e){}
     filt="all";buildFilters();drawCat();
