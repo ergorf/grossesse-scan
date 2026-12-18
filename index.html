@@ -2085,9 +2085,11 @@ var DBC=DB;DB=DBF;
     pbf:["🫁","Respiration","Guide de relaxation animé",function(){plusBreath()},"#2aa6b8"],
     pbg:["🩹","Maux courants","Dos, jambes, brûlures…",function(){plusAches()},"#d9783a"],
     pbd:["🤱","Après bébé","Premières semaines",function(){plusAfter()},"#e0709a"],
+    pbm:["🕊️","Moral et vécu","Baby blues, traumatisme, études",function(){plusMoral()},"#8a6cd1"],
+    pbs:["🤰","Symptômes","Par trimestre, quand consulter",function(){plusSym()},"#d9783a"],
     pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#d0342c"]
   };
-  var PG=[["Au quotidien",["pb4","pb6","pbb","pbr","pb7","pb2","pb5"]],["Petits maux et santé",["pb3","pbg","pbf","pb8"]],["Préparer l'arrivée",["pb9","pbc","pbe","pb0"]],["Le jour J",["pba","pb1"]],["Après la naissance",["pbd"]]];
+  var PG=[["Au quotidien",["pb4","pb6","pbb","pbr","pb7","pb2","pb5"]],["Petits maux et santé",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée",["pb9","pbc","pbe","pb0"]],["Le jour J",["pba","pb1"]],["Après la naissance",["pbd","pbm"]]];
   function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
   function plusBox(name){
     var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
@@ -2247,6 +2249,27 @@ var DBC=DB;DB=DBF;
     b.appendChild(pcard("À préparer",["Sac prêt et dossier médical (carte Vitale, mutuelle, pièce d'identité, carte de groupe sanguin).","Siège auto installé pour le retour.","Trajet et moyen de transport, une solution de repli.","Rendez-vous avec l'anesthésiste vers 8 mois, même si vous ne souhaitez pas de péridurale."]));
     b.appendChild(pcard("Questions à poser à la maternité",["Péridurale et autres moyens de soulager la douleur ?","Peau à peau et allaitement dès la naissance ?","Présence de l'accompagnant, y compris en cas de césarienne ?","Durée du séjour et visites ?","Un plan de naissance est-il accepté ?"]));
     b.appendChild(el("div","hint","Repères généraux. Seule votre équipe médicale peut dire quand venir en fonction de votre dossier."));
+  }
+  function plusMoral(){
+    var b=plusBox("pbm");
+    function st(t,a){var c=pcard(t,a);return c}
+    b.appendChild(el("div","hint","Résumé d'études publiées. Les chiffres sont des moyennes : ils ne disent pas ce que vous vivez."));
+    b.appendChild(pcard("Baby blues",["Humeur basse, pleurs, irritabilité et anxiété passagères, dans les premiers jours après la naissance.","Fréquent : environ 39 % des mères dans une synthèse d'études, avec de très grands écarts selon les études (de 14 % à 76 %).","Il disparaît en général en 2 semaines environ. Repos, soutien des proches et sommeil aident.","Études : revue « Maternity Blues » (J Pers Med, 2023) ; synthèse Front Glob Women Health, 2022."]));
+    b.appendChild(pcard("Dépression du post-partum",["Plus durable et plus intense que le baby blues : tristesse, perte d'envie, culpabilité, difficulté à s'occuper de bébé ou à créer le lien.","Environ 17 % des mères dans une méta-analyse mondiale (Wang, Transl Psychiatry, 2021) ; 12 % de nouveaux cas chez des mères sans antécédent (J Psychiatr Res, 2018).","Peut apparaître jusqu'à un an après la naissance.","Elle se soigne : parlez-en à votre médecin, votre sage-femme ou la PMI."]));
+    b.appendChild(pcard("Traumatisme de l'accouchement (stress post-traumatique)",["Une partie des femmes garde de l'accouchement des souvenirs qui reviennent de force : flash-back, cauchemars, évitement de tout ce qui rappelle la naissance, sursauts, culpabilité.","Fréquence : environ 3 % des femmes dans la population générale (Ayers, Psychol Med, 2016 ; Yildiz, J Affect Disord, 2017), et près de 16 à 19 % après une grossesse ou un accouchement difficile (Grekin, 2014 ; Yildiz, 2017).","Cela peut arriver sans complication vue par les soignants : dans une étude bordelaise présentée à la SFMP, environ 1 femme sur 10 avait un profil de stress post-traumatique 2 mois après un accouchement déclenché par voie basse (résultat de congrès).","Facteurs associés dans les études : dépression, anxiété, mauvaise gestion du stress, mauvaise santé mentale et complications physiques. Le vécu de l'accouchement compte aussi.","Les pères aussi : environ 5 % à 12 % selon les groupes (Horsch, CHUV)."]));
+    b.appendChild(pcard("Ce qui aide, selon les études",["Thérapies centrées sur le trauma (TCC ou EMDR) : efficaces dans les revues, mais les preuves restent limitées (de Bruijn, 2020 ; Furuta, Front Psychiatry, 2018).","Les recommandations britanniques proposent 8 à 12 séances individuelles.","Après la naissance, de brèves thérapies centrées sur le trauma et un échange structuré avec une sage-femme ont montré les plus grands effets (méta-analyse, Am J Obstet Gynecol, 2023). Aucun traitement n'est encore recommandé en routine pour prévenir ce trouble.","Un temps de reprise du récit de l'accouchement (débriefing) semble utile quand la femme le demande elle-même.","Le traitement est aussi possible pendant une grossesse suivante."]));
+    var n=el("div","limits");n.appendChild(el("strong",null,"Parlez-en vite "));n.appendChild(document.createTextNode("si les symptômes durent plus d'un mois, si vous n'arrivez plus à vous occuper de vous ou de bébé, ou si vous avez des idées noires : 15 ou 112 en urgence, 3114 (prévention du suicide, 24 h/24). Vous pouvez aussi voir votre sage-femme, votre médecin ou la PMI."));b.appendChild(n);
+    b.appendChild(el("div","hint","Limites : j'ai lu les résumés de ces études, pas les textes complets. Ce n'est pas un diagnostic ni un avis médical."));
+  }
+  function plusSym(){
+    var b=plusBox("pbs");
+    b.appendChild(el("div","hint","Repères généraux issus de sources médicales publiques. Chaque grossesse est différente : un symptôme nouveau, intense ou qui dure se signale."));
+    b.appendChild(pcard("1er trimestre (jusqu'à 14 SA)",["Absence de règles, fatigue, seins sensibles.","Nausées ou vomissements, envies pressantes d'uriner.","Sautes d'humeur, sensibilité aux odeurs, salivation, petites crampes légères.","Les nausées sont souvent au plus fort vers 8 à 10 SA, puis diminuent."]));
+    b.appendChild(pcard("2e trimestre (15 à 27 SA)",["Énergie souvent meilleure, nausées en baisse.","Maux de dos, gonflement léger des pieds et des chevilles.","Brûlures d'estomac, constipation, saignements de nez ou de gencives.","Premiers mouvements du bébé, en général entre 18 et 22 SA."]));
+    b.appendChild(pcard("3e trimestre (à partir de 28 SA)",["Essoufflement, fatigue, difficultés à dormir.","Jambes lourdes, crampes, envies d'uriner plus fréquentes.","Contractions de Braxton Hicks : irrégulières, indolores ou peu douloureuses, qui passent au repos.","Douleurs du bassin, hémorroïdes, vergetures."]));
+    var n=el("div","limits");n.appendChild(el("strong",null,"Consultez sans attendre "));n.appendChild(document.createTextNode("en cas de saignements, de fièvre (38 °C ou plus), de douleurs fortes au ventre, de contractions régulières avant terme, de perte de liquide, de forte baisse des mouvements du bébé, de maux de tête violents avec troubles de la vue, de gonflement brutal du visage ou des mains, de vomissements qui empêchent de boire, de douleur au mollet, de gêne respiratoire ou de douleur dans la poitrine. Urgence : 15 ou 112."));b.appendChild(n);
+    b.appendChild(el("div","hint","Sources consultées : Manuel MSD (symptômes pendant la grossesse), INSPQ (signaux d'alarme), UNICEF (1er trimestre). Résumé des pages, pas un avis médical."));
+    var j=el("button",null,"Noter mes symptômes dans le Journal");j.type="button";j.addEventListener("click",plusJournal);b.appendChild(j);
   }
   function plusAfter(){
     var b=plusBox("pbd");
