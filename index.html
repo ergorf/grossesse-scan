@@ -572,6 +572,19 @@ button:active{transform:scale(.97)}
 .welcome .wdeco{right:-4px!important;top:auto!important;bottom:-6px;width:190px!important;height:auto!important}
 .w-sa,.w-tip{max-width:62%!important}
 #viewA .hero-t{background:none}
+/* ===== plus : plus humain, plus feminin ===== */
+.phero{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:26px;padding:18px 16px 14px 20px;background:linear-gradient(135deg,#fde3d6,#f9cdc4 60%,#f5bcc0);box-shadow:0 10px 24px rgba(201,106,80,.2);margin-bottom:12px;overflow:hidden}
+.phr-t b{display:block;font:700 28px/1.1 Georgia,serif;color:#6a2f27}
+.phr-t span{display:block;margin-top:6px;font:italic 15px/1.35 Georgia,serif;color:#85483d;max-width:190px}
+.phero svg{width:112px;height:auto;flex:none}
+#viewP .psum{background:linear-gradient(135deg,#fff3ea,#fde6e0)!important;border-radius:24px!important}
+#viewP .psum b{font:700 19px Georgia,serif!important;color:#9a4636!important}
+#viewP .psum span{color:#8a6a60!important}
+#viewP .psec{font:italic 700 19px Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;color:#7a3f33!important;margin:22px 4px 10px!important}
+#viewP .ptile{border-radius:26px!important;padding:16px 14px!important;box-shadow:0 8px 20px rgba(150,90,70,.1)!important}
+#viewP .ptile b{font:700 16px Georgia,serif;color:#4a2f27}
+#viewP .ptile .pds{font-size:12.5px;color:#8a6f66}
+#viewP .ptile .pic{width:48px;height:48px;border-radius:50%!important;font-size:24px}
 </style>
 <main class="wrap">
   <header>
@@ -2109,28 +2122,28 @@ var DBC=DB;DB=DBF;
   function ctList(){if(!CT.list){var l=sget("gs.contr",[]);CT.list=Array.isArray(l)?l:[]}return CT.list}
   function ctStop(){if(CT&&CT.timer){clearInterval(CT.timer);CT.timer=0}}
   var PT={
-    pb4:["📓","Journal","Poids, symptômes, mouvements",function(){plusJournal()},"#c99a8e"],
+    pb4:["📓","Journal","Comment vous vous sentez",function(){plusJournal()},"#c99a8e"],
     pb6:["💧","Eau","Verres bus aujourd'hui",function(){plusWater()},"#2b7fd4"],
-    pb1:["⏱️","Contractions","Compteur et repère 5-1-1",function(){plusCt()},"#e0752d"],
+    pb1:["⏱️","Contractions","Chronométrer, sans stress",function(){plusCt()},"#e0752d"],
     pb5:["📝","Notes","Questions pour le médecin",function(){plusNotes()},"#7a5cc7"],
-    pb9:["📋","Démarches","Droits et papiers à prévoir",function(){plusDem()},"#3b8f5a"],
-    pb0:["🧳","Sac maternité","Liste à cocher",function(){plusBag()},"#d9467a"],
-    pba:["🏥","Accouchement","Signes et quand partir",function(){plusBirth()},"#c0392b"],
+    pb9:["📋","Démarches","Droits et papiers",function(){plusDem()},"#3b8f5a"],
+    pb0:["🧳","Sac maternité","Votre valise, point par point",function(){plusBag()},"#d9467a"],
+    pba:["🏥","Accouchement","Les signes à connaître",function(){plusBirth()},"#c0392b"],
     pbc:["👶","Prénoms","Vos idées et favoris",function(){plusNames()},"#d19a00"],
-    pbb:["🥗","Alimentation","À éviter, à privilégier",function(){plusFood()},"#5aa02c"],
-    pbr:["🍳","Recettes","30 idées de repas",function(){plusRecipes()},"#e8883c"],
-    pb7:["🚶","Bouger","Activité douce",function(){plusMove()},"#0e9e8a"],
-    pb2:["🌙","Sommeil","Conseils pour mieux dormir",function(){plusSleep()},"#4f56c9"],
-    pb3:["🍋","Nausées","Idées et recettes",function(){plusNausea()},"#c79a12"],
-    pbe:["🛏️","Liste de naissance","Équipement de bébé",function(){plusEq()},"#8a6cd1"],
-    pbf:["🫁","Respiration","Guide de relaxation animé",function(){plusBreath()},"#2aa6b8"],
+    pbb:["🥗","Alimentation","Se faire plaisir sans risque",function(){plusFood()},"#5aa02c"],
+    pbr:["🍳","Recettes","30 idées gourmandes",function(){plusRecipes()},"#e8883c"],
+    pb7:["🚶","Bouger","Doucement, à votre rythme",function(){plusMove()},"#0e9e8a"],
+    pb2:["🌙","Sommeil","Pour des nuits plus douces",function(){plusSleep()},"#4f56c9"],
+    pb3:["🍋","Nausées","Des astuces qui soulagent",function(){plusNausea()},"#c79a12"],
+    pbe:["🛏️","Liste de naissance","Ce dont bébé aura besoin",function(){plusEq()},"#8a6cd1"],
+    pbf:["🫁","Respiration","Un moment rien que pour vous",function(){plusBreath()},"#2aa6b8"],
     pbg:["🩹","Maux courants","Dos, jambes, brûlures…",function(){plusAches()},"#d9783a"],
-    pbd:["🤱","Après bébé","Premières semaines",function(){plusAfter()},"#e0709a"],
-    pbm:["🕊️","Moral et vécu","Baby blues, traumatisme, études",function(){plusMoral()},"#8a6cd1"],
-    pbs:["🤰","Symptômes","Par trimestre, quand consulter",function(){plusSym()},"#d9783a"],
+    pbd:["🤱","Après bébé","Prendre soin de vous",function(){plusAfter()},"#e0709a"],
+    pbm:["🕊️","Moral et vécu","Votre moral, votre vécu",function(){plusMoral()},"#8a6cd1"],
+    pbs:["🤰","Symptômes","Ce qui est normal, ou non",function(){plusSym()},"#d9783a"],
     pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#d0342c"]
   };
-  var PG=[["Au quotidien",["pb4","pb6","pbb","pbr","pb7","pb2","pb5"]],["Petits maux et santé",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée",["pb9","pbc","pbe","pb0"]],["Le jour J",["pba","pb1"]],["Après la naissance",["pbd","pbm"]]];
+  var PG=[["Au fil des jours",["pb4","pb6","pbb","pbr","pb7","pb2","pb5"]],["Prendre soin de vous",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée de bébé",["pb9","pbc","pbe","pb0"]],["Le grand jour",["pba","pb1"]],["Et après, bébé est là",["pbd","pbm"]]];
   function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
   function plusBox(name){
     var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
@@ -2141,7 +2154,7 @@ var DBC=DB;DB=DBF;
   function buildPlus(){
     var v=$("viewP");
     if(!$("pbody")){
-      v.appendChild(el("h2",null,"Plus"));
+      var hd=el("div","phero");hd.innerHTML='<div class="phr-t"><b>Pour vous</b><span>Tout ce qu\'il vous faut, au même endroit.</span></div><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="92" cy="26" r="18" fill="#fff" fill-opacity=".55"/><path d="M14 84C18 60 28 44 46 34" stroke="#7aa56a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M26 66c-10-2-14-10-12-18c10 0 16 6 12 18Z" fill="#8fbc7e"/><path d="M36 50c-8-4-10-12-6-18c9 2 12 9 6 18Z" fill="#a3cc92"/><path d="M46 36c2-9 9-12 16-10c-1 9-7 13-16 10Z" fill="#8fbc7e"/><g transform="translate(78 58)"><circle r="6" fill="#f4a3a0"/><circle cx="-9" cy="-4" r="6" fill="#f7b9b5"/><circle cx="9" cy="-4" r="6" fill="#f7b9b5"/><circle cx="-6" cy="8" r="6" fill="#f7b9b5"/><circle cx="6" cy="8" r="6" fill="#f7b9b5"/><circle r="3.5" fill="#ffd98a"/></g><path d="M78 66V86" stroke="#7aa56a" stroke-width="3" stroke-linecap="round"/></svg>';v.appendChild(hd);
       var top=el("div","ptop");top.id="ptop";v.appendChild(top);
       var g=el("div");g.id="pgrid";
       PG.forEach(function(sec){
@@ -2154,7 +2167,7 @@ var DBC=DB;DB=DBF;
         g.appendChild(gr)});
       v.appendChild(g);
       var body=el("div","list");body.id="pbody";body.hidden=true;v.appendChild(body);
-      var ft=el("div","hint","Aide-mémoire personnel : il ne remplace pas le suivi par votre médecin ou votre sage-femme. Repères généraux, à adapter à votre situation.");ft.id="pfoot";v.appendChild(ft);
+      var ft=el("div","hint","Prenez soin de vous. Cet aide-mémoire ne remplace pas votre médecin ou votre sage-femme.");ft.id="pfoot";v.appendChild(ft);
       var up=el("button",null,"Mettre à jour l'app");up.type="button";up.id="btnUpd";up.style.marginTop="10px";
       var ut=el("div","hint","");ut.id="updHint";
       up.addEventListener("click",function(){
@@ -2174,10 +2187,10 @@ var DBC=DB;DB=DBF;
     var t=$("ptop");t.textContent="";var d=sget("gs.ddr",null),w=sget("gs.water",{})||{},n=w[iso(new Date())]||0;
     var c=el("div","scard psum"),l=el("div");
     if(d){var dt=new Date(d+"T12:00:00"),days=Math.floor((Date.now()-dt.getTime())/86400000);
-      if(days>=0&&days<=300){var dpa=new Date(dt.getTime()+287*86400000);l.appendChild(el("b",null,Math.floor(days/7)+" SA + "+(days%7)+" j"));l.appendChild(el("span",null,"Terme prévu vers le "+dpa.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})));
+      if(days>=0&&days<=300){var dpa=new Date(dt.getTime()+287*86400000);l.appendChild(el("b",null,"Vous en êtes à "+Math.floor(days/7)+" SA + "+(days%7)+" j"));l.appendChild(el("span",null,"Terme prévu vers le "+dpa.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})));
         var tr=days<91?"1er trimestre":days<189?"2e trimestre":"3e trimestre";l.appendChild(el("span","ptri",tr+" · encore environ "+Math.max(0,Math.ceil((287-days)/7))+" semaines"))}
       else l.appendChild(el("span",null,"Date des dernières règles à vérifier dans le Journal."))}
-    else l.appendChild(el("span",null,"Renseignez la date de vos dernières règles dans le Journal pour voir votre terme."));
+    else l.appendChild(el("span",null,"Indiquez la date de vos dernières règles dans l'onglet RDV : on suivra votre grossesse ensemble."));
     c.appendChild(l);var r=el("div","pw");r.appendChild(el("b",null,"💧 "+n+" / 8"));r.appendChild(el("span",null,"verres"));c.appendChild(r);t.appendChild(c);
     plusBadge("pb6",n+" / 8",n>=8);
     var bag=sget("gs.bag",{})||{},bt=0,bo=0;BAG.forEach(function(g){g[1].forEach(function(i){bt++;if(bag[i])bo++})});plusBadge("pb0",bo+" / "+bt,bo===bt);
