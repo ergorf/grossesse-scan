@@ -645,6 +645,12 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
 .ill b{display:block;font:700 19px/1.15 Georgia,serif;color:#5a2f27}
 .ill span.il-s{display:block;margin-top:4px;font-size:13px;color:#8a5a4f}
 .ill svg{width:120px;height:100px;flex:none}
+.pban{border:0!important;border-radius:26px!important;padding:16px 18px!important;gap:14px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--ac,#d19088) 14%,#fffaf6),color-mix(in srgb,var(--ac,#d19088) 30%,#fffaf6))!important;box-shadow:0 8px 20px rgba(150,90,70,.12);position:relative;overflow:hidden}
+.pban::after{content:"";position:absolute;right:-24px;top:-24px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.35)}
+.pban .pic{width:58px!important;height:58px!important;font-size:30px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 4px 12px rgba(150,90,70,.15);position:relative;z-index:1}
+.pban>div{position:relative;z-index:1}
+.pban b{font:700 24px/1.15 Georgia,"Iowan Old Style",serif!important;color:#5a2f27!important}
+.pban span:not(.pic){display:block;margin-top:4px;font-size:14px!important;color:#7a5148!important}
 </style>
 <main class="wrap">
   <header>
@@ -2222,7 +2228,7 @@ var DBC=DB;DB=DBF;
   function plusBox(name){
     var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
     var h=el("div","phead"),bk=el("button","pback","← Plus");bk.type="button";bk.addEventListener("click",plusHome);h.appendChild(bk);b.appendChild(h);
-    var ban=el("div","pban");ban.style.background=t[4]+"18";ban.style.borderColor=t[4]+"55";var ic=el("span","pic",t[0]);ic.style.background=t[4]+"30";ban.appendChild(ic);
+    var ban=el("div","pban");ban.style.setProperty("--ac",t[4]);ban.style.background=t[4]+"18";ban.style.borderColor=t[4]+"55";var ic=el("span","pic",t[0]);ic.style.background=t[4]+"30";ban.appendChild(ic);
     var tx=el("div");var tt=el("b",null,t[1]);tt.style.color=t[4];tx.appendChild(tt);tx.appendChild(el("span",null,t[2]));ban.appendChild(tx);b.appendChild(ban);return b;
   }
   function buildPlus(){
