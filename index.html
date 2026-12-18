@@ -534,6 +534,19 @@ button:active{transform:scale(.97)}
 .rb ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.45}
 .rwhy{margin-top:6px;background:#fdeee4;border-radius:14px;padding:10px 12px;font-size:13.5px;color:#6e3a30}
 .ex-row .chip.on{background:linear-gradient(135deg,#d97a5c,#c25c4a)!important;color:#fff!important}
+/* ===== frise rdv ===== */
+.tl{position:relative;background:#fff;border-radius:22px;padding:16px 16px 6px;box-shadow:0 6px 20px rgba(120,70,50,.08)}
+.tlh{font:700 17px Georgia,serif;color:#5a3a30;margin-bottom:10px}
+.tli{position:relative;display:flex;gap:14px;padding:0 0 18px}
+.tli::before{content:"";position:absolute;left:7px;top:16px;bottom:-2px;width:2px;background:#f0d9cf}
+.tli:last-child::before{display:none}
+.tli i{flex:none;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #e7b9a8;margin-top:2px;position:relative;z-index:1}
+.tli b{display:block;font-size:14.5px;color:#4a2f27}
+.tli span{font-size:12.5px;color:#9a8b83}
+.tli.now i{background:#d97a5c;border-color:#d97a5c;box-shadow:0 0 0 5px rgba(217,122,92,.2)}
+.tli.ok i{background:#5aa02c;border-color:#5aa02c}
+.tli.late i{border-color:#c0392b}
+.tli.late span{color:#c0392b}
 </style>
 <main class="wrap">
   <header>
@@ -1986,6 +1999,27 @@ var DBC=DB;DB=DBF;
   function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
   function fd(d){return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}
   function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  var MAINR=["decl","epp","e1","e2","e3","ane"];
+  function rdvLine(v){
+    var ddr=sget("gs.ddr",""),st=ddr?new Date(ddr+"T12:00:00"):null,sa=null,done=sget("gs.rdv",{})||{};
+    if(st&&isNaN(st.getTime()))st=null;
+    if(st){sa=Math.floor((new Date().getTime()-st.getTime())/604800000);if(sa<0||sa>45)sa=null}
+    var w=el("div","tl"),h=el("div","tlh","Les grands rendez-vous");w.appendChild(h);
+    var it=RDV.filter(function(r){return MAINR.indexOf(r.id)>-1}).map(function(r){return {r:r,a:r.a,b:r.b,t:r.t}});
+    it.push({r:null,a:41,b:41,t:"Accouchement"});
+    it.sort(function(x,y){return x.a-y.a});
+    it.forEach(function(x){
+      var ok=x.r&&done[x.r.id],late=x.r&&!ok&&sa!==null&&sa>x.b,now=sa!==null&&sa>=x.a&&sa<=x.b;
+      var d=el("div","tli"+(ok?" ok":late?" late":now?" now":""));
+      d.appendChild(el("i"));
+      var t=el("div");t.appendChild(el("b",null,x.t));
+      var when=x.r?(x.a+" à "+x.b+" SA"):"vers 41 SA";
+      if(st)when+=" · "+(x.r?fd(addDays(st,x.a*7))+" au "+fd(addDays(st,x.b*7+6)):"vers le "+fd(addDays(st,287)));
+      t.appendChild(el("span",null,when+(ok?" · fait":late?" · dépassé":now?" · maintenant":"")));
+      d.appendChild(t);w.appendChild(d);
+    });
+    v.appendChild(w);
+  }
   function buildRdv(){
     var v=$("viewR");v.textContent="";
     v.appendChild(el("h2",null,"Rendez-vous à prendre"));
@@ -1997,7 +2031,7 @@ var DBC=DB;DB=DBF;
     var msg=el("div","hint");f.appendChild(msg);
     if(!ddr&&pr&&pr.sa>=1){var bt=el("button",null,"Utiliser mon profil ("+pr.sa+" SA)");bt.type="button";bt.addEventListener("click",function(){sset("gs.ddr",iso(addDays(new Date(),-7*pr.sa)));buildRdv()});f.appendChild(bt)}
     inp.addEventListener("change",function(){sset("gs.ddr",inp.value);buildRdv()});
-    v.appendChild(f);
+    v.appendChild(f);rdvLine(v);
     if(!ddr){msg.textContent="Indiquez cette date pour voir les périodes de chaque rendez-vous. Sinon, utilisez les semaines d'aménorrhée (SA) indiquées.";return}
     var st=new Date(ddr+"T12:00:00");
     if(isNaN(st.getTime())){msg.textContent="Date non valide.";return}
