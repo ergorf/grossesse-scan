@@ -636,6 +636,7 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
 .pv .vfrow,.pv #acts #photoRow #btnImg{display:none!important}
 .slink{display:none}
 .pv .slink{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#d97a5c,#c25c4a);border-radius:22px;padding:16px;box-shadow:0 10px 24px rgba(201,106,80,.3)}
+.pv #btnDish,.pv #dishRes{display:none!important}
 .slink small{font-weight:400;font-size:12px;opacity:.9}
 .pv #acts #photoRow{grid-template-columns:repeat(2,1fr)!important}
 .wins{display:none!important}
@@ -654,6 +655,22 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
 .pban>div{position:relative;z-index:1}
 .pban b{font:700 24px/1.15 Georgia,"Iowan Old Style",serif!important;color:#5a2f27!important}
 .pban span:not(.pic){display:block;margin-top:4px;font-size:14px!important;color:#7a5148!important}
+/* ===== reconnaissance de plat ===== */
+#photoRow{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.dish{margin:0 0 12px}
+.dcard{position:relative;border:0!important;border-radius:26px!important;background:#fff!important;padding:16px!important;box-shadow:0 10px 24px rgba(150,90,70,.12)!important}
+.dtop{display:flex;gap:12px;align-items:center;margin-right:28px}
+.dth{width:84px;height:84px;object-fit:cover;border-radius:20px;flex:none}
+.dtx{display:flex;flex-direction:column;gap:2px}
+.dq{font-size:12.5px;color:#8a6f66}.dn{font:700 21px/1.15 Georgia,serif;color:#4a2f27}.dp{font-size:12.5px;color:#8a6f66}
+.dclose{position:absolute;top:10px;right:10px;border:0;background:#f7ebe4!important;color:#8a5a4a;border-radius:50%;width:32px;height:32px;padding:0;min-height:0}
+.dinfo{margin-top:12px}
+.dv{display:inline-block;border-radius:99px;padding:6px 14px;font-weight:700;font-size:13.5px}
+.dv.v0{background:#e3f0dd;color:#3f7a2a}.dv.v1{background:#fdf0cf;color:#8a6200}.dv.v2{background:#fbdcd8;color:#b13a2e}
+.dnote{margin:8px 0 0;font-size:14px;line-height:1.45;color:#5a3a30}
+.dalt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:12.5px;color:#8a6f66}
+.dalt button{border:0;background:#f7ebe4!important;color:#8a5a4a!important;border-radius:99px;font-size:13px;padding:6px 12px;min-height:32px}
+.dwait{padding:14px;text-align:center;color:#8a6f66}
 </style>
 <main class="wrap">
   <header>
@@ -725,10 +742,12 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
           <button id="btnCam" type="button" class="act" aria-label="Photographier l'étiquette" title="Photographier l'étiquette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Étiquette</span></button>
           <button id="btnPick" type="button" class="act" aria-label="Choisir dans la galerie" title="Choisir dans la galerie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Galerie</span></button>
         <button id="btnImg" type="button" class="act" aria-label="Lire un code-barres sur une photo" title="Lire un code-barres sur une photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></svg><span>Code photo</span></button><input id="imgBar" type="file" accept="image/*" hidden>
+        <button id="btnDish" type="button" class="act" aria-label="Reconnaître un plat" title="Reconnaître un plat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15h18"/><path d="M5 15a7 7 0 0114 0"/><path d="M12 8V6"/><path d="M4 19h16"/></svg></button>
         </div>
       </div>
       <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
       <input id="filePick" type="file" accept="image/*" hidden>
+      <input id="fileDish" type="file" accept="image/*" hidden>
       <p class="hint" id="photoHint"></p>
       <div class="scanbox" id="scanbox" hidden>
         <video id="vid" playsinline muted></video>
@@ -750,6 +769,7 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
       <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser le produit</button><button id="clr" type="button">Effacer</button></div>
       <div class="read" id="readBox" hidden></div>
     </section>
+    <section id="dishRes" class="dish" hidden aria-live="polite"></section>
     <section id="result" class="list" aria-live="polite"><div class="empty"><div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 12h8"/></svg></div><b>Scannez ou photographiez un produit</b><span>Ou collez ses ingrédients ci-dessus.</span></div></section>
   </div>
 
@@ -2423,6 +2443,83 @@ var DBC=DB;DB=DBF;
     draw();
     b.appendChild(el("div","hint",RC.length+" idées. Cuisez toujours viandes, œufs et poissons à cœur ; privilégiez les laitages pasteurisés ; lavez fruits et légumes."));
   }
+  /* ===== reconnaissance de plat (IA dans le téléphone) ===== */
+  var DISH=[["apple_pie", "Tarte aux pommes", 0, "Bien cuite, sans souci."], ["baby_back_ribs", "Travers de porc", 0, "À consommer bien cuit à cœur."], ["baklava", "Baklava", 0, "Pâtisserie cuite, avec modération (sucre)."], ["beef_carpaccio", "Carpaccio de bœuf", 2, "Viande crue : à éviter pendant la grossesse (toxoplasmose, listériose)."], ["beef_tartare", "Tartare de bœuf", 2, "Viande crue : à éviter pendant la grossesse (toxoplasmose, listériose)."], ["beet_salad", "Salade de betterave", 1, "Légumes crus : bien laver. Fromage éventuel : pasteurisé seulement."], ["beignets", "Beignets", 0, "Cuits, avec modération (gras, sucre)."], ["bibimbap", "Bibimbap", 1, "Vérifiez que l'œuf et la viande sont bien cuits."], ["bread_pudding", "Pudding au pain", 1, "OK si les œufs sont bien cuits."], ["breakfast_burrito", "Burrito du petit-déjeuner", 1, "Œufs et viande bien cuits, fromage pasteurisé."], ["bruschetta", "Bruschetta", 1, "Tomates et basilic bien lavés ; fromage éventuel pasteurisé."], ["caesar_salad", "Salade César", 2, "Sauce souvent faite avec œuf cru et anchois : à éviter sauf sauce industrielle pasteurisée."], ["cannoli", "Cannoli", 1, "Crème de ricotta : vérifier qu'elle est pasteurisée."], ["caprese_salad", "Salade caprese", 1, "Mozzarella pasteurisée uniquement ; tomates et basilic lavés."], ["carrot_cake", "Gâteau à la carotte", 0, "Cuit, avec modération (sucre)."], ["ceviche", "Ceviche", 2, "Poisson cru mariné : à éviter pendant la grossesse."], ["cheesecake", "Cheesecake", 1, "OK si fromage pasteurisé et gâteau cuit ; éviter les versions crues."], ["cheese_plate", "Plateau de fromages", 2, "Éviter les pâtes molles à croûte fleurie, les fromages au lait cru et les croûtes ; préférer pâtes cuites et fromages pasteurisés."], ["chicken_curry", "Curry de poulet", 0, "Poulet bien cuit : compatible."], ["chicken_quesadilla", "Quesadilla au poulet", 0, "Poulet cuit, fromage fondu : compatible."], ["chicken_wings", "Ailes de poulet", 0, "Bien cuites à cœur."], ["chocolate_cake", "Gâteau au chocolat", 0, "Cuit ; limitez la caféine du chocolat noir et le sucre."], ["chocolate_mousse", "Mousse au chocolat", 2, "Souvent faite avec des œufs crus : à éviter sauf œufs pasteurisés."], ["churros", "Churros", 0, "Cuits, avec modération (gras, sucre)."], ["clam_chowder", "Soupe de palourdes", 1, "Fruits de mer bien cuits uniquement."], ["club_sandwich", "Club sandwich", 1, "Vérifiez le jambon, la charcuterie, l'œuf et le fromage ; éviter si charcuterie crue."], ["crab_cakes", "Galettes de crabe", 0, "Bien cuites : compatible."], ["creme_brulee", "Crème brûlée", 1, "OK si la crème est bien cuite ; éviter les versions peu cuites."], ["croque_madame", "Croque-madame", 1, "Œuf sur le plat : jaune bien cuit ; fromage cuit."], ["cup_cakes", "Cupcakes", 0, "Cuits ; attention aux glaçages faits avec des œufs crus."], ["deviled_eggs", "Œufs mimosa", 1, "Œufs durs : OK ; mayonnaise maison à éviter (œuf cru)."], ["donuts", "Beignets (donuts)", 0, "Cuits, avec modération (sucre)."], ["dumplings", "Raviolis vapeur", 0, "Bien cuits : compatible."], ["edamame", "Edamame", 0, "Cuits : compatible."], ["eggs_benedict", "Œufs Bénédicte", 2, "Œuf poché coulant et sauce hollandaise (œuf cru) : à éviter sauf bien cuit."], ["escargots", "Escargots", 1, "Bien cuits uniquement, beurre pasteurisé."], ["falafel", "Falafels", 0, "Cuits : compatible."], ["filet_mignon", "Filet mignon", 1, "Compatible bien cuit ; éviter saignant."], ["fish_and_chips", "Fish and chips", 0, "Poisson cuit : compatible (avec modération)."], ["foie_gras", "Foie gras", 2, "À éviter pendant la grossesse (listériose, vitamine A)."], ["french_fries", "Frites", 0, "Cuites ; avec modération (gras, sel)."], ["french_onion_soup", "Soupe à l'oignon", 0, "Cuite, fromage gratiné : compatible."], ["french_toast", "Pain perdu", 1, "OK si bien cuit (œuf cuit)."], ["fried_calamari", "Calamars frits", 0, "Bien cuits : compatible."], ["fried_rice", "Riz sauté", 1, "Riz à consommer frais ; éviter le riz réchauffé plusieurs fois."], ["frozen_yogurt", "Yaourt glacé", 1, "Préférer les produits pasteurisés en commerce ; éviter les glaces artisanales douteuses."], ["garlic_bread", "Pain à l'ail", 0, "Cuit : compatible."], ["gnocchi", "Gnocchis", 0, "Cuits : compatible."], ["greek_salad", "Salade grecque", 1, "Feta pasteurisée uniquement ; légumes lavés."], ["grilled_cheese_sandwich", "Croque-fromage", 0, "Fromage cuit et fondu : compatible."], ["grilled_salmon", "Saumon grillé", 1, "OK bien cuit ; pas de saumon cru ou mi-cuit."], ["guacamole", "Guacamole", 1, "Compatible ; préférez le fait maison ou frais du jour, lavé."], ["gyoza", "Gyozas", 0, "Bien cuits : compatible."], ["hamburger", "Hamburger", 1, "Steak bien cuit uniquement ; fromage pasteurisé."], ["hot_and_sour_soup", "Soupe aigre-piquante", 0, "Cuite : compatible."], ["hot_dog", "Hot-dog", 1, "Saucisse bien chaude à cœur ; éviter la charcuterie froide."], ["huevos_rancheros", "Œufs rancheros", 1, "Œufs bien cuits (jaune ferme)."], ["hummus", "Houmous", 1, "Fait maison ou conservé au frais ; éviter ceux restés longtemps ouverts."], ["ice_cream", "Glace", 1, "OK industrielle pasteurisée ; éviter les glaces artisanales au lait cru ou aux œufs crus."], ["lasagna", "Lasagnes", 0, "Cuites, bien chaudes : compatible."], ["lobster_bisque", "Bisque de homard", 0, "Cuite : compatible."], ["lobster_roll_sandwich", "Sandwich au homard", 1, "Homard cuit, consommé frais ; éviter si conservé longtemps."], ["macaroni_and_cheese", "Macaronis au fromage", 0, "Cuits : compatible."], ["macarons", "Macarons", 0, "Cuits : compatible (sucre)."], ["miso_soup", "Soupe miso", 0, "Cuite : compatible ; algues à consommer avec modération (iode)."], ["mussels", "Moules", 1, "Bien cuites (ouvertes) ; jamais crues."], ["nachos", "Nachos", 0, "Fromage fondu : compatible."], ["omelette", "Omelette", 1, "OK bien cuite, pas baveuse."], ["onion_rings", "Beignets d'oignon", 0, "Cuits : compatible."], ["oysters", "Huîtres", 2, "Crues : à éviter pendant la grossesse."], ["pad_thai", "Pad thaï", 1, "Œuf et crevettes bien cuits ; germes de soja crus à éviter."], ["paella", "Paëlla", 1, "Fruits de mer et viande bien cuits."], ["pancakes", "Pancakes", 0, "Cuits : compatible."], ["panna_cotta", "Panna cotta", 1, "Gélatine et crème pasteurisée : OK."], ["peking_duck", "Canard laqué", 0, "Bien cuit : compatible."], ["pho", "Pho", 1, "Bouillon chaud OK ; herbes crues bien lavées, viande bien cuite."], ["pizza", "Pizza", 1, "OK cuite ; éviter fromages au lait cru et charcuterie crue."], ["pork_chop", "Côte de porc", 0, "Bien cuite à cœur."], ["poutine", "Poutine", 0, "Cuite : compatible (gras)."], ["prime_rib", "Côte de bœuf", 1, "Bien cuite uniquement."], ["pulled_pork_sandwich", "Sandwich porc effiloché", 0, "Porc bien cuit : compatible."], ["ramen", "Ramen", 1, "Œuf mollet (jaune coulant) à éviter ; viande bien cuite."], ["ravioli", "Raviolis", 0, "Cuits : compatible."], ["red_velvet_cake", "Red velvet", 0, "Cuit : compatible ; glaçage fromage frais pasteurisé."], ["risotto", "Risotto", 0, "Cuit : compatible."], ["samosa", "Samossas", 0, "Cuits : compatible."], ["sashimi", "Sashimi", 2, "Poisson cru : à éviter pendant la grossesse."], ["scallops", "Coquilles Saint-Jacques", 1, "Bien cuites uniquement."], ["seaweed_salad", "Salade d'algues", 1, "Riche en iode : à limiter pendant la grossesse."], ["shrimp_and_grits", "Crevettes et polenta", 0, "Crevettes bien cuites : compatible."], ["spaghetti_bolognese", "Spaghetti bolognaise", 0, "Viande bien cuite : compatible."], ["spaghetti_carbonara", "Spaghetti carbonara", 1, "Vérifiez que la sauce est cuite (œuf) et le lard cuit."], ["spring_rolls", "Rouleaux de printemps", 1, "Frais : crevettes, herbes et légumes crus ; frits : OK."], ["steak", "Steak", 1, "Bien cuit uniquement."], ["strawberry_shortcake", "Shortcake aux fraises", 1, "Fraises bien lavées ; crème pasteurisée."], ["sushi", "Sushi", 2, "Poisson cru : à éviter ; les makis cuits ou aux légumes sont possibles."], ["tacos", "Tacos", 1, "Viande bien cuite ; fromage pasteurisé ; crudités lavées."], ["takoyaki", "Takoyaki", 0, "Poulpe cuit, bien chaud : compatible."], ["tiramisu", "Tiramisu", 2, "Œufs crus et mascarpone : à éviter sauf recette cuite pasteurisée."], ["tuna_tartare", "Tartare de thon", 2, "Poisson cru : à éviter pendant la grossesse."], ["waffles", "Gaufres", 0, "Cuites : compatible."]];
+  var DMODEL="https://huggingface.co/spaces/LeooNic/food-101-classifier/resolve/main/models/efficientnet_b0_food101.onnx",DSES=null,DLOAD=null;
+  function dishLoadOrt(){return new Promise(function(ok,ko){if(window.ort)return ok();var sc=document.createElement("script");sc.src="ort/ort.min.js";sc.onload=ok;sc.onerror=function(){ko(new Error("lib"))};document.head.appendChild(sc)})}
+  function dishModel(prog){
+    var url=window.DMODEL_URL||DMODEL;
+    return caches.open("gs-model").then(function(c){return c.match(url).then(function(r){
+      if(r)return r.arrayBuffer();
+      return fetch(url).then(function(res){
+        if(!res.ok)throw new Error("net");
+        var tot=+res.headers.get("content-length")||0,rd=res.body&&res.body.getReader?res.body.getReader():null;
+        if(!rd)return res.arrayBuffer();
+        var ch=[],got=0;
+        function pump(){return rd.read().then(function(x){if(x.done)return;ch.push(x.value);got+=x.value.length;if(tot)prog(Math.round(got/tot*100));return pump()})}
+        return pump().then(function(){var u=new Uint8Array(got),o=0;ch.forEach(function(a){u.set(a,o);o+=a.length});
+          try{c.put(url,new Response(u.buffer.slice(0)))}catch(e){}
+          return u.buffer});
+      });
+    })});
+  }
+  function dishSession(prog){
+    if(DSES)return Promise.resolve(DSES);
+    if(DLOAD)return DLOAD;
+    DLOAD=dishLoadOrt().then(function(){ort.env.wasm.wasmPaths=new URL("ort/",location.href).href;ort.env.wasm.numThreads=1;return dishModel(prog)}).then(function(buf){return ort.InferenceSession.create(buf,{executionProviders:["wasm"]})}).then(function(se){DSES=se;return se}).catch(function(e){DLOAD=null;throw e});
+    return DLOAD;
+  }
+  function dishTensor(img,size){
+    var c=document.createElement("canvas");c.width=c.height=size;var x=c.getContext("2d"),W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,m=Math.min(W,H);
+    x.drawImage(img,(W-m)/2,(H-m)/2,m,m,0,0,size,size);var d=x.getImageData(0,0,size,size).data,n=size*size,f=new Float32Array(3*n),mean=[.485,.456,.406],sd=[.229,.224,.225];
+    for(var i=0;i<n;i++){for(var k=0;k<3;k++)f[k*n+i]=(d[i*4+k]/255-mean[k])/sd[k]}
+    return new ort.Tensor("float32",f,[1,3,size,size]);
+  }
+  function dishRun(img,prog){
+    return dishSession(prog).then(function(se){
+      var sz=224;try{var md=se.inputMetadata&&se.inputMetadata[se.inputNames[0]];if(md&&md.shape&&typeof md.shape[2]==="number"&&md.shape[2]>31)sz=md.shape[2]}catch(e){}
+      var feed={};feed[se.inputNames[0]]=dishTensor(img,sz);
+      return se.run(feed).then(function(o){
+        var v=o[se.outputNames[0]].data,mx=-1e9,i;
+        if(v.length!==DISH.length)throw new Error("classes");
+        for(i=0;i<v.length;i++)if(v[i]>mx)mx=v[i];
+        var e=[],sum=0;for(i=0;i<v.length;i++){var t=Math.exp(v[i]-mx);e.push(t);sum+=t}
+        return e.map(function(t,k){return {k:k,p:t/sum}}).sort(function(a,b){return b.p-a.p}).slice(0,3);
+      });
+    });
+  }
+  function dishShow(url,res){
+    var box=$("dishRes");box.hidden=false;box.textContent="";
+    var card=el("div","scard dcard"),top=el("div","dtop");
+    var th=document.createElement("img");th.src=url;th.alt="Votre photo";th.className="dth";top.appendChild(th);
+    var tx=el("div","dtx");top.appendChild(tx);card.appendChild(top);
+    var cl=el("button","dclose","✕");cl.type="button";cl.setAttribute("aria-label","Fermer");cl.addEventListener("click",function(){box.hidden=true;box.textContent=""});card.appendChild(cl);
+    var info=el("div","dinfo");
+    function pick(k,sure){
+      var d=DISH[res[k].k],pc=Math.round(res[k].p*100);
+      tx.textContent="";tx.appendChild(el("span","dq",sure?"Ce plat ressemble à":"Je ne suis pas sûr, peut-être"));tx.appendChild(el("b","dn",d[1]));tx.appendChild(el("span","dp",pc+" % de confiance"));
+      info.textContent="";info.appendChild(el("div","dv v"+d[2],["Généralement compatible","À vérifier","À éviter"][d[2]]));info.appendChild(el("p","dnote",d[3]));
+    }
+    pick(0,res[0].p>=.4);card.appendChild(info);
+    var alt=el("div","dalt");alt.appendChild(el("span",null,"Autres possibilités :"));
+    res.forEach(function(r,k){var b=el("button",null,DISH[r.k][1]);b.type="button";b.addEventListener("click",function(){pick(k,true)});alt.appendChild(b)});card.appendChild(alt);
+    card.appendChild(el("div","hint","Estimation faite par une IA sur le téléphone d'après la photo. Elle ne voit ni la cuisson, ni les ingrédients, ni le type de fromage : en cas de doute, demandez ou évitez. Pas un avis médical."));
+    box.appendChild(card);try{box.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}
+  }
+  function dishStart(file){
+    var box=$("dishRes");box.hidden=false;box.textContent="";var c=el("div","scard dcard"),m=el("div","dwait","Analyse de la photo…");c.appendChild(m);box.appendChild(c);
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      if(!DSES)m.textContent="Premier usage : téléchargement du modèle (environ 17 Mo)…";
+      dishRun(img,function(pc){m.textContent="Téléchargement du modèle : "+pc+" %"}).then(function(r){dishShow(url,r)}).catch(function(e){try{console.warn("dish:",e&&e.message||e)}catch(x){}
+        c.textContent="";c.appendChild(el("b",null,"Reconnaissance indisponible"));
+        c.appendChild(el("p","dnote",e&&e.message==="classes"?"Le modèle chargé ne correspond pas à la liste de plats prévue.":"Le modèle n'a pas pu être chargé : une connexion internet est nécessaire la première fois. Réessayez avec le réseau."));
+        var rb=el("button",null,"Réessayer");rb.type="button";rb.addEventListener("click",function(){dishStart(file)});c.appendChild(rb);
+      });
+    };
+    img.onerror=function(){m.textContent="Image illisible."};img.src=url;
+  }
+  setTimeout(function(){try{var b=$("btnDish"),f=$("fileDish");if(!b||!f)return;b.addEventListener("click",function(){f.value="";f.click()});f.addEventListener("change",function(){if(f.files&&f.files[0])dishStart(f.files[0])})}catch(e){}},0);
   function plusFood(){
     var b=plusBox("pbb");
     b.appendChild(pcard("À éviter",["Alcool : aucune quantité n'est sans risque.","Fromages au lait cru (garder les pâtes pressées cuites : comté, emmental, gruyère), croûtes de fromage.","Charcuterie crue ou en terrine : jambon cru, rillettes, pâtés, foie gras.","Poissons, coquillages et viandes crus ou peu cuits ; poisson fumé ; œufs crus ou peu cuits.","Grands poissons prédateurs (espadon, requin, marlin) ; thon à limiter.","Graines germées crues (soja, luzerne).","Caféine : moins de 200 mg par jour."],"avoid"));
