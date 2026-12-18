@@ -497,6 +497,27 @@ html,body{background:linear-gradient(180deg,#fdeadd 0,#fbf1e8 360px,#fbf1e8 100%
 .tabs button span{max-width:0!important;opacity:0!important;position:absolute;pointer-events:none}
 .tabs button,.tabs button[aria-selected="true"]{flex:1!important;gap:0!important;justify-content:center;position:relative}
 .tabs svg{width:26px!important;height:26px!important}
+
+/* ===== envie de rester : entrées animées, exemples, verdict vivant ===== */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes flt{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(8px) rotate(4deg)}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+#viewA>*{animation:up .55s cubic-bezier(.2,.7,.2,1) both}
+#viewA>*:nth-child(2){animation-delay:.06s}#viewA>*:nth-child(3){animation-delay:.12s}#viewA>*:nth-child(4){animation-delay:.18s}#viewA>*:nth-child(5){animation-delay:.24s}#viewA>*:nth-child(6){animation-delay:.3s}
+.welcome .wdeco{animation:flt 7s ease-in-out infinite}
+#result>*{animation:up .45s ease both}
+#result .verdict{animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}
+#result .ing{animation:up .4s ease both}
+#result .ing:nth-of-type(2){animation-delay:.06s}#result .ing:nth-of-type(3){animation-delay:.12s}#result .ing:nth-of-type(4){animation-delay:.18s}
+button:active{transform:scale(.97)}
+.ex{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ex-t{font:italic 14px Georgia,serif;color:#9a8b83}
+.ex-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ex-row::-webkit-scrollbar{display:none}
+.ex-row .chip{flex:none;border:0;border-radius:99px;background:#fbe6dc!important;color:#b4513c!important;font-weight:600;font-size:13.5px!important;padding:8px 14px!important;min-height:36px!important}
+.welcome{background-size:200% 100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <main class="wrap">
   <header>
@@ -555,6 +576,7 @@ html,body{background:linear-gradient(180deg,#fdeadd 0,#fbf1e8 360px,#fbf1e8 100%
         </div>
         <div id="hist" class="list" hidden></div>
       </div>
+      <div class="ex" id="ex"></div>
       <label for="txt">Ou collez la liste d'ingrédients</label>
       <textarea id="txt" spellcheck="false" aria-label="Nom du produit et ingrédients" placeholder="Nom du produit et ingrédients (INCI)"></textarea>
       <div class="row"><button class="primary" id="go" type="button" style="flex:1">Analyser le produit</button><button id="clr" type="button">Effacer</button></div>
@@ -1841,11 +1863,27 @@ var DBC=DB;DB=DBF;
     $("ttl").textContent=m==="cos"?"Puis-je l'utiliser ?":"Puis-je manger ça ?";
     $("txt").placeholder=m==="cos"?"Ou collez ici la liste des ingrédients (INCI) du produit":"Ou collez ici le nom du produit et ses ingrédients";
     $("q").placeholder=m==="cos"?"Rechercher un ingrédient (ex. rétinol, parabène, parfum)":"Rechercher un ingrédient (ex. thon, e250, sucre)";
-    $("tabS").hidden=m==="cos";
+    $("tabS").hidden=m==="cos";try{exDraw()}catch(e){}
     filt="all";buildFilters();drawCat();
     $("txt").value="";extra=null;$("readBox").hidden=true;resultEl.innerHTML=EMPTY;
     if(m==="cos"&&!$("viewS").hidden)tab("A");
   }
+
+  /* exemples à essayer : un geste suffit pour voir l'analyse */
+  var EXC=[["🧴 Gel douche","Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Parfum, Glycerin, Phenoxyethanol, Limonene, Citric Acid"],["✨ Sérum rétinol","Aqua, Glycerin, Retinol, Tocopherol, Niacinamide, Phenoxyethanol, Parfum"],["☀️ Crème solaire","Aqua, Octocrylene, Avobenzone, Homosalate, Glycerin, Tocopheryl Acetate, Phenoxyethanol"],["🌿 Baume naturel","Butyrospermum Parkii Butter, Cocos Nucifera Oil, Tocopherol, Helianthus Annuus Seed Oil"]];
+  var EXF=[["🧀 Camembert lait cru","Camembert au lait cru"],["🍣 Sushi saumon","Sushi au saumon cru"],["🍰 Tiramisu","Tiramisu aux oeufs crus"],["🍗 Poulet rôti","Poulet rôti et légumes"]];
+  function exDraw(){
+    var box=$("ex");if(!box)return;box.textContent="";
+    box.appendChild(el("span","ex-t","Essayez avec un exemple"));
+    var row=el("div","ex-row");
+    (MODE==="cos"?EXC:EXF).forEach(function(e){
+      var b=el("button","chip",e[0]);b.type="button";
+      b.addEventListener("click",function(){extra=null;$("txt").value=e[1];render(e[1],false);try{$("result").scrollIntoView({behavior:"smooth",block:"start"})}catch(x){}});
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  }
+  setTimeout(function(){try{exDraw()}catch(e){}},0);
   $("modeF").addEventListener("click",function(){setMode("food")});
   $("modeC").addEventListener("click",function(){setMode("cos")});
   setMode(sget("gs.mode","cos")==="food"?"food":"cos");
