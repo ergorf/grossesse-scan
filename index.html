@@ -518,6 +518,22 @@ button:active{transform:scale(.97)}
 .ex-row .chip{flex:none;border:0;border-radius:99px;background:#fbe6dc!important;color:#b4513c!important;font-weight:600;font-size:13.5px!important;padding:8px 14px!important;min-height:36px!important}
 .welcome{background-size:200% 100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== recettes ===== */
+.rlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.rcard{background:#fffaf4;border-radius:20px;box-shadow:0 6px 20px rgba(120,80,60,.08);overflow:hidden}
+.rcard summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px;cursor:pointer}
+.rcard summary::-webkit-details-marker{display:none}
+.rth{flex:none;width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+.rth.big{width:100%;height:150px;font-size:76px;border-radius:16px}
+.rth img{width:100%;height:100%;object-fit:cover}
+.rt{display:flex;flex-direction:column;gap:2px}
+.rt b{font-size:16px;color:#4a3d38}.rt span{font-size:12.5px;color:#9a8b83}
+.rb{padding:0 12px 14px;display:flex;flex-direction:column;gap:6px}
+.rb h4{margin:8px 0 0;font:700 14px Georgia,serif;color:#b4513c}
+.rb ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.45}
+.rwhy{margin-top:6px;background:#fdeee4;border-radius:14px;padding:10px 12px;font-size:13.5px;color:#6e3a30}
+.ex-row .chip.on{background:linear-gradient(135deg,#d97a5c,#c25c4a)!important;color:#fff!important}
 </style>
 <main class="wrap">
   <header>
@@ -2027,6 +2043,7 @@ var DBC=DB;DB=DBF;
     pba:["🏥","Accouchement","Signes et quand partir",function(){plusBirth()},"#c0392b"],
     pbc:["👶","Prénoms","Vos idées et favoris",function(){plusNames()},"#d19a00"],
     pbb:["🥗","Alimentation","À éviter, à privilégier",function(){plusFood()},"#5aa02c"],
+    pbr:["🍳","Recettes","30 idées de repas",function(){plusRecipes()},"#e8883c"],
     pb7:["🚶","Bouger","Activité douce",function(){plusMove()},"#0e9e8a"],
     pb2:["🌙","Sommeil","Conseils pour mieux dormir",function(){plusSleep()},"#4f56c9"],
     pb3:["🍋","Nausées","Idées et recettes",function(){plusNausea()},"#c79a12"],
@@ -2036,7 +2053,7 @@ var DBC=DB;DB=DBF;
     pbd:["🤱","Après bébé","Premières semaines",function(){plusAfter()},"#e0709a"],
     pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#d0342c"]
   };
-  var PG=[["Suivi au quotidien",["pb4","pb6","pb1","pb5"]],["Préparer l'arrivée",["pb9","pb0","pbe","pba","pbc"]],["Santé et bien-être",["pbb","pb7","pbg","pbf","pb2","pb3"]],["Après la naissance et sécurité",["pbd","pb8"]]];
+  var PG=[["Suivi au quotidien",["pb4","pb6","pb1","pb5"]],["Préparer l'arrivée",["pb9","pb0","pbe","pba","pbc"]],["Santé et bien-être",["pbb","pbr","pb7","pbg","pbf","pb2","pb3"]],["Après la naissance et sécurité",["pbd","pb8"]]];
   function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
   function plusBox(name){
     var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
@@ -2110,13 +2127,82 @@ var DBC=DB;DB=DBF;
       b.appendChild(l);
     });
   }
+  /* recettes adaptées à la grossesse : cuissons à cœur, laitages pasteurisés, légumes lavés */
+  var RC=[["Petit-déjeuner","🥣","Porridge banane-cannelle","10 min",["50 g de flocons d'avoine","25 cl de lait pasteurisé (ou boisson végétale enrichie)","1 banane","1 pincée de cannelle","Quelques noix"],["Chauffez le lait avec les flocons 5 minutes en remuant.","Écrasez la moitié de la banane dans la casserole.","Servez avec le reste de banane en rondelles, les noix et la cannelle."],"Fibres et énergie durable, utile contre les fringales et la constipation."],
+["Petit-déjeuner","🍳","Omelette épinards et comté","10 min",["3 œufs","2 poignées de jeunes pousses d'épinards lavées","30 g de comté râpé","1 noix de beurre"],["Faites tomber les épinards à la poêle 2 minutes.","Versez les œufs battus, ajoutez le comté.","Cuisez jusqu'à ce que l'œuf soit entièrement ferme, sans partie liquide."],"Protéines, fer et folates. L'œuf doit toujours être bien cuit."],
+["Petit-déjeuner","🥞","Pancakes à la banane","15 min",["1 banane mûre","2 œufs","40 g de flocons d'avoine mixés","1 c. à c. de levure"],["Écrasez la banane, mélangez avec les œufs, l'avoine et la levure.","Cuisez de petites galettes 2 à 3 minutes par face à feu moyen.","Servez avec des fruits ou un filet de miel."],"Sans sucre ajouté. Cuisez bien les galettes jusqu'à ce que le centre soit pris."],
+["Petit-déjeuner","🥑","Tartine avocat et œuf dur","12 min",["2 tranches de pain complet","1 avocat mûr","2 œufs","Citron, sel, poivre"],["Cuisez les œufs durs 10 minutes dans l'eau bouillante.","Écrasez l'avocat avec un filet de citron, tartinez le pain.","Ajoutez les œufs en tranches."],"Bonnes graisses, folates et protéines pour démarrer la journée."],
+["Petit-déjeuner","🍓","Yaourt, fruits rouges et granola","5 min",["2 yaourts pasteurisés","1 poignée de fruits rouges lavés (ou décongelés)","2 c. à s. de granola ou flocons d'avoine"],["Lavez soigneusement les fruits.","Montez en verrine : yaourt, fruits, granola."],"Calcium et vitamine C. Les fruits rouges surgelés se décongèlent au frais."],
+["Déjeuner","🥗","Salade tiède de lentilles","20 min",["200 g de lentilles vertes cuites","2 carottes râpées","½ oignon rouge","Persil lavé","Huile d'olive, citron"],["Réchauffez les lentilles.","Mélangez avec carottes, oignon et persil.","Assaisonnez d'huile d'olive et de jus de citron."],"Fer végétal : le citron (vitamine C) aide à mieux l'absorber."],
+["Déjeuner","🍝","Pâtes complètes saumon et brocoli","25 min",["160 g de pâtes complètes","2 pavés de saumon","1 petit brocoli","Crème légère ou citron, aneth"],["Cuisez les pâtes et les fleurettes de brocoli ensemble.","Cuisez le saumon à la poêle ou au four jusqu'à ce qu'il soit opaque à cœur.","Émiettez le saumon sur les pâtes avec un filet de citron."],"Oméga 3 du poisson gras, à raison de deux fois par semaine environ. Saumon toujours bien cuit."],
+["Déjeuner","🍲","Soupe de potiron et lentilles corail","30 min",["500 g de potiron","80 g de lentilles corail","1 oignon","1 l de bouillon","Cumin"],["Faites revenir l'oignon, ajoutez potiron, lentilles et bouillon.","Laissez cuire 20 minutes.","Mixez finement, assaisonnez de cumin."],"Fer, fibres et bêta-carotène. Réchauffe et se garde 2 jours au frais."],
+["Déjeuner","🥙","Wrap poulet, houmous et crudités","15 min",["2 galettes de blé","150 g de poulet cuit à cœur","Houmous","Salade et concombre lavés"],["Tartinez les galettes de houmous.","Garnissez de poulet cuit en lamelles et de crudités bien lavées.","Roulez et coupez en deux."],"Protéines maigres. Évitez le poulet froid acheté en barquette non conservé au froid."],
+["Déjeuner","🍛","Curry de pois chiches et épinards","25 min",["1 boîte de pois chiches","1 oignon","200 ml de lait de coco","2 poignées d'épinards","Curry doux, riz"],["Faites revenir l'oignon et le curry.","Ajoutez pois chiches et lait de coco, cuisez 10 minutes.","Incorporez les épinards 2 minutes, servez avec du riz."],"Fer, folates et protéines végétales."],
+["Déjeuner","🍚","Bol de riz, saumon cuit et légumes","25 min",["120 g de riz","2 pavés de saumon cuits","1 concombre lavé","1 carotte","Sauce soja légère, sésame"],["Cuisez le riz.","Cuisez le saumon jusqu'à ce qu'il soit opaque.","Assemblez avec les légumes et une pointe de sauce soja."],"Version « sushi bowl » sans poisson cru."],
+["Déjeuner","🥧","Quiche poireaux et fromage","50 min",["1 pâte brisée","3 poireaux","3 œufs","20 cl de crème","Emmental ou comté râpé"],["Faites fondre les poireaux 10 minutes.","Battez œufs et crème, mélangez avec les poireaux et le fromage.","Cuisez 35 minutes à 180 °C, jusqu'à ce que la quiche soit bien prise."],"Calcium. Bien cuite, avec un fromage pasteurisé ou à pâte pressée cuite."],
+["Dîner","🐟","Papillote de cabillaud et courgettes","25 min",["2 filets de cabillaud","2 courgettes en rondelles","Citron","Huile d'olive, aneth"],["Disposez courgettes et poisson dans une feuille de papier cuisson.","Ajoutez citron, huile, aneth et refermez.","Cuisez 15 à 18 minutes à 190 °C."],"Poisson maigre riche en iode et en protéines."],
+["Dîner","🍗","Poulet rôti et légumes","50 min",["4 cuisses de poulet","Pommes de terre et carottes","Thym, ail","Huile d'olive"],["Disposez le tout dans un plat.","Enfournez 40 à 45 minutes à 200 °C.","Vérifiez qu'aucune partie n'est rosée près de l'os."],"Viande toujours cuite à cœur."],
+["Dîner","🥘","Gratin de courgettes","45 min",["4 courgettes","2 œufs","20 cl de crème","80 g de gruyère râpé"],["Faites revenir les courgettes 10 minutes.","Mélangez œufs, crème et fromage, versez sur les courgettes.","Cuisez 25 minutes à 180 °C jusqu'à doré."],"Léger et riche en calcium."],
+["Dîner","🍅","Shakshuka aux œufs bien pris","30 min",["1 boîte de tomates concassées","1 poivron","1 oignon","4 œufs","Paprika doux"],["Faites revenir oignon et poivron, ajoutez tomates et paprika.","Laissez mijoter 10 minutes.","Cassez les œufs dessus, couvrez et cuisez jusqu'à ce que le blanc ET le jaune soient fermes."],"Vitamine C et protéines. Jaunes bien cuits."],
+["Dîner","🥦","Poêlée de tofu et brocoli","20 min",["200 g de tofu ferme","1 brocoli","1 carotte","Sauce soja","Riz"],["Dorez le tofu en cubes à la poêle.","Ajoutez brocoli et carotte, cuisez 8 minutes.","Servez avec le riz, un filet de soja."],"Protéines végétales et calcium. Modérez le sel."],
+["Dîner","🍖","Ragoût de bœuf aux carottes","2 h",["600 g de bœuf à mijoter","4 carottes","1 oignon","Bouillon, laurier","Pommes de terre"],["Faites dorer la viande avec l'oignon.","Ajoutez carottes, bouillon et laurier.","Mijotez 1 h 30 à couvert, jusqu'à viande très tendre."],"Fer héminique, mieux absorbé. Cuisson longue : sans risque."],
+["Collation","🍎","Pomme et purée d'amande","3 min",["1 pomme lavée","1 c. à s. de purée d'amande ou de beurre de cacahuète"],["Coupez la pomme en quartiers.","Trempez dans la purée."],"Fibres et bons lipides. À éviter seulement en cas d'allergie."],
+["Collation","🍌","Smoothie banane, lait et épinards","5 min",["1 banane","25 cl de lait pasteurisé","1 poignée de jeunes pousses lavées","1 c. à c. de miel"],["Mixez tous les ingrédients jusqu'à obtenir une texture lisse.","Buvez aussitôt."],"Calcium, magnésium et folates. Utilisez un lait pasteurisé."],
+["Collation","🥕","Bâtonnets de légumes et houmous","10 min",["2 carottes","1 concombre","Houmous"],["Lavez et épluchez les légumes.","Coupez en bâtonnets, servez avec le houmous."],"Croquant, peu calorique, très rassasiant."],
+["Collation","🌰","Mélange fruits secs","2 min",["5 abricots secs","1 poignée d'amandes","Quelques raisins secs"],["Mélangez et emportez dans un petit sachet."],"Fer et magnésium. Une petite poignée suffit : c'est calorique."],
+["Collation","🍞","Toast fromage frais et concombre","5 min",["2 tranches de pain complet","Fromage frais pasteurisé","½ concombre lavé"],["Tartinez le pain.","Ajoutez des rondelles de concombre."],"Calcium sans cuisson."],
+["Dessert","🍚","Riz au lait vanille","45 min",["100 g de riz rond","75 cl de lait pasteurisé","2 c. à s. de sucre","1 gousse de vanille"],["Portez le lait à frémissement avec la vanille.","Ajoutez le riz et le sucre, mijotez 35 minutes.","Servez tiède ou froid."],"Calcium. Cuit dans le lait : aucune inquiétude sur le lait."],
+["Dessert","🍎","Pommes au four et cannelle","40 min",["4 pommes","Cannelle","1 c. à c. de miel par pomme","Noix"],["Évidez les pommes, remplissez de miel et cannelle.","Cuisez 30 minutes à 180 °C."],"Dessert sans sucre ajouté, riche en fibres."],
+["Dessert","🍐","Compote pomme-poire","25 min",["3 pommes","3 poires","Cannelle"],["Épluchez et coupez les fruits.","Cuisez 20 minutes à feu doux avec un fond d'eau.","Écrasez à la fourchette."],"Douce pour l'estomac et pour le transit."],
+["Dessert","🍯","Yaourt grec, miel et noix","3 min",["2 yaourts grecs pasteurisés","2 c. à c. de miel","Noix concassées"],["Versez le yaourt en verrine.","Ajoutez le miel et les noix."],"Protéines et calcium. Le miel est autorisé chez la femme enceinte."],
+["Anti-nausées","🍋","Eau citronnée et gingembre","5 min",["1 verre d'eau","Quelques rondelles de citron","2 fines tranches de gingembre frais"],["Infusez le gingembre 5 minutes dans de l'eau chaude.","Laissez tiédir, ajoutez le citron et buvez par petites gorgées."],"Le gingembre est souvent bien toléré : gardez des quantités modestes et demandez conseil si les nausées persistent."],
+["Anti-nausées","🍞","Biscottes et compote","2 min",["2 biscottes","1 compote sans sucre ajouté"],["Mangez avant de vous lever, avec un verre d'eau."],"Un estomac jamais vide limite les nausées du matin."],
+["Anti-nausées","🍚","Riz nature et carotte vapeur","20 min",["80 g de riz","2 carottes","Un filet d'huile d'olive"],["Cuisez le riz et les carottes.","Servez tiède, sans épice."],"Doux et peu odorant, souvent mieux toléré quand rien ne passe."]];
+  var RCOL={"Petit-déjeuner":["#fff0d6","#ffd9a8"],"Déjeuner":["#e5f3ee","#c4e4d5"],"Dîner":["#f1e8f4","#dfcdea"],"Collation":["#fde4d8","#fbcfc0"],"Dessert":["#ffe6ee","#f9c9d9"],"Anti-nausées":["#fff6c9","#f7e58f"]};
+  function rcPhotos(){var m=sget("gs.rph",{});return m&&typeof m==="object"?m:{}}
+  function plusRecipes(){
+    var b=plusBox("pbr"),cats=["Toutes"].concat(Object.keys(RCOL)),cur="Toutes",ph=rcPhotos();
+    var bar=el("div","ex-row");b.appendChild(bar);var list=el("div","rlist");b.appendChild(list);
+    function thumb(i,big){
+      var r=RC[i],d=el("div","rth"+(big?" big":"")),c=RCOL[r[0]];d.style.background="linear-gradient(135deg,"+c[0]+","+c[1]+")";
+      if(ph[i]){var im=el("img");im.src=ph[i];im.alt=r[2];d.appendChild(im)}else d.appendChild(el("span",null,r[1]));return d;
+    }
+    function draw(){
+      bar.textContent="";cats.forEach(function(c){var x=el("button","chip"+(c===cur?" on":""),c);x.type="button";x.addEventListener("click",function(){cur=c;draw()});bar.appendChild(x)});
+      list.textContent="";var n=0;
+      RC.forEach(function(r,i){
+        if(cur!=="Toutes"&&r[0]!==cur)return;n++;
+        var d=document.createElement("details");d.className="rcard";
+        var s=document.createElement("summary");s.appendChild(thumb(i,false));
+        var t=el("div","rt");t.appendChild(el("b",null,r[2]));t.appendChild(el("span",null,r[0]+" · "+r[3]));s.appendChild(t);d.appendChild(s);
+        var body=el("div","rb");body.appendChild(thumb(i,true));
+        body.appendChild(el("h4",null,"Ingrédients"));body.appendChild(bullets(r[4]));
+        body.appendChild(el("h4",null,"Préparation"));var ol=document.createElement("ol");r[5].forEach(function(x){ol.appendChild(el("li",null,x))});body.appendChild(ol);
+        body.appendChild(el("div","rwhy","💡 "+r[6]));
+        var pb=el("button",null,ph[i]?"Changer ma photo":"📷 Ajouter ma photo");pb.type="button";
+        var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
+        pb.addEventListener("click",function(){inp.click()});
+        inp.addEventListener("change",function(){
+          var f=inp.files&&inp.files[0];if(!f)return;
+          createImageBitmap(f).then(function(bm){var sc=Math.min(1,640/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);
+            var m=rcPhotos();m[i]=cv.toDataURL("image/jpeg",.72);try{sset("gs.rph",m)}catch(e){}ph=m;draw();
+          }).catch(function(){});
+        });
+        body.appendChild(pb);body.appendChild(inp);d.appendChild(body);list.appendChild(d);
+      });
+      if(!n)list.appendChild(el("div","hint","Aucune recette dans cette catégorie."));
+    }
+    draw();
+    b.appendChild(el("div","hint",RC.length+" idées. Cuisez toujours viandes, œufs et poissons à cœur ; privilégiez les laitages pasteurisés ; lavez fruits et légumes."));
+  }
   function plusFood(){
     var b=plusBox("pbb");
     b.appendChild(pcard("À éviter",["Alcool : aucune quantité n'est sans risque.","Fromages au lait cru (garder les pâtes pressées cuites : comté, emmental, gruyère), croûtes de fromage.","Charcuterie crue ou en terrine : jambon cru, rillettes, pâtés, foie gras.","Poissons, coquillages et viandes crus ou peu cuits ; poisson fumé ; œufs crus ou peu cuits.","Grands poissons prédateurs (espadon, requin, marlin) ; thon à limiter.","Graines germées crues (soja, luzerne).","Caféine : moins de 200 mg par jour."],"avoid"));
     b.appendChild(pcard("À privilégier",["Fruits et légumes variés, bien lavés.","Produits laitiers pasteurisés pour le calcium.","Poisson 2 fois par semaine, dont un poisson gras (saumon, sardine), bien cuit.","Féculents complets, légumineuses : fibres et énergie.","Viande bien cuite, œufs durs : protéines et fer.","Boire régulièrement, surtout de l'eau."],"good"));
     b.appendChild(pcard("Hygiène (listériose et toxoplasmose)",["Lavez-vous les mains avant de cuisiner et de manger.","Lavez soigneusement légumes, fruits et herbes, surtout s'ils ont touché la terre.","Cuisez la viande à cœur. Réchauffez bien les plats cuisinés.","Évitez la litière du chat, ou portez des gants.","Gardez les restes au frais et consommez-les en 24 à 48 h. Respectez les dates limites.","Nettoyez régulièrement le réfrigérateur."]));
     b.appendChild(pcard("Compléments",["Acide folique : en général avant la conception et jusqu'à 12 SA.","Vitamine D : souvent prescrite au dernier trimestre.","Fer, iode ou autre : seulement si votre médecin ou sage-femme le prescrit.","Pas de plantes, tisanes ni compléments sans avis médical."]));
-    var go=el("button","primary","Scanner un produit");go.type="button";go.addEventListener("click",function(){tab("A")});b.appendChild(go);
+    var rb2=el("button","primary","Voir les recettes");rb2.type="button";rb2.addEventListener("click",plusRecipes);b.appendChild(rb2);
+    var go=el("button",null,"Scanner un produit");go.type="button";go.addEventListener("click",function(){tab("A")});b.appendChild(go);
     b.appendChild(el("div","hint","Repères généraux issus des recommandations courantes en France. Pour un régime particulier (diabète, allergie, végétarisme), demandez conseil à votre professionnel."));
   }
   function plusBirth(){
