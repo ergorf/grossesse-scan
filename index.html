@@ -2222,6 +2222,19 @@ var DBC=DB;DB=DBF;
     var n=el("div","limits");n.appendChild(el("strong",null,"Consultez vite "));n.appendChild(document.createTextNode("en cas de fièvre, de saignements très abondants, de caillots importants, de douleur ou gonflement d'un mollet, d'essoufflement, de mal de tête violent ou de cicatrice qui s'infecte. Urgence : 15 ou 112."));b.appendChild(n);
     b.appendChild(el("div","hint","Repères généraux, pas un avis médical."));
   }
+  var NSUG={F:["Emma","Jade","Louise","Alice","Chloé","Lina","Léa","Rose","Anna","Mila","Ambre","Julia","Romane","Inès","Zoé","Camille","Sarah","Clara","Eva","Manon","Juliette","Jeanne","Léonie","Lou","Agathe","Adèle","Capucine","Margaux","Océane","Charlotte","Victoire","Apolline","Garance","Salomé","Iris","Éléna","Nina","Lola","Maëlle","Mathilde","Pauline","Elsa","Anaïs","Lucie","Margot","Constance","Gabrielle","Héloïse","Olivia","Noémie"],M:["Gabriel","Léo","Raphaël","Louis","Arthur","Jules","Adam","Lucas","Hugo","Maël","Liam","Noah","Paul","Tom","Nathan","Ethan","Théo","Sacha","Éden","Nolan","Léon","Victor","Maxime","Antoine","Mathis","Enzo","Timéo","Clément","Augustin","Oscar","Baptiste","Gaspard","Ulysse","Marius","Samuel","Simon","Valentin","Axel","Côme","Basile","Rémi","Pierre","Martin","Félix","Joseph","Émile","Tiago","Alexandre","Robin","Matéo"],X:["Alix","Charlie","Camille","Lou","Sasha","Noa","Eden","Andrea","Ange","Dominique","Maé","Gwen","Louison","Swann","Nino","Ilan","Éli","Mahé","Yael","Robin"]},NSF="F";
+  function nameSug(b){
+    if(!$("pbody")||b.hidden)return;var old=$("nsug");if(old)old.remove();
+    var w=el("div","scard");w.id="nsug";w.appendChild(el("b",null,"Idées de prénoms"));
+    var tabs=el("div","row"),box=el("div","sym");
+    function have(){var o=sget("gs.names",[]);return Array.isArray(o)?o.map(function(x){return String(x.n).toLowerCase()}):[]}
+    function draw(){
+      tabs.textContent="";box.textContent="";var h=have();
+      [["F","Filles"],["M","Garçons"],["X","Mixtes"]].forEach(function(g){var t=el("button",null,g[1]);t.type="button";t.setAttribute("aria-pressed",NSF===g[0]?"true":"false");if(NSF===g[0]){t.className="primary"}t.addEventListener("click",function(){NSF=g[0];draw()});tabs.appendChild(t)});
+      NSUG[NSF].forEach(function(n){var s=h.indexOf(n.toLowerCase())>-1,c=el("button",null,s?n+" ✓":n);c.type="button";c.disabled=s;c.addEventListener("click",function(){var o=sget("gs.names",[]);if(!Array.isArray(o))o=[];o.push({n:n,f:0});sset("gs.names",o);plusNames()});box.appendChild(c)});
+    }
+    draw();w.appendChild(tabs);w.appendChild(box);w.appendChild(el("div","hint","Touchez un prénom pour l'ajouter à votre liste. Sélection de prénoms courants en France, sans classement."));b.appendChild(w);
+  }
   function plusNames(){
     var b=plusBox("pbc"),l=sget("gs.names",[]);if(!Array.isArray(l))l=[];
     var c=el("div","scard"),row=el("div","row"),i=document.createElement("input");i.type="text";i.maxLength=30;i.placeholder="Un prénom";i.setAttribute("aria-label","Prénom");i.className="pinp";
@@ -2230,7 +2243,7 @@ var DBC=DB;DB=DBF;
     ad.addEventListener("click",add);i.addEventListener("keydown",function(e){if(e.key==="Enter")add()});
     row.appendChild(i);row.appendChild(ad);c.appendChild(row);
     c.appendChild(el("div","hint","Notez vos idées, marquez vos favoris avec l'étoile. Pensez à vérifier que le prénom est facile à porter et à écrire."));b.appendChild(c);
-    if(!l.length)b.appendChild(el("div","hint","Aucun prénom pour l'instant."));
+    if(!l.length)b.appendChild(el("div","hint","Aucun prénom pour l'instant."));setTimeout(function(){nameSug(b)},0);
     var ls=l.map(function(x,k){return {x:x,k:k}}).sort(function(a,b2){return (b2.x.f|0)-(a.x.f|0)});
     ls.forEach(function(e){
       var d=el("div","rdv"),t=el("div","t");t.appendChild(el("b",null,e.x.n));
