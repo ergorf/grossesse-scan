@@ -632,7 +632,7 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
 .pbt i{background:linear-gradient(90deg,#efb09a,#d4706a)!important}
 .tabs{background:rgba(255,250,246,.9)!important}
 
-#barRow,#btnUpd,#updHint{display:none!important}
+.pv #barRow,.pv #btnUpd,.pv #updHint{display:none!important}
 .pv .vfrow,.pv #acts #photoRow #btnImg{display:none!important}
 .slink{display:none}
 .pv .slink{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#d97a5c,#c25c4a);border-radius:22px;padding:16px;box-shadow:0 10px 24px rgba(201,106,80,.3)}
@@ -676,6 +676,16 @@ html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,
 .dsearch input{width:100%;box-sizing:border-box}
 .dres{margin-top:10px;padding:10px 12px;background:#fffaf6;border-radius:16px}
 .dres>b{display:block;margin-bottom:6px;color:#4a2f27}
+/* ===== accueil premiere ouverture + OBF ===== */
+.onb{position:fixed;inset:0;z-index:99;background:rgba(74,47,39,.45);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.onbc{width:100%;max-width:380px;background:linear-gradient(160deg,#fff7f1,#fde6df);border-radius:30px;padding:26px 22px 20px;box-shadow:0 20px 50px rgba(74,47,39,.35);display:flex;flex-direction:column;gap:12px}
+.onbe{font-size:40px;text-align:center}
+.onbc h2{margin:0;text-align:center;font:700 28px Georgia,serif;color:#6a2f27}
+.onbc p{margin:0;text-align:center;color:#85483d;font-size:14.5px;line-height:1.4}
+.onbc label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13.5px;color:#6a3a30}
+.onbc input{width:100%;box-sizing:border-box}
+.onbl{border:0;background:transparent!important;color:#8a5a4a!important;font-size:14px}
+.obfa{display:block;margin:6px 0 10px;font-size:13.5px;color:#c25c4a;font-weight:600;text-decoration:underline}
 </style>
 <main class="wrap">
   <header>
@@ -1473,13 +1483,23 @@ var DBC=DB;DB=DBF;
     setTimeout(function(){b.classList.remove("pulse")},7000);
   }
   var pendingCode=null;
+  function obfLink(code){
+    try{
+      var h=$("photoHint");if(!h||!code)return;var old=$("obfA");if(old)old.remove();
+      var a=document.createElement("a");a.id="obfA";a.className="obfa";a.target="_blank";a.rel="noopener";
+      var food=MODE==="food";
+      a.href="https://world."+(food?"openfoodfacts":"openbeautyfacts")+".org/cgi/product.pl?type=search_or_add&code="+encodeURIComponent(code);
+      a.textContent="Ajouter ce produit à "+(food?"Open Food Facts":"Open Beauty Facts")+" (ouvre le site)";
+      h.parentNode.insertBefore(a,h.nextSibling);
+    }catch(e){}
+  }
   var MEMMSG=" Photographiez sa liste une seule fois : l'app la retiendra pour ce code-barres.";
   function lookup(code){
     code=(code||"").replace(/\D/g,"");
     if(code.length<8||code.length>14){$("photoHint").textContent="Code-barres invalide (8 à 14 chiffres).";return}
     if(code.length===12)code="0"+code;
     if(!eanOK(code)){$("photoHint").textContent="Code-barres invalide : un chiffre est faux (clé de contrôle). Vérifiez la saisie ou rescannez.";return}
-    pendingCode=null;
+    pendingCode=null;var oa=$("obfA");if(oa)oa.remove();
     var mm=(sget("gs.mem",{})||{})[code];
     if(mm&&mm.t){extra=null;$("txt").value=mm.t;render(mm.t,false);bump();$("photoHint").textContent="Produit déjà enregistré par vous : liste retrouvée sans réseau.";return}
     $("photoHint").textContent="Recherche du produit…";
@@ -1495,8 +1515,8 @@ var DBC=DB;DB=DBF;
       });
     }
     get(0).then(function(f){
-      if(!f){pendingCode=code;$("photoHint").textContent="Produit absent des bases ouvertes."+MEMMSG;nudgePhoto();return}
-      hSave(code,f.pr);if(!ingOf(f.pr))pendingCode=code;showProduct(f.pr,f.i?"trouvé dans "+names[f.src]:"");if(pendingCode)$("photoHint").textContent+=MEMMSG;
+      if(!f){pendingCode=code;$("photoHint").textContent="Produit absent des bases ouvertes."+MEMMSG;obfLink(code);nudgePhoto();return}
+      hSave(code,f.pr);if(!ingOf(f.pr))pendingCode=code;showProduct(f.pr,f.i?"trouvé dans "+names[f.src]:"");if(pendingCode){$("photoHint").textContent+=MEMMSG;obfLink(code)}
     }).catch(function(){
       var c=hGet().filter(function(x){return x.c===code})[0];
       if(c){showProduct(c.pr,"hors ligne : copie enregistrée");return}
@@ -1607,6 +1627,7 @@ var DBC=DB;DB=DBF;
   var TIPS=["Respirez un grand coup : vous faites déjà du beau travail.","Un verre d'eau, un fruit, cinq minutes de calme. C'est un bon début.","Vous n'avez pas à tout contrôler. Vérifions ensemble ce qui compte.","Écoutez votre corps, il vous dit souvent ce dont il a besoin.","Prenez le temps de vous reposer, sans culpabiliser.","Une petite marche douce fait souvent du bien au moral.","Posez vos questions à votre sage-femme, aucune n'est inutile.","Vous êtes plus forte que vous ne le pensez."];
   function welcome(){
     var h=new Date().getHours(),hi=h<5?"Bonne nuit 🌙":h<12?"Bonjour ☀️":h<18?"Bon après-midi 🌷":"Bonsoir 🌙";
+    var nm=sget("gs.name","");if(typeof nm==="string"&&nm){var sp=hi.indexOf(" ");hi=hi.slice(0,sp)+" "+nm.slice(0,20)+hi.slice(sp)}
     $("wHi").textContent=hi;
     var c=null;try{c=curSA()}catch(e){}
     var sa=$("wSa");
@@ -2554,6 +2575,24 @@ var DBC=DB;DB=DBF;
     img.onerror=function(){m.textContent="Image illisible."};img.src=url;
   }
   setTimeout(function(){try{var b=$("btnDish"),f=$("fileDish");if(!b||!f)return;b.addEventListener("click",function(){f.value="";f.click()});f.addEventListener("change",function(){if(f.files&&f.files[0])dishStart(f.files[0])})}catch(e){}},0);
+  /* ===== première ouverture : prénom + date des dernières règles ===== */
+  function onbShow(){
+    if(sget("gs.ob",0)||document.documentElement.classList.contains("pv")||$("onb"))return;
+    var o=el("div","onb");o.id="onb";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Bienvenue");
+    var c=el("div","onbc");c.appendChild(el("div","onbe","🌷"));c.appendChild(el("h2",null,"Bienvenue"));
+    c.appendChild(el("p",null,"Deux petites questions pour personnaliser l'app. Tout reste sur votre téléphone."));
+    var l1=el("label",null,"Votre prénom"),i1=document.createElement("input");i1.type="text";i1.maxLength=20;i1.autocomplete="given-name";i1.className="pinp";i1.placeholder="Facultatif";l1.appendChild(i1);c.appendChild(l1);
+    var l2=el("label",null,"Date de vos dernières règles"),i2=document.createElement("input");i2.type="date";i2.className="pinp";var t=new Date();i2.max=iso(t);i2.min=iso(new Date(t.getTime()-300*86400000));l2.appendChild(i2);c.appendChild(l2);
+    c.appendChild(el("div","hint","Elle sert à calculer votre terme et vos rendez-vous. Facultatif : modifiable ensuite dans l'onglet RDV."));
+    var ok=el("button","primary","Commencer");ok.type="button";var lt=el("button","onbl","Plus tard");lt.type="button";
+    function close(save){
+      if(save){var n=i1.value.trim().slice(0,20);if(n)sset("gs.name",n);if(i2.value&&i2.value>=i2.min&&i2.value<=i2.max)sset("gs.ddr",i2.value)}
+      sset("gs.ob",1);o.remove();try{welcome()}catch(e){}try{if(typeof buildRdv==="function")buildRdv()}catch(e){}try{plusTop()}catch(e){}
+    }
+    ok.addEventListener("click",function(){close(true)});lt.addEventListener("click",function(){close(false)});
+    c.appendChild(ok);c.appendChild(lt);o.appendChild(c);document.body.appendChild(o);
+  }
+  setTimeout(function(){try{onbShow()}catch(e){}},700);
   function plusFood(){
     var b=plusBox("pbb");
     b.appendChild(pcard("À éviter",["Alcool : aucune quantité n'est sans risque.","Fromages au lait cru (garder les pâtes pressées cuites : comté, emmental, gruyère), croûtes de fromage.","Charcuterie crue ou en terrine : jambon cru, rillettes, pâtés, foie gras.","Poissons, coquillages et viandes crus ou peu cuits ; poisson fumé ; œufs crus ou peu cuits.","Grands poissons prédateurs (espadon, requin, marlin) ; thon à limiter.","Graines germées crues (soja, luzerne).","Caféine : moins de 200 mg par jour."],"avoid"));
