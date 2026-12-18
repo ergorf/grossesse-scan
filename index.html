@@ -2008,6 +2008,17 @@ var DBC=DB;DB=DBF;
       v.appendChild(g);
       var body=el("div","list");body.id="pbody";body.hidden=true;v.appendChild(body);
       var ft=el("div","hint","Aide-mémoire personnel : il ne remplace pas le suivi par votre médecin ou votre sage-femme. Repères généraux, à adapter à votre situation.");ft.id="pfoot";v.appendChild(ft);
+      var up=el("button",null,"Mettre à jour l'app");up.type="button";up.id="btnUpd";up.style.marginTop="10px";
+      var ut=el("div","hint","");ut.id="updHint";
+      up.addEventListener("click",function(){
+        ut.textContent="Recherche de la dernière version…";up.disabled=true;
+        var jobs=[];
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
+        if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));
+        Promise.all(jobs).then(function(){ut.textContent="Mise à jour effectuée. Rechargement…";setTimeout(function(){location.reload()},500)}).catch(function(){ut.textContent="Mise à jour impossible. Fermez puis rouvrez l'app deux fois.";up.disabled=false});
+      });
+      fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/grossesse-v(\d+)/);if(m)ut.textContent="Dernière version disponible : v"+m[1]+". Vos données sont conservées."}).catch(function(){});
+      v.appendChild(up);v.appendChild(ut);
     }
     plusTop();
   }
