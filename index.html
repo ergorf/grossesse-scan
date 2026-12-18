@@ -1760,7 +1760,7 @@ var DBC=DB;DB=DBF;
       /* étirement entre les percentiles 1 % et 99 % (évite qu'un reflet ou un point noir fausse tout) */
       var acc=0,lo=0,hi=255;for(i=0;i<256;i++){acc+=hist[i];if(acc>=n*.01){lo=i;break}}
       acc=0;for(i=255;i>=0;i--){acc+=hist[i];if(acc>=n*.01){hi=i;break}}
-      var k=hi>lo?255/(hi-lo):1,A=new Uint8ClampedArray(n*4),B=new Uint8ClampedArray(n*4),C=new Uint8ClampedArray(n*4);
+      var k=hi>lo?255/(hi-lo):1,A=new Uint8ClampedArray(n*4),B=new Uint8ClampedArray(n*4),C=new Uint8ClampedArray(n*4),D=new Uint8ClampedArray(n*4),R=new Float32Array(n);
       /* seuil local (méthode de Bradley) : corrige l'éclairage inégal et les ombres */
       var I=new Float64Array((w+1)*(h+1)),xx,yy,row,S=Math.max(15,Math.round(w/14)),t=.12;
       for(yy=0;yy<h;yy++){row=0;for(xx=0;xx<w;xx++){row+=gr[yy*w+xx];I[(yy+1)*(w+1)+xx+1]=I[yy*(w+1)+xx+1]+row}}
@@ -1769,12 +1769,19 @@ var DBC=DB;DB=DBF;
         for(xx=0;xx<w;xx++){
           var x1=Math.max(0,xx-S),x2=Math.min(w-1,xx+S),cnt=(x2-x1+1)*(y2-y1+1);
           var sum=I[(y2+1)*(w+1)+x2+1]-I[y1*(w+1)+x2+1]-I[(y2+1)*(w+1)+x1]+I[y1*(w+1)+x1];
-          g=gr[yy*w+xx];var v=g*cnt<sum*(1-t)?0:255,v2=g*cnt>sum*(1+t)?0:255,u=Math.max(0,Math.min(255,(g-lo)*k)),o=(yy*w+xx)*4;
+          g=gr[yy*w+xx];R[yy*w+xx]=g-sum/cnt;var v=g*cnt<sum*(1-t)?0:255,v2=g*cnt>sum*(1+t)?0:255,u=Math.max(0,Math.min(255,(g-lo)*k)),o=(yy*w+xx)*4;
           A[o]=A[o+1]=A[o+2]=u;A[o+3]=255;B[o]=B[o+1]=B[o+2]=v;B[o+3]=255;C[o]=C[o+1]=C[o+2]=v2;C[o+3]=255;
         }
       }
+      /* fond aplati : on retire la lumière lente, puis on amplifie le texte, quelle que soit sa polarité (clair sur fond foncé ou l'inverse) */
+      var hh=new Uint32Array(256),neg=0,pos=0,e,ar;
+      for(i=0;i<n;i++){ar=Math.min(255,Math.round(Math.abs(R[i])));hh[ar]++}
+      acc=0;var p99=1;for(i=0;i<256;i++){acc+=hh[i];if(acc>=n*.985){p99=Math.max(3,i);break}}
+      var th=Math.max(2,p99*.6);for(i=0;i<n;i++){if(R[i]<-th)neg++;else if(R[i]>th)pos++}
+      var dark=neg>=pos,gain=170/p99;
+      for(i=0;i<n;i++){e=dark?-R[i]:R[i];var vv=255-Math.max(0,Math.min(255,e*gain)),o2=i*4;D[o2]=D[o2+1]=D[o2+2]=vv;D[o2+3]=255}
       function out(arr){x.putImageData(new ImageData(arr,w,h),0,0);return new Promise(function(res){c.toBlob(res,"image/png")})}
-      return out(A).then(function(a){return out(B).then(function(b){return out(C).then(function(c){return [a,b,c]})})});
+      return out(A).then(function(a){return out(B).then(function(b){return out(C).then(function(c){return out(D).then(function(d){return [a,b,c,d]})})})});
     });
   }
   /* nettoyage : recoller les lignes, ne garder que la zone des ingrédients */
@@ -1826,12 +1833,13 @@ var DBC=DB;DB=DBF;
     sample={json:function(prompt,opts){
       return prep(opts.images[0]).then(function(imgs){
         function score(r){var wd=(r.data.words||[]).filter(function(q){return q.text&&q.text.length>2});
-          return wd.length?wd.reduce(function(a,q){return a+q.confidence},0)/wd.length*Math.min(1,wd.length/25):0}
+          if(!wd.length)return 0;var V=vocab(),kn=0,tot=0;wd.forEach(function(q){var z=norm(q.text).replace(/[^a-z]/g,"");if(z.length>=5){tot++;if(V[z])kn++}});
+          var kr=tot?kn/tot:.5;return wd.reduce(function(a,q){return a+q.confidence},0)/wd.length*Math.min(1,wd.length/40)*(.5+.5*Math.min(1,kr*1.5))}
         return getOcr().then(function(w){
           return w.setParameters({tessedit_pageseg_mode:"3",preserve_interword_spaces:"1"}).then(function(){
             var best=null,bs=-1,i=0;
             function next(){
-              if(i>=imgs.length||bs>72)return best;
+              if(i>=imgs.length||bs>85)return best;
               return w.recognize(imgs[i++],{},{text:true,blocks:true}).then(function(r){var sc=score(r);if(sc>bs){bs=sc;best=r;r.__sc=sc}return next()});
             }
             return next();
