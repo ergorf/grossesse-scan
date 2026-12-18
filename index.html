@@ -567,6 +567,11 @@ button:active{transform:scale(.97)}
 .nsug .nstabs button.on,.nsug .nsl button.on{background:linear-gradient(135deg,#d97a5c,#c25c4a)!important;color:#fff!important}
 .nsug .nsgrid button{background:#fffaf6!important;border:1px solid #f0d9cf!important;color:#4a2f27!important;border-radius:14px!important;justify-content:space-between!important}
 .nsug .nsgrid button.added{opacity:.55}
+/* ===== illustration accueil ===== */
+.welcome{min-height:190px;padding-bottom:26px}
+.welcome .wdeco{right:-4px!important;top:auto!important;bottom:-6px;width:190px!important;height:auto!important}
+.w-sa,.w-tip{max-width:62%!important}
+#viewA .hero-t{background:none}
 </style>
 <main class="wrap">
   <header>
@@ -585,7 +590,23 @@ button:active{transform:scale(.97)}
 
   <div id="viewA" role="tabpanel" class="list" style="gap:16px">
     <section id="welcome" class="welcome" aria-label="Bienvenue">
-      <svg class="wdeco" viewBox="0 0 120 120" aria-hidden="true"><circle cx="86" cy="34" r="26" fill="#fff" fill-opacity=".35"/><circle cx="104" cy="82" r="14" fill="#fff" fill-opacity=".28"/><circle cx="62" cy="96" r="9" fill="#fff" fill-opacity=".3"/><path d="M60 78C40 64 34 52 42 44c6-6 14-3 18 3 4-6 12-9 18-3 8 8 2 20-18 34z" fill="#fff" fill-opacity=".85"/></svg>
+      <svg class="wdeco" viewBox="0 0 200 170" aria-hidden="true">
+        <circle cx="150" cy="40" r="30" fill="#fff6e0" fill-opacity=".75"/>
+        <circle cx="150" cy="40" r="44" fill="#fff" fill-opacity=".18"/>
+        <path d="M0 150C40 120 80 126 120 140C150 150 180 138 200 124V170H0Z" fill="#fff" fill-opacity=".28"/>
+        <path d="M0 160C50 138 100 146 140 156C165 162 185 152 200 146V170H0Z" fill="#fff" fill-opacity=".4"/>
+        <g transform="translate(112 52)">
+          <circle cx="22" cy="12" r="11" fill="#7a3b2e"/>
+          <path d="M12 8c2-9 18-12 22-1-6-3-14-2-22 1Z" fill="#4a2a22"/>
+          <path d="M16 26c-4 12-4 26-1 40l4 28h22l3-30c10-4 12-18 3-24-6-5-14-1-18 4-3-10-8-14-13-18Z" fill="#7a3b2e"/>
+          <path d="M16 36c-4 14 6 28 20 30c10 1 18-8 14-18c-4-10-14-8-18-2" fill="#a24f3d"/>
+          <circle cx="44" cy="56" r="14" fill="#c25c4a" fill-opacity=".9"/>
+          <path d="M40 54c0-4 5-4 5-1c0-3 5-3 5 1c0 3-5 6-5 6c0 0-5-3-5-6Z" fill="#fff" fill-opacity=".9"/>
+        </g>
+        <g fill="#fff" fill-opacity=".6"><path d="M20 70c18-6 30-2 34 14c-18 4-30-2-34-14Z"/><path d="M8 100c16-8 30-4 36 10c-18 6-32 0-36-10Z"/><path d="M52 40c10-10 22-10 28 0c-10 8-22 8-28 0Z"/></g>
+        <path d="M2 128C20 100 36 80 52 60" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <g fill="#fff"><circle cx="100" cy="24" r="2.4" fill-opacity=".9"/><circle cx="178" cy="92" r="2" fill-opacity=".8"/><circle cx="84" cy="70" r="1.8" fill-opacity=".7"/></g>
+      </svg>
       <div class="w-hi" id="wHi">Bonjour</div>
       <div class="w-sa" id="wSa"></div>
       <div class="w-tip" id="wTip"></div>
