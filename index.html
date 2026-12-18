@@ -2195,6 +2195,7 @@ var DBC=DB;DB=DBF;
   function ctList(){if(!CT.list){var l=sget("gs.contr",[]);CT.list=Array.isArray(l)?l:[]}return CT.list}
   function ctStop(){if(CT&&CT.timer){clearInterval(CT.timer);CT.timer=0}}
   var PT={
+    pbk:["🗓️","À faire mois par mois","Par mois et par trimestre",function(){plusTodo()},"#d98c9a"],
     pb4:["📓","Journal","Comment vous vous sentez",function(){plusJournal()},"#d19088"],
     pb6:["💧","Eau","Verres bus aujourd'hui",function(){plusWater()},"#86b0aa"],
     pb1:["⏱️","Contractions","Chronométrer, sans stress",function(){plusCt()},"#e3a07a"],
@@ -2216,7 +2217,7 @@ var DBC=DB;DB=DBF;
     pbs:["🤰","Symptômes","Ce qui est normal, ou non",function(){plusSym()},"#e3a07a"],
     pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#cf7f78"]
   };
-  var PG=[["Au fil des jours",["pb4","pb6","pbb","pbr","pb7","pb2","pb5"]],["Prendre soin de vous",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée de bébé",["pb9","pbc","pbe","pb0"]],["Le grand jour",["pba","pb1"]],["Et après, bébé est là",["pbd","pbm"]]];
+  var PG=[["Au fil des jours",["pbk","pb4","pb6","pbb","pbr","pb7","pb2","pb5"]],["Prendre soin de vous",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée de bébé",["pb9","pbc","pbe","pb0"]],["Le grand jour",["pba","pb1"]],["Et après, bébé est là",["pbd","pbm"]]];
   function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
   function plusBox(name){
     var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
@@ -2500,6 +2501,43 @@ var DBC=DB;DB=DBF;
     ["Vêtements",["Bodies manches longues et courtes (6 à 8)","Pyjamas ou grenouillères (6 à 8)","Gilets, pulls et pantalons souples (taille naissance et 1 mois)","Bonnets, chaussettes et moufles","Tenue de sortie, veste ou combinaison adaptée à la saison","Lessive douce pour le linge de bébé"]],
     ["Pour les parents",["Congé et démarches : déclaration de naissance, mutuelle, CAF","Choix du pédiatre ou du médecin traitant","Préparer des repas à congeler avant l'arrivée","Prévoir de l'aide pour les premières semaines","Soutien après la naissance : sage-femme, PMI, groupes de parents"]]
   ];
+  var TODO=[
+    ["1er trimestre",[
+      ["Mois 1 (début à 4 SA)",["Faire un test de grossesse puis confirmer par une prise de sang ou une consultation","Prendre de l'acide folique (vitamine B9) si ce n'est pas déjà fait, selon l'avis du médecin","Arrêter alcool et tabac, demander de l'aide si besoin","Faire le point sur vos médicaments avec le médecin ou le pharmacien","Choisir le médecin, la sage-femme ou la maternité qui suivra la grossesse"]],
+      ["Mois 2 (5 à 8 SA)",["Première consultation de grossesse et date du terme","Prise de sang : groupe sanguin, rubéole, toxoplasmose, syphilis, VIH, hépatite B","Examen d'urine (albumine, sucre) et mise à jour de la vaccination si besoin","Adapter l'alimentation : listériose et toxoplasmose (lavage des légumes, viande bien cuite)","Prendre rendez-vous pour l'échographie du 1er trimestre"]],
+      ["Mois 3 (9 à 13 SA)",["Échographie du 1er trimestre (entre 11 et 13 SA + 6 jours)","Discuter du dépistage de la trisomie 21 (prise de sang et échographie)","Déclarer la grossesse à l'Assurance maladie et à la CAF avant la fin du 3e mois (14 SA)","Annoncer la grossesse à l'employeur quand vous le souhaitez, et se renseigner sur les droits","Inscription à la maternité si ce n'est pas encore fait"]]
+    ]],
+    ["2e trimestre",[
+      ["Mois 4 (14 à 17 SA)",["Consultation mensuelle avec le suivi de la tension, du poids et de la hauteur utérine","Entretien prénatal précoce (individuel ou en couple), à proposer dès le 4e mois","Prise de sang de contrôle de la toxoplasmose si vous n'êtes pas immunisée (chaque mois)","Reprendre une activité physique douce (marche, natation) avec l'accord de l'équipe"]],
+      ["Mois 5 (18 à 22 SA)",["Échographie morphologique (entre 20 et 25 SA)","Réfléchir au mode de garde et faire les premières démarches (crèche, assistante maternelle)","Commencer les séances de préparation à la naissance (à partir du 6e mois en général, à réserver tôt)","Parler de la vaccination contre la coqueluche, recommandée à partir de 20 SA"]],
+      ["Mois 6 (23 à 26 SA)",["Consultation mensuelle et prise de sang (numération, recherche d'anticorps si besoin)","Dépistage du diabète gestationnel (entre 24 et 28 SA) si vous avez des facteurs de risque","Séances de préparation à la naissance et à la parentalité (8 séances prises en charge)","Commencer à acheter ou à emprunter l'essentiel pour bébé"]]
+    ]],
+    ["3e trimestre",[
+      ["Mois 7 (27 à 30 SA)",["Consultation mensuelle, prise de sang et test de dépistage du diabète si pas encore fait","Choisir la maternité, visiter si possible, et poser les questions sur l'accouchement (péridurale, présence du papa)","Rédiger un projet de naissance si vous le souhaitez","Préparer le congé de maternité : date de début et papiers pour l'employeur"]],
+      ["Mois 8 (31 à 35 SA)",["Échographie du 3e trimestre (autour de 32 SA)","Parler de la vaccination contre le virus respiratoire syncytial (VRS) entre 32 et 36 SA, avec l'équipe médicale","Consultation avec l'anesthésiste, obligatoire avant l'accouchement (avant 36 SA)","Préparer la valise de maternité et le siège auto","Terminer les achats importants et installer la chambre"]],
+      ["Mois 9 (36 à 41 SA)",["Consultation hebdomadaire ou toutes les 2 semaines, selon l'équipe","Vérifier que la valise et les papiers sont prêts, et prévoir le trajet vers la maternité","Prévenir les proches et organiser la garde des aînés","Revoir les signes de début de travail et quand partir à la maternité","Prévoir la déclaration de naissance (dans les 5 jours) et l'inscription du bébé à la mutuelle"]]
+    ]]
+  ];
+  function plusTodo(){
+    var b=plusBox("pbk"),done=sget("gs.todo",{})||{},tot=0,ok=0;TODO.forEach(function(t){t[1].forEach(function(m){m[1].forEach(function(i){tot++;if(done[i])ok++})})});
+    var d=sget("gs.ddr",null),cur=0;if(d){var dd=Math.floor((Date.now()-new Date(d+"T12:00:00").getTime())/86400000);if(dd>=0&&dd<=300)cur=Math.min(9,Math.floor(dd/30.44)+1)}
+    var h=el("div","scard"),pr=el("b",null,ok+" / "+tot+" à faire"),br=el("div","bar2"),bi=document.createElement("i");bi.style.width=Math.round(100*ok/tot)+"%";br.appendChild(bi);h.appendChild(pr);h.appendChild(br);
+    h.appendChild(el("div","hint","Repères courants en France. Les dates exactes (SA = semaines d'aménorrhée) sont à confirmer avec votre médecin ou votre sage-femme."));b.appendChild(h);
+    var n=0;
+    TODO.forEach(function(t){
+      b.appendChild(el("div","sec",t[0]));
+      t[1].forEach(function(m){
+        n++;var isCur=n===cur;var box=el("div","scard"),tt=el("b",null,m[0]+(isCur?" · en cours":""));box.appendChild(tt);
+        var l=el("div","list");
+        m[1].forEach(function(i){
+          var r=el("div","rdv"+(done[i]?" done":"")+(isCur&&!done[i]?" now":"")),c=document.createElement("input");c.type="checkbox";c.checked=!!done[i];c.setAttribute("aria-label",i);
+          c.addEventListener("change",function(){var o=sget("gs.todo",{})||{};if(c.checked)o[i]=1;else delete o[i];sset("gs.todo",o);plusTodo()});
+          var x=el("div","t");x.appendChild(el("b",null,i));r.appendChild(c);r.appendChild(x);l.appendChild(r);
+        });
+        box.appendChild(l);b.appendChild(box);
+      });
+    });
+  }
   function plusEq(){
     var b=plusBox("pbe"),done=sget("gs.eq",{})||{},tot=0,ok=0;EQ.forEach(function(g){g[1].forEach(function(i){tot++;if(done[i])ok++})});
     var h=el("div","scard"),pr=el("b",null,ok+" / "+tot+" éléments"),br=el("div","bar2"),bi=document.createElement("i");bi.style.width=Math.round(100*ok/tot)+"%";br.appendChild(bi);h.appendChild(pr);h.appendChild(br);
