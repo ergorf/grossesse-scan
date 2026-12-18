@@ -2344,12 +2344,13 @@ var DBC=DB;DB=DBF;
     pbm:["🕊️","Moral et vécu","Votre moral, votre vécu",function(){plusMoral()},"#b79ab5"],
     pbs:["🤰","Symptômes","Ce qui est normal, ou non",function(){plusSym()},"#e3a07a"],
     pbp:["🔎","Chercher un plat","Plus de 300 plats et sauces",function(){plusDishes()},"#e3a07a"],
+    pbj:["⚖️","Vos droits en salle","Pratiques à connaître",function(){plusRights()},"#cf7f78"],
     pbn:["🔔","Rappels","Vitamines, rendez-vous…",function(){plusRem()},"#d4b483"],
     pbo:["🎨","Apparence","Thème et taille du texte",function(){plusLook()},"#86b0aa"],
     pbq:["📚","Sources","D'où viennent les repères",function(){plusSrc()},"#8fae8a"],
     pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#cf7f78"]
   };
-  var PG=[["Au fil des jours",["pbk","pb4","pb6","pbb","pbp","pbr","pb7","pb2","pb5","pbn"]],["Prendre soin de vous",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée de bébé",["pb9","pbc","pbe","pb0"]],["Le grand jour",["pba","pb1"]],["Et après, bébé est là",["pbd","pbm"]],["L'app",["pbo","pbq"]]];
+  var PG=[["Au fil des jours",["pbk","pb4","pb6","pbb","pbp","pbr","pb7","pb2","pb5","pbn"]],["Prendre soin de vous",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée de bébé",["pb9","pbc","pbe","pb0"]],["Le grand jour",["pba","pbj","pb1"]],["Et après, bébé est là",["pbd","pbm"]],["L'app",["pbo","pbq"]]];
   function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
   function plusBox(name){
     var b=$("pbody"),t=PT[name];b.textContent="";b.hidden=false;$("pgrid").hidden=true;$("ptop").hidden=true;if($("pfoot"))$("pfoot").hidden=true;
@@ -2779,6 +2780,21 @@ var DBC=DB;DB=DBF;
     var rb2=el("button","primary","Voir les recettes");rb2.type="button";rb2.addEventListener("click",plusRecipes);b.appendChild(rb2);
     var go=el("button",null,"Scanner un produit");go.type="button";go.addEventListener("click",function(){tab("A")});b.appendChild(go);
     b.appendChild(el("div","hint","Repères généraux issus des recommandations courantes en France. Pour un régime particulier (diabète, allergie, végétarisme), demandez conseil à votre professionnel."));
+  }
+
+  function plusRights(){
+    var b=plusBox("pbj");
+    var n=el("div","limits");n.appendChild(el("strong",null,"À lire d'abord : "));n.appendChild(document.createTextNode("très peu de ces pratiques sont interdites par la loi. La plupart sont déconseillées par les recommandations des autorités de santé, mais elles existent encore. Ce qui est exigé partout : votre consentement. Ce n'est pas un avis juridique."));b.appendChild(n);
+    b.appendChild(pcard("Votre consentement",["Aucun acte médical ni traitement ne doit être pratiqué sans votre consentement libre et éclairé (loi du 4 mars 2002). Vous pouvez le retirer à tout moment.","Vous avez droit à une information claire et loyale sur chaque étape et chaque intervention possible.","Un geste peut être décidé en urgence pour la sécurité de vous ou de bébé : l'équipe doit alors vous expliquer après coup."]));
+    b.appendChild(pcard("Expression abdominale (« Kristeller »)",["Pression sur le haut du ventre pour faire sortir bébé plus vite.","La Haute Autorité de santé (2007) dit qu'il n'existe aucune indication validée et recommande d'abandonner cette pratique : elle est à proscrire.","Si l'on doit accélérer la fin, elle recommande plutôt une extraction instrumentale (forceps, ventouse, spatules) ou une césarienne.","Elle persiste : une enquête associative (CIANE) a mesuré 22 % en moyenne.","Ce n'est pas une interdiction écrite dans la loi, mais une pratique non recommandée. Vous pouvez la refuser à l'avance."]));
+    b.appendChild(pcard("Épisiotomie systématique",["Coupure du périnée pour agrandir le passage.","Les gynécologues (CNGOF, 2005) recommandent de ne pas la faire de façon systématique et de baisser le taux moyen sous 30 %.","En accouchement spontané normal, elle n'apporte pas de bénéfice pour protéger le périnée. Elle peut être utile avec certains instruments.","Elle n'est pas interdite : elle doit être justifiée et expliquée. Parlez-en à l'avance."]));
+    b.appendChild(pcard("Examens intimes sans votre accord",["Toucher vaginal ou examen pratiqué sans vous demander, ou sans explication, y compris pour la formation d'étudiants.","Sur une personne endormie ou sans accord, cela va contre le droit au consentement. Une question parlementaire va jusqu'à évoquer une qualification pénale possible.","Le Comité consultatif national d'éthique (avis 142) rappelle le consentement et le respect de la personne pour les examens gynécologiques ou touchant à l'intimité.","Vous pouvez dire non, ou demander qui est présent et pourquoi."]));
+    b.appendChild(pcard("Information insuffisante",["Dans le rapport du Haut Conseil à l'égalité (2018), en cas de césarienne, 1 femme sur 10 jugeait les informations insuffisantes et 1 sur 20 inexistantes.","Césarienne, déclenchement, péridurale, instruments : demandez le pourquoi, les risques et les alternatives."]));
+    b.appendChild(pcard("Comment vous préparer",["Écrivez un plan de naissance et discutez-le avec votre sage-femme avant le jour J.","Désignez un accompagnant qui peut poser les questions pour vous.","Demandez : « Est-ce urgent ? Qu'est-ce que cela change ? Puis-je attendre ? »","Après coup, demandez votre dossier médical. En cas de souci : service des relations avec les usagers de la maternité, puis Défenseur des droits ou ordre professionnel."]));
+    var sc=el("div","scard");sc.appendChild(el("b",null,"Pages officielles"));
+    [["HAS : expression abdominale (2007)","https://www.has-sante.fr/jcms/c_513170/fr/l-expression-abdominale-durant-la-2e-phase-de-l-accouchement"],["CNGOF : recommandations sur l'épisiotomie (2005)","https://cngof.fr/app/pdf/RPC/RPC DU CNGOF/2005/rpc_episio2005.pdf"],["CCNE : avis 142, consentement et examens intimes","https://www.vie-publique.fr/files/rapport/pdf/288810.pdf"],["HCE : actes sexistes pendant le suivi gynécologique et obstétrical (2018)","https://www.vie-publique.fr/sites/default/files/rapport/pdf/184000411.pdf"]].forEach(function(x){var a=document.createElement("a");a.href=encodeURI(x[1]);a.target="_blank";a.rel="noopener";a.className="obfa";a.textContent=x[0];sc.appendChild(a)});
+    b.appendChild(sc);
+    b.appendChild(el("div","hint","Limites : ces repères datent de 2005 à 2018 et peuvent avoir évolué. Votre équipe médicale, une association de parents ou un avocat peuvent vous éclairer sur votre cas."));
   }
   function plusBirth(){
     var b=plusBox("pba");
