@@ -618,6 +618,18 @@ button:active{transform:scale(.97)}
 .pq{min-width:0;font-size:11px!important}
 #viewP,#ptop{min-width:0;max-width:100%;overflow-x:clip}
 .prow{max-width:100%}
+/* ===== harmonie : une seule famille de teintes ===== */
+html,body{background:radial-gradient(120% 60% at 90% -5%,#fbd9cc 0,rgba(251,217,204,0) 60%),radial-gradient(90% 50% at 0% 25%,#f8e3e6 0,rgba(248,227,230,0) 60%),radial-gradient(100% 50% at 100% 70%,#f4e9dc 0,rgba(244,233,220,0) 65%),linear-gradient(180deg,#fcefe8 0,#faf0ea 45%,#f7efe8 100%) fixed no-repeat #faf0ea!important}
+.vfrow .bigact,#acts .vfrow .bigact{background:linear-gradient(145deg,#9a5a4e,#7a443b)!important;box-shadow:0 12px 26px rgba(122,68,59,.3)!important}
+.welcome{background:linear-gradient(145deg,#fde0d0 0%,#f8c4b8 55%,#f2adaa 100%)!important}
+.phero{background:linear-gradient(135deg,#fde3d6,#f8cfc8 60%,#f3bdc2)!important}
+.scard,.card,.rdv{border-color:#f1ddd4!important}
+#viewP .ptile{background:color-mix(in srgb,var(--ac,#d19088) 16%,#fffaf6)!important;box-shadow:0 8px 20px rgba(140,90,75,.09)!important}
+#viewP .ptile .pic{background:rgba(255,255,255,.75)!important}
+.pwk{background:linear-gradient(145deg,#fff2e8,#fbe3dd)!important}
+.pmot{background:linear-gradient(145deg,#f9dfd8,#f3c9c8)!important}
+.pbt i{background:linear-gradient(90deg,#efb09a,#d4706a)!important}
+.tabs{background:rgba(255,250,246,.9)!important}
 </style>
 <main class="wrap">
   <header>
@@ -2155,26 +2167,26 @@ var DBC=DB;DB=DBF;
   function ctList(){if(!CT.list){var l=sget("gs.contr",[]);CT.list=Array.isArray(l)?l:[]}return CT.list}
   function ctStop(){if(CT&&CT.timer){clearInterval(CT.timer);CT.timer=0}}
   var PT={
-    pb4:["📓","Journal","Comment vous vous sentez",function(){plusJournal()},"#c99a8e"],
-    pb6:["💧","Eau","Verres bus aujourd'hui",function(){plusWater()},"#2b7fd4"],
-    pb1:["⏱️","Contractions","Chronométrer, sans stress",function(){plusCt()},"#e0752d"],
-    pb5:["📝","Notes","Questions pour le médecin",function(){plusNotes()},"#7a5cc7"],
-    pb9:["📋","Démarches","Droits et papiers",function(){plusDem()},"#3b8f5a"],
-    pb0:["🧳","Sac maternité","Votre valise, point par point",function(){plusBag()},"#d9467a"],
-    pba:["🏥","Accouchement","Les signes à connaître",function(){plusBirth()},"#c0392b"],
-    pbc:["👶","Prénoms","Vos idées et favoris",function(){plusNames()},"#d19a00"],
-    pbb:["🥗","Alimentation","Se faire plaisir sans risque",function(){plusFood()},"#5aa02c"],
-    pbr:["🍳","Recettes","30 idées gourmandes",function(){plusRecipes()},"#e8883c"],
-    pb7:["🚶","Bouger","Doucement, à votre rythme",function(){plusMove()},"#0e9e8a"],
-    pb2:["🌙","Sommeil","Pour des nuits plus douces",function(){plusSleep()},"#4f56c9"],
-    pb3:["🍋","Nausées","Des astuces qui soulagent",function(){plusNausea()},"#c79a12"],
-    pbe:["🛏️","Liste de naissance","Ce dont bébé aura besoin",function(){plusEq()},"#8a6cd1"],
-    pbf:["🫁","Respiration","Un moment rien que pour vous",function(){plusBreath()},"#2aa6b8"],
-    pbg:["🩹","Maux courants","Dos, jambes, brûlures…",function(){plusAches()},"#d9783a"],
-    pbd:["🤱","Après bébé","Prendre soin de vous",function(){plusAfter()},"#e0709a"],
-    pbm:["🕊️","Moral et vécu","Votre moral, votre vécu",function(){plusMoral()},"#8a6cd1"],
-    pbs:["🤰","Symptômes","Ce qui est normal, ou non",function(){plusSym()},"#d9783a"],
-    pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#d0342c"]
+    pb4:["📓","Journal","Comment vous vous sentez",function(){plusJournal()},"#d19088"],
+    pb6:["💧","Eau","Verres bus aujourd'hui",function(){plusWater()},"#86b0aa"],
+    pb1:["⏱️","Contractions","Chronométrer, sans stress",function(){plusCt()},"#e3a07a"],
+    pb5:["📝","Notes","Questions pour le médecin",function(){plusNotes()},"#b79ab5"],
+    pb9:["📋","Démarches","Droits et papiers",function(){plusDem()},"#8fae8a"],
+    pb0:["🧳","Sac maternité","Votre valise, point par point",function(){plusBag()},"#d98c9a"],
+    pba:["🏥","Accouchement","Les signes à connaître",function(){plusBirth()},"#cf7f78"],
+    pbc:["👶","Prénoms","Vos idées et favoris",function(){plusNames()},"#d4b483"],
+    pbb:["🥗","Alimentation","Se faire plaisir sans risque",function(){plusFood()},"#8fae8a"],
+    pbr:["🍳","Recettes","30 idées gourmandes",function(){plusRecipes()},"#e3a07a"],
+    pb7:["🚶","Bouger","Doucement, à votre rythme",function(){plusMove()},"#86b0aa"],
+    pb2:["🌙","Sommeil","Pour des nuits plus douces",function(){plusSleep()},"#a899c4"],
+    pb3:["🍋","Nausées","Des astuces qui soulagent",function(){plusNausea()},"#d9bd7c"],
+    pbe:["🛏️","Liste de naissance","Ce dont bébé aura besoin",function(){plusEq()},"#b79ab5"],
+    pbf:["🫁","Respiration","Un moment rien que pour vous",function(){plusBreath()},"#86b0aa"],
+    pbg:["🩹","Maux courants","Dos, jambes, brûlures…",function(){plusAches()},"#e3a07a"],
+    pbd:["🤱","Après bébé","Prendre soin de vous",function(){plusAfter()},"#d98c9a"],
+    pbm:["🕊️","Moral et vécu","Votre moral, votre vécu",function(){plusMoral()},"#b79ab5"],
+    pbs:["🤰","Symptômes","Ce qui est normal, ou non",function(){plusSym()},"#e3a07a"],
+    pb8:["🚨","Urgences","Quand appeler vite",function(){plusUrg()},"#cf7f78"]
   };
   var PG=[["Au fil des jours",["pb4","pb6","pbb","pbr","pb7","pb2","pb5"]],["Prendre soin de vous",["pbs","pb3","pbg","pbf","pb8"]],["Préparer l'arrivée de bébé",["pb9","pbc","pbe","pb0"]],["Le grand jour",["pba","pb1"]],["Et après, bébé est là",["pbd","pbm"]]];
   function plusHome(){ctStop();var g=$("pgrid"),b=$("pbody");if(g)g.hidden=false;if(b){b.hidden=true;b.textContent=""}if($("ptop"))$("ptop").hidden=false;if($("pfoot"))$("pfoot").hidden=false;plusTop();window.scrollTo&&window.scrollTo(0,0)}
